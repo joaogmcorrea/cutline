@@ -64,6 +64,10 @@ struct EditorCommands: Commands {
             // A Cutline or Silhouette Studio document into this one (as Studio's Merge), with its layers and colors.
             Button("Merge…") { act { $0.mergeRequest += 1 } }
                 .disabled(doc == nil || isTyping)
+            // The design as a PDF, an SVG or a PNG for other apps (Export.swift); ⌥⌘E as Illustrator's Export for Screens.
+            Button("Export…") { act { doc in if let nsWindow = NSApp.keyWindow { Exporter.run(doc, in: nsWindow) } } }
+                .keyboardShortcut("e", modifiers: [.command, .option])
+                .disabled(doc?.objects.isEmpty ?? true)
         }
         CommandGroup(replacing: .printItem) {
             // A4 at actual size; with Print & Cut, with the registration marks.
@@ -180,6 +184,9 @@ struct EditorCommands: Commands {
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(!(doc?.canNest ?? false))
         }
+        // Splits the selection (or the active artboard) into pieces that fit the mat: Editor/TileWindow.swift.
+        Button("Tiling…") { act { $0.startTile() } }
+            .disabled(!(doc?.canTile ?? false))
         Divider()
         Button("Convert to Path") { act { $0.convertToPath() } }
             .disabled(!selectedObjects.contains(where: \.isParametric))

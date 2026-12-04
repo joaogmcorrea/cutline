@@ -105,7 +105,7 @@ struct MainWindow: View {
         .background {
             Color.clear.sheet(item: $manyPathsNow) { ManyPathsWindow(doc: doc, origin: $0) }.modifier(AssignProfileSheet(doc: doc))
                 .modifier(ColorPickerSheet(doc: doc)).modifier(PathTextOptionsSheet(doc: doc)).modifier(RotateSheet(doc: doc))
-                .modifier(ShapeSizeSheet(doc: doc))
+                .modifier(ShapeSizeSheet(doc: doc)).modifier(TileSheet(doc: doc))
         }
         .focusedSceneValue(\.document, doc)
         .focusedSceneValue(\.viewControl, control)
@@ -149,6 +149,9 @@ struct MainWindow: View {
                 doc.addNestSample()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { doc.startNest() }
             case .typeOnPath: doc.addTypeOnPathSample()
+            case .tryTiling:
+                doc.addTilingSample()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { doc.startTile() }
             case nil: break
             }
         }

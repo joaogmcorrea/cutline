@@ -116,6 +116,11 @@
 //   stops the animations at that second, CUTLINE_TEST_PANEL_DRAG=nest:-110 shows a drag stopped midway (and logs the order).
 //   Hand redesign (23/11/2026): CUTLINE_TEST_EXPORT_UI=/folder lists the open windows and their AppKit views for
 //   _dev/tools/ui-redesign/uidump (see `exportUI`), CUTLINE_TEST_EXPORT_NAME=main names the files, CUTLINE_TEST_EXPORT_DELAY=6.
+//   Knife and Eraser (Model/KnifeEraser.swift; with CUTLINE_ALL_FEATURES=1 until released): in the keys, do:tool:knife or
+//   do:tool:eraser (or shift+e), path:x1,y1,x2,y2,x3,y3… (mm) drags the mouse through those points, option / nooption hold
+//   and let go of ⌥ (the Knife's straight line), [ and ] change the Eraser's size, and cmd+z undoes.
+//   Tiling (Model/Tiling.swift): in the keys, do:tile opens Object › Tiling… and do:tileNow:w,h,overlap,names tiles without
+//   it; CUTLINE_TEST_TILE=preset:mat12x12;overlap:5;names:0;tile|cancel drives the window (see `driveTileWindow`).
 //   CUTLINE_HIDDEN=1 (with `open -g`) tests without showing up: the windows stay behind the desktop.
 #if DEBUG
 import AppKit
@@ -380,6 +385,35 @@ enum DebugHooks {
                 default: NSLog("CUTLINE_TEST rotate window: unknown step %@", step)
                 }
                 NSLog("CUTLINE_TEST rotate window: %@", step)
+            }
+        }
+    }
+
+    /// CUTLINE_TEST_TILE: preset:mat12x12 (or custom);width:200;height:150;landscape;overlap:5;names:0;sleep:1;tile|cancel,
+    /// one every 0.4 s, in the Tiling window (opened by do:tile in the keys).
+    static func driveTileWindow(preset: Binding<PagePreset?>, width: Binding<Double>, height: Binding<Double>, overlap: Binding<Double>,
+                                numbered: Binding<Bool>, tile: @escaping () -> Void, cancel: @escaping () -> Void) {
+        let steps = (ProcessInfo.processInfo.environment["CUTLINE_TEST_TILE"] ?? "").split(separator: ";").map(String.init)
+        guard !steps.isEmpty else { return }
+        Task { @MainActor in
+            for step in steps {
+                try? await Task.sleep(for: .milliseconds(400))
+                let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+                let value = parts.count > 1 ? Double(parts[1]) : nil
+                switch parts[0] {
+                case "preset": preset.wrappedValue = parts.count > 1 ? PagePreset(rawValue: parts[1]) : nil
+                case "width": if let value { width.wrappedValue = value }
+                case "height": if let value { height.wrappedValue = value }
+                case "landscape": if width.wrappedValue < height.wrappedValue { (width.wrappedValue, height.wrappedValue) = (height.wrappedValue, width.wrappedValue) }
+                case "overlap": if let value { overlap.wrappedValue = value }
+                case "names": numbered.wrappedValue = value != 0
+                case "sleep": if let value { try? await Task.sleep(for: .seconds(value)) }
+                case "tile": tile()
+                case "cancel": cancel()
+                default: NSLog("CUTLINE_TEST tile window: unknown step %@", step)
+                }
+                NSLog("CUTLINE_TEST tile window: %@ (%.1f × %.1f mm, overlap %.1f)", step, width.wrappedValue, height.wrappedValue,
+                      overlap.wrappedValue)
             }
         }
     }
@@ -818,6 +852,16 @@ enum DebugHooks {
                 }
             }
         case "rotateDialog": doc.rotateRequest = RotateRequest()
+        // Object › Tiling… (Editor/TileWindow.swift): do:tile opens the window (CUTLINE_TEST_TILE drives it), and
+        // do:tileNow:w,h,overlap,names (mm; names 0 or 1) tiles right away, without it.
+        case "tile": doc.startTile()
+        case _ where name.hasPrefix("tileNow:"):
+            let v = name.dropFirst(8).split(separator: ",").compactMap { Double($0) }
+            if v.count >= 2 {
+                let settings = TileSettings(size: CGSize(width: v[0], height: v[1]), overlap: v.count > 2 ? v[2] : 0,
+                                            numbered: v.count > 3 ? v[3] != 0 : true)
+                NSLog("CUTLINE_TEST tile: %@", doc.tile(settings) ?? "done, \(doc.artboards.count) artboards")
+            }
         case _ where name.hasPrefix("angle:"):
             // As the control bar's angle field, with the reference point it starts with (the top-left corner).
             if let v = Double(name.dropFirst(6)), let box = doc.selectionFrame {
@@ -1066,6 +1110,7 @@ enum DebugHooks {
     /// (the same drawing as File › Print…) to a PDF, without the panel.
     static func printForTest(_ doc: Document) {
         let environment = ProcessInfo.processInfo.environment
+        exportForTest(doc)
         if environment["CUTLINE_MARKS"] != nil { doc.marks = true }
         if let width = environment["CUTLINE_TEST_BLEED"].flatMap(Double.init) {
             doc.bleed = PrintBleed()
@@ -1080,6 +1125,49 @@ enum DebugHooks {
             print("printed to \(outputPath)")
             // The name Save as PDF suggests (without .cutline).
             NSLog("CUTLINE_TEST print title: %@", Printing.jobTitle(NSApp.windows.first { $0.windowController?.document != nil }))
+        }
+    }
+
+    /// File › Export… without the panel: CUTLINE_TEST_EXPORT=svg:all:/x.svg|png:active:/y.png (format pdf|svg|png; what: all|active|selection;
+    /// a selection test selects everything first, or CUTLINE_TEST_EXPORT_SELECT=2 just the 2nd object), with
+    /// CUTLINE_TEST_EXPORT_OPTIONS=cut=0,marks=1,ppi=150,transparent=1 (after CUTLINE_TEST_DELAY s, 1.5 by default).
+    static func exportForTest(_ doc: Document) {
+        let environment = ProcessInfo.processInfo.environment
+        // CUTLINE_TEST_EXPORT_PANEL=png shows the save panel's options (for that format) in a plain hidden window titled
+        // CutlineTestExportPanel, for `screencapture -l` (needs the screen recording permission; cacheDisplay draws it blank).
+        if let value = environment["CUTLINE_TEST_EXPORT_PANEL"] {
+            let choices = ExportChoices(doc: doc, format: ExportFormat(rawValue: value))
+            showPlain(ExportAccessory(choices: choices), title: "CutlineTestExportPanel", size: CGSize(width: 420, height: 230), output: nil)
+        }
+        guard let list = environment["CUTLINE_TEST_EXPORT"] else { return }
+        // Several exports in one go: separated by "|".
+        for value in list.split(separator: "|").map(String.init) { exportForTest(doc, value, environment) }
+    }
+
+    private static func exportForTest(_ doc: Document, _ value: String, _ environment: [String: String]) {
+        let parts = value.split(separator: ":", maxSplits: 2).map(String.init)
+        guard parts.count == 3, let format = ExportFormat(rawValue: parts[0]) else { return NSLog("CUTLINE_TEST export: bad value %@", value) }
+        var options = ExportOptions(format: format)
+        options.scope = ["active": .activeArtboard, "selection": .selection][parts[1]] ?? .allArtboards
+        for pair in (environment["CUTLINE_TEST_EXPORT_OPTIONS"] ?? "").split(separator: ",") {
+            let kv = pair.split(separator: "=").map(String.init)
+            guard kv.count == 2 else { continue }
+            switch kv[0] {
+            case "cut": options.cutLines = kv[1] == "1"
+            case "marks": options.marks = kv[1] == "1"
+            case "ppi": options.pixelsPerInch = Int(kv[1]) ?? 300
+            case "transparent": options.transparent = kv[1] == "1"
+            default: break
+            }
+        }
+        let wait = Double(environment["CUTLINE_TEST_DELAY"] ?? "") ?? 1.5
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+            if options.scope == .selection {
+                let index = Int(environment["CUTLINE_TEST_EXPORT_SELECT"] ?? "").map { $0 - 1 }
+                doc.selection = Set(index.flatMap { doc.objects.indices.contains($0) ? [doc.objects[$0].id] : nil } ?? doc.objects.map(\.id))
+            }
+            Exporter.export(doc, options, to: URL(fileURLWithPath: parts[2]))
+            NSLog("CUTLINE_TEST export: %@", doc.notice ?? "-")
         }
     }
 

@@ -31,7 +31,7 @@ enum StartScreen {
     /// and the design's title; `illustrator`: the PDF of Illustrator's "Send to Cutline" script, Illustrator/;
     /// `tryNest` and `typeOnPath`: the spotlight's Try buttons, a few shapes nesting or a circle with the Type on a Path
     /// tool, WhatsNew.swift).
-    enum Setup { case printAndCut, importing(URL), canva(URL, title: String), illustrator(URL), tryNest, typeOnPath }
+    enum Setup { case printAndCut, importing(URL), canva(URL, title: String), illustrator(URL), tryNest, typeOnPath, tryTiling }
     /// In order: several new documents can be asked for before the first window shows (files opened together).
     private static var pending: [Setup?] = []
 
@@ -134,6 +134,7 @@ struct StartView: View {
             case "printAndCut": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { StartScreen.newDocument(.printAndCut) }
             case "tryNest": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { StartScreen.newDocument(.tryNest) }
             case "typeOnPath": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { StartScreen.newDocument(.typeOnPath) }
+            case "tryTiling": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { StartScreen.newDocument(.tryTiling) }
             default: break
             }
             #endif

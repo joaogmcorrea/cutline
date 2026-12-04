@@ -27,6 +27,54 @@
         }
       }
     },
+    "%lld ppi" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ppp"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ppi"
+          }
+        }
+      }
+    },
+    "%lld with artwork become artboards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld con diseño se convierten en mesas de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld com arte viram pranchetas"
+          }
+        }
+      }
+    },
+    "%lld × %lld = %lld pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld = %lld piezas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld = %lld pedaços"
+          }
+        }
+      }
+    },
     "?" : {
       "localizations" : {
         "es" : {
@@ -39,6 +87,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "?"
+          }
+        }
+      }
+    },
+    "Active Artboard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesa de trabajo activa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prancheta ativa"
+          }
+        }
+      }
+    },
+    "All Artboards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las mesas de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as pranchetas"
           }
         }
       }
@@ -59,6 +139,22 @@
         }
       }
     },
+    "Cut designs bigger than the mat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corta diseños más grandes que la base"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corte desenhos maiores que a base"
+          }
+        }
+      }
+    },
     "Cutline 1.8 brings Nesting and a new look for Settings." : {
       "localizations" : {
         "es" : {
@@ -71,6 +167,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cutline 1.8 traz o Encaixar e os Ajustes de cara nova."
+          }
+        }
+      }
+    },
+    "Cutline 1.9 brings Tiling and Export to PDF, SVG and PNG." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline 1.9 trae Dividir en partes y la exportación a PDF, SVG y PNG."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline 1.9 traz o Dividir em partes e a exportação em PDF, SVG e PNG."
           }
         }
       }
@@ -103,6 +215,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Cutline encaixa as peças na folha para gastar menos material. Abra a aba Encaixar à direita, ou Objeto › Encaixar… (⌥⌘N)."
+          }
+        }
+      }
+    },
+    "Diameter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diámetro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diâmetro"
+          }
+        }
+      }
+    },
+    "Drag across shapes to cut them in pieces along the line (⌥: a straight line). With a selection, only it is cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra a través de las formas para cortarlas en trozos a lo largo de la línea (⌥: una línea recta). Con una selección, solo se corta ella."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste por cima das formas para cortá-las em pedaços ao longo da linha (⌥: uma linha reta). Com uma seleção, só ela é cortada."
+          }
+        }
+      }
+    },
+    "Drag over shapes to erase part of them. [ and ] change the size; with a selection, only it is erased." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra sobre las formas para borrar parte de ellas. [ y ] cambian el tamaño; con una selección, solo se borra ella."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste sobre as formas para apagar parte delas. [ e ] mudam o tamanho; com uma seleção, só ela é apagada."
+          }
+        }
+      }
+    },
+    "Each piece’s name in its bottom-right corner, as a small gray text that prints but doesn’t cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de cada pieza en la esquina inferior derecha, en un texto gris pequeño que se imprime pero no se corta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nome de cada pedaço no canto de baixo à direita, num texto cinza pequeno que imprime mas não corta."
+          }
+        }
+      }
+    },
+    "Eraser" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrador"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borracha"
+          }
+        }
+      }
+    },
+    "Erases any shape it touches" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra cualquier forma que toque"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga qualquer forma em que tocar"
+          }
+        }
+      }
+    },
+    "Erases only the selection" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra solo la selección"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga só a seleção"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        }
+      }
+    },
+    "Export As:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar como:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar como:"
+          }
+        }
+      }
+    },
+    "Export PDF, SVG and PNG" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar PDF, SVG y PNG"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar PDF, SVG e PNG"
+          }
+        }
+      }
+    },
+    "Export:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar:"
+          }
+        }
+      }
+    },
+    "Exported %lld files to “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld archivos exportados a “%2$@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld arquivos exportados para “%2$@”."
+          }
+        }
+      }
+    },
+    "Exported to “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado a “%@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado para “%@”."
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar…"
+          }
+        }
+      }
+    },
+    "File › Export… (⌥⌘E) saves all artboards, the active one or just the selection. The cut lines can go along, and PNG goes up to 600 ppi." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo › Exportar… (⌥⌘E) guarda todas las mesas de trabajo, la activa o solo la selección. Las líneas de corte pueden ir también, y el PNG llega a 600 ppp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo › Exportar… (⌥⌘E) salva todas as pranchetas, a ativa ou só a seleção. As linhas de corte podem ir junto, e o PNG vai até 600 ppi."
           }
         }
       }
@@ -187,6 +539,54 @@
         }
       }
     },
+    "Include cut lines" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir las líneas de corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir as linhas de corte"
+          }
+        }
+      }
+    },
+    "It already fits in one piece." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya cabe en una sola pieza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já cabe num pedaço só."
+          }
+        }
+      }
+    },
+    "Knife" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchillo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faca"
+          }
+        }
+      }
+    },
     "List" : {
       "localizations" : {
         "es" : {
@@ -199,6 +599,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lista"
+          }
+        }
+      }
+    },
+    "Name the pieces (A1, A2, B1…)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner nombre a las piezas (A1, A2, B1…)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar nome aos pedaços (A1, A2, B1…)"
           }
         }
       }
@@ -251,6 +667,38 @@
         }
       }
     },
+    "New in 1.9" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en 1.9"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo na 1.9"
+          }
+        }
+      }
+    },
+    "Object › Tiling… splits a design bigger than the mat into pieces that fit, each on its own artboard. Choose the mat or paper size and an overlap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objeto › Dividir en partes… corta un diseño más grande que la base en piezas que caben, cada una en su propia mesa de trabajo. Elige el tamaño de la base o del papel y una superposición."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objeto › Dividir em partes… corta um desenho maior que a base em pedaços que cabem, cada um na sua prancheta. Escolha o tamanho da base ou do papel e uma sobreposição."
+          }
+        }
+      }
+    },
     "Off, Cutline never talks to Google. The fonts you already added keep working." : {
       "localizations" : {
         "es" : {
@@ -263,6 +711,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desligado, o Cutline nunca fala com o Google. As fontes que você já adicionou continuam funcionando."
+          }
+        }
+      }
+    },
+    "Orientation:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientación:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientação:"
+          }
+        }
+      }
+    },
+    "Overlap:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superposición:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobreposição:"
+          }
+        }
+      }
+    },
+    "Piece %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieza %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedaço %@"
+          }
+        }
+      }
+    },
+    "Piece size:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la pieza:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do pedaço:"
+          }
+        }
+      }
+    },
+    "Preview of the pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa de las piezas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévia dos pedaços"
           }
         }
       }
@@ -295,6 +823,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redefinir Disposição dos Painéis"
+          }
+        }
+      }
+    },
+    "Resolution:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolución:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolução:"
           }
         }
       }
@@ -411,6 +955,70 @@
         }
       }
     },
+    "Since 1.8" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde 1.8"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde a 1.8"
+          }
+        }
+      }
+    },
+    "Split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir"
+          }
+        }
+      }
+    },
+    "Splits the artboard’s artwork into pieces that fit the mat, each one on its own artboard." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide el diseño de la mesa de trabajo en piezas que caben en la base, cada una en su propia mesa de trabajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide a arte da prancheta em pedaços que cabem na base, cada um na sua prancheta."
+          }
+        }
+      }
+    },
+    "Splits the selection into pieces that fit the mat, each one on its own artboard." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide la selección en piezas que caben en la base, cada una en su propia mesa de trabajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide a seleção em pedaços que cabem na base, cada um na sua prancheta."
+          }
+        }
+      }
+    },
     "Test cut:" : {
       "localizations" : {
         "es" : {
@@ -443,6 +1051,70 @@
         }
       }
     },
+    "The artboard was too big for %lld ppi: it went at %lld ppi." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesa de trabajo era demasiado grande para %1$lld ppp: salió a %2$lld ppp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A prancheta era grande demais para %1$lld ppi: saiu em %2$lld ppi."
+          }
+        }
+      }
+    },
+    "The eraser’s diameter ([ and ] change it)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El diámetro del borrador ([ y ] lo cambian)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O diâmetro da borracha ([ e ] mudam)"
+          }
+        }
+      }
+    },
+    "The export failed: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación falló: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A exportação falhou: %@"
+          }
+        }
+      }
+    },
+    "The file couldn’t be written." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível gravar o arquivo."
+          }
+        }
+      }
+    },
     "The size of the test square in the Send window of a new document. You can still change it there." : {
       "localizations" : {
         "es" : {
@@ -455,6 +1127,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O tamanho do quadrado de teste na janela Enviar de um documento novo. Dá para mudar lá também."
+          }
+        }
+      }
+    },
+    "There is nothing to tile." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada que dividir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nada para dividir."
+          }
+        }
+      }
+    },
+    "There’s nothing to export." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada que exportar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nada para exportar."
+          }
+        }
+      }
+    },
+    "Tiling" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir em partes"
+          }
+        }
+      }
+    },
+    "Tiling splits a big design into pieces that fit the mat. Each piece goes on its own artboard, with a name like A1 or B2 to put them back together." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes corta un diseño grande en piezas que caben en la base. Cada pieza va a su propia mesa de trabajo, con un nombre como A1 o B2 para armarlas después."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dividir em partes corta um desenho grande em pedaços que cabem na base. Cada pedaço vai para a sua prancheta, com um nome como A1 ou B2 para montar depois."
+          }
+        }
+      }
+    },
+    "Tiling…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir em partes…"
+          }
+        }
+      }
+    },
+    "Transparent background" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondo transparente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundo transparente"
           }
         }
       }
@@ -487,6 +1255,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimentar o Encaixar"
+          }
+        }
+      }
+    },
+    "Try Tiling" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar Dividir en partes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar o Dividir em partes"
           }
         }
       }

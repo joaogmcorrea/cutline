@@ -58,9 +58,11 @@ enum Printing {
     /// Draws the canvas in mm (y down) in a context in points. `marks` false leaves the registration marks out (the
     /// print bleed's source); `sheets` = the artboards whose marks go in (nil = all); `bleed` goes under everything;
     /// `screenColors` paints with the canvas's colors instead of the print's CMYK (the bleed's canvas preview);
-    /// `opaqueImages` leaves the images' opacity out (the bleed's coverage: a transparent image still inks its pixels).
+    /// `opaqueImages` leaves the images' opacity out (the bleed's coverage: a transparent image still inks its pixels);
+    /// `only` draws just those objects (File › Export…'s selection; nil = all of them).
     static func render(_ doc: Document, in cg: CGContext, marks: Bool = true, sheets: [SheetFrame]? = nil,
-                       bleed: [PrintBleed.Piece] = [], screenColors: Bool = false, opaqueImages: Bool = false) {
+                       bleed: [PrintBleed.Piece] = [], screenColors: Bool = false, opaqueImages: Bool = false,
+                       only: Set<UUID>? = nil) {
         cg.saveGState()
         defer { cg.restoreGState() }
         cg.scaleBy(x: pointsPerMM, y: pointsPerMM)
@@ -68,7 +70,11 @@ enum Printing {
         cg.setRenderingIntent(colors.intent)
         PrintBleed.draw(bleed, in: cg)
         // A layer with opacity or a blending mode is drawn as a group (a PDF transparency group), mixed with what is under it.
-        for run in doc.layerRuns {
+        for var run in doc.layerRuns {
+            if let only {
+                run.objects = run.objects.filter { only.contains($0.id) }
+                if run.objects.isEmpty { continue }
+            }
             let grouped = !run.layer.isPlain
             if grouped {
                 cg.saveGState()

@@ -92,6 +92,8 @@ struct CanvasView: View {
     @State private var keyClick: CanvasObject.ID?
     /// Artboard tool: the + by the artboard edge the pointer is near (as Illustrator's); a click on it adds one beside.
     @State private var artboardPlus: ArtboardPlus?
+    /// The Eraser's diameter in mm (the control bar's field; `[` and `]`).
+    @AppStorage(EraserSize.key) private var eraserSize = EraserSize.defaultValue
 
     /// The + by an artboard's edge: which artboard, which side, and whether the pointer is on the button.
     private struct ArtboardPlus: Equatable {
@@ -127,6 +129,8 @@ struct CanvasView: View {
         case content(CanvasObject.ID, ContentDrag, start: CGPoint, original: CGAffineTransform, registered: Bool)
         /// Object › Nest… (Editor/NestMode.swift): marking a part of the artboard that is already cut (mm).
         case nestArea(start: CGPoint, current: CGPoint)
+        /// The Knife or the Eraser (Model/KnifeEraser.swift): the drag's points so far (mm).
+        case blade(points: [CGPoint])
     }
 
     /// What dragging the content of an image inside a shape does: move it, scale it from the opposite corner (`anchor`; the
@@ -182,6 +186,7 @@ struct CanvasView: View {
             .overlay { textEdit }
             .overlay { if doc.tool == .eyedropper { EyedropperLoupe(doc: doc, viewState: viewState, pointer: pointer) } }
             .pointerVisibility(doc.tool == .eyedropper && pointer.canvas != nil ? .hidden : .automatic)
+            .overlay { if doc.tool == .eraser, Feature.knifeEraser.isOn { EraserRing(viewState: viewState, pointer: pointer, diameter: eraserSize) } }
             .overlay {
                 if let rulers {
                     Rulers(geometry: rulers, viewState: viewState, pointer: pointer, hasGuides: !doc.guides.emptyOnes,
@@ -289,6 +294,15 @@ struct CanvasView: View {
                 proceed(in: b)
                 finish(in: b)
                 started = false
+            } else if text.hasPrefix("path:") {
+                // path:x1,y1,x2,y2,x3,y3… (mm): a mouse drag through each point (the Knife's and the Eraser's strokes).
+                let mm = text.dropFirst(5).split(separator: ",").compactMap { Double($0) }
+                guard mm.count >= 4, mm.count % 2 == 0 else { continue }
+                let points = stride(from: 0, to: mm.count, by: 2).map { viewState.canvas(CGPoint(x: mm[$0], y: mm[$0 + 1])) }
+                begin(in: points[0])
+                for p in points.dropFirst() { proceed(in: p) }
+                finish(in: points[points.count - 1])
+                started = false
             } else if text.hasPrefix("hold:") {
                 // hold:x1,y1,x2,y2 (mm): a drag that hasn't let go yet (a photo shows it, like the Zoom tool's area);
                 // "release" lets go.
@@ -308,6 +322,8 @@ struct CanvasView: View {
                 DebugHooks.heldModifiers = text == "shift" ? .shift : []
             } else if text == "command" || text == "nocommand" {
                 DebugHooks.heldModifiers = text == "command" ? .command : []
+            } else if text == "option" || text == "nooption" {
+                DebugHooks.heldModifiers = text == "option" ? .option : []
             } else if text.hasPrefix("select:") || text.hasPrefix("select+:") {
                 DebugHooks.select(text, doc)
             } else if text == "log" {
@@ -384,6 +400,7 @@ struct CanvasView: View {
         if doc.tool == .artboard, gesture == nil, artboardPlus?.hot == true { return nil }
         switch doc.tool {
         case .text, .typeOnPath: return .horizontalText
+        case .knife, .eraser: return .rectSelection
         case .pen, .addNode, .deleteNode: return ToolPointer.style(doc.tool)
         case .eyedropper: return nil   // the loupe takes the pointer's place
         case .zoom: return option ? .zoomOut : .zoomIn
@@ -537,6 +554,8 @@ struct CanvasView: View {
             ctx.stroke(area, with: .color(.accentColor.opacity(0.6)), lineWidth: 1)
         }
 
+        if case .blade(let points) = gesture, points.count > 1 { drawBlade(points, in: &ctx) }
+
         if case .zoomArea(let start, let current) = gesture {
             // Black dashes on a white line, as Illustrator's marquee: it shows on the white sheet and on the dark desk
             // (a `.primary` line was white in dark mode, invisible on the sheet).
@@ -549,6 +568,19 @@ struct CanvasView: View {
             let p = viewState.canvas(snapMark)
             let mark = Path(CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8))
             ctx.stroke(mark, with: .color(.accentColor), lineWidth: 1.5)
+        }
+    }
+
+    /// The Knife's line or the band the Eraser is taking out, while dragging (Model/KnifeEraser.swift).
+    private func drawBlade(_ points: [CGPoint], in ctx: inout GraphicsContext) {
+        var path = Path()
+        path.addLines(points.map { viewState.canvas($0) })
+        if doc.tool == .knife {
+            ctx.stroke(path, with: .color(.white.opacity(0.9)), lineWidth: 2.5)
+            ctx.stroke(path, with: .color(.accentColor), lineWidth: 1)
+        } else {
+            let width = max(eraserSize * viewState.scale, 1)
+            ctx.stroke(path, with: .color(.gray.opacity(0.45)), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
         }
     }
 
@@ -1153,6 +1185,9 @@ struct CanvasView: View {
             if let target = objectAt(canvasPoint) { doc.eyedrop(from: target, at: p, colorOnly: shift, tolerance: tolerance) }
         case .zoom:
             gesture = .zoomArea(start: canvasPoint, current: canvasPoint)
+        case .knife, .eraser:
+            guard Feature.knifeEraser.isOn else { return }
+            gesture = .blade(points: [p])
         case .artboard:
             beginArtboard(canvasPoint, p)
         case .rotate:
@@ -1335,6 +1370,14 @@ struct CanvasView: View {
         switch gesture {
         case .nestArea(let start, _):
             gesture = .nestArea(start: start, current: p)
+        case .blade(var points):
+            // ⌥ with the Knife: a straight line from where the drag started, as in Illustrator.
+            if doc.tool == .knife, option, let first = points.first {
+                points = [first, p]
+            } else if let last = points.last, hypot(p.x - last.x, p.y - last.y) * viewState.scale >= 1 {
+                points.append(p)
+            }
+            gesture = .blade(points: points)
         case .creating(let start, _):
             gesture = .creating(start: start, current: snapping(p))
         case .line(let start, _):
@@ -1515,6 +1558,8 @@ struct CanvasView: View {
             if r.width * viewState.scale >= 4, r.height * viewState.scale >= 4 { doc.addArtboard(r) }
         case .artboardMove, .artboardResize:
             doc.anchorFirstArtboard()
+        case .blade(let points):
+            if doc.tool == .knife { doc.knife(along: points) } else { doc.erase(along: points, diameter: eraserSize) }
         default:
             break
         }
@@ -1944,6 +1989,13 @@ struct CanvasView: View {
             return nil
         case 31 where goingDown && !withModifier && event.modifierFlags.contains(.shift):   // ⇧O: the Artboard tool
             doc.tool = .artboard
+            return nil
+        case 14 where goingDown && !withModifier && event.modifierFlags.contains(.shift) && Feature.knifeEraser.isOn:   // ⇧E: the Eraser
+            doc.tool = .eraser
+            return nil
+        case 33 where doc.tool == .eraser && !withModifier && Feature.knifeEraser.isOn,
+             30 where doc.tool == .eraser && !withModifier && Feature.knifeEraser.isOn:   // [ and ]: the Eraser's size
+            if goingDown { eraserSize = EraserSize.stepped(eraserSize, up: event.keyCode == 30) }
             return nil
         default:
             // + is ⇧= on most keyboards (= also works, as in Illustrator).

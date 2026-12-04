@@ -12,6 +12,8 @@ enum Feature: String, CaseIterable {
     case typeOnPath, linkedImages, googleFonts, grid
     // 1.8.0 (27/11/2026)
     case nesting
+    // 1.10.0 (11/12/2026)
+    case knifeEraser
 
     /// The released ones: each release adds its features here.
     static let released: Set<Feature> = [.colorProfiles, .colorPicker, .gradients, .layerBlending, .trackEnhancing,

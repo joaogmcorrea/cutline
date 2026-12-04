@@ -42,6 +42,8 @@ enum ContextMenu {
                 doc.startNest()
             })
         }
+        // Pieces that fit the mat, each on its own artboard (Editor/TileWindow.swift).
+        menu.addItem(item(String(localized: "Tiling…"), isActive: doc.canTile) { doc.startTile() })
         menu.addItem(.separator())
         // Transform, as in Illustrator's right click: Rotate… (the window) and the quick turns, around the selection's center.
         menu.addItem(submenu(String(localized: "Transform"), isActive: algo, [

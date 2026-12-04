@@ -14,8 +14,12 @@ struct ToolsPanel: View {
     @State private var textSlot = Tool.text
     @State private var textGroupOpen = false
     private static let textGroup: [Tool] = [.text, .typeOnPath]
+    /// The Eraser's group (as in Illustrator): Eraser and Knife, only with `Feature.knifeEraser` (ReleaseGate.swift).
+    @State private var eraserSlot = Tool.eraser
+    @State private var eraserGroupOpen = false
+    private static let eraserGroup: [Tool] = [.eraser, .knife]
     /// The transformation group (Rotate) comes after the shapes, as in Illustrator.
-    private let groups: [[Tool]] = [[.selection, .direct], [.pen, .text], [.line, .rectangle, .ellipse, .polygon, .star], [.rotate],
+    private let groups: [[Tool]] = [[.selection, .direct], [.pen, .text], [.line, .rectangle, .ellipse, .polygon, .star], [.rotate, .eraser],
                                     [.eyedropper], [.artboard, .hand, .zoom]]
     /// The tool under the pointer (its button lights up) and the one whose tip shows beside the capsule, as Illustrator's
     /// rich tooltips: after a moment over a button; from one button to the next it follows at once.
@@ -37,6 +41,8 @@ struct ToolsPanel: View {
                         } else {
                             button(.text)
                         }
+                    } else if tool == .eraser {
+                        if Feature.knifeEraser.isOn { groupButton(slot: eraserSlot, group: Self.eraserGroup, open: $eraserGroupOpen) }
                     } else {
                         button(tool)
                     }
@@ -61,8 +67,9 @@ struct ToolsPanel: View {
         .onChange(of: doc.tool) { _, newOne in
             if Self.penGroup.contains(newOne) { penSlot = newOne }
             if Self.textGroup.contains(newOne) { textSlot = newOne }
+            if Self.eraserGroup.contains(newOne) { eraserSlot = newOne }
         }
-        .onChange(of: penGroupOpen || textGroupOpen) { _, open in if open { hideTip() } }
+        .onChange(of: penGroupOpen || textGroupOpen || eraserGroupOpen) { _, open in if open { hideTip() } }
         #if DEBUG
         .task {
             tip = DebugHooks.toolTipForTest
@@ -146,7 +153,7 @@ struct ToolsPanel: View {
             .simultaneousGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in open.wrappedValue = true })
             .contextMenu {
                 ForEach(group) { tool in
-                    Button(tool.keyEvent.map { "\(tool.name) (\(String($0).uppercased()))" } ?? tool.name) { doc.tool = tool }
+                    Button(tool.shortcutLabel.map { "\(tool.name) (\($0))" } ?? tool.name) { doc.tool = tool }
                 }
             }
             .popover(isPresented: open, arrowEdge: .trailing) {
@@ -160,7 +167,7 @@ struct ToolsPanel: View {
                                 Image(tool.icon).resizable().frame(width: 16, height: 16)
                                 Text(tool.name)
                                 Spacer(minLength: 16)
-                                Text(verbatim: (tool.keyEvent ?? " ").uppercased()).foregroundStyle(.secondary)
+                                Text(verbatim: tool.shortcutLabel ?? " ").foregroundStyle(.secondary)
                             }
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
@@ -264,6 +271,8 @@ extension Tool {
         case .polygon: String(localized: "Drag to draw a regular polygon. Click to enter its radius and number of sides.")
         case .star: String(localized: "Drag to draw a star. Click to enter its two radii and number of points.")
         case .rotate: String(localized: "Drag to rotate the selection. Click to move the center it turns around; ⌥-click to type an angle.")
+        case .eraser: String(localized: "Drag over shapes to erase part of them. [ and ] change the size; with a selection, only it is erased.")
+        case .knife: String(localized: "Drag across shapes to cut them in pieces along the line (⌥: a straight line). With a selection, only it is cut.")
         case .eyedropper: String(localized: "Click an object to copy its fill and stroke to the selection. Hold ⇧ to pick only the color, for the square in front.")
         case .artboard: String(localized: "Draw, move and resize artboards. Each one prints as a page and can be sent on its own.")
         case .hand: String(localized: "Drag to move around the canvas. Hold the space bar to use it from any tool.")
@@ -287,6 +296,8 @@ extension Tool {
         case .polygon: "toolPolygon"
         case .star: "toolStar"
         case .rotate: "toolRotate"
+        case .eraser: "toolEraser"
+        case .knife: "toolKnife"
         case .eyedropper: "toolEyedropper"
         case .artboard: "toolArtboard"
         case .hand: "toolHand"

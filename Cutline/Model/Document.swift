@@ -777,13 +777,15 @@ nonisolated struct GradientStop: Hashable, Codable, Sendable {
 }
 
 nonisolated enum Tool: String, CaseIterable, Identifiable, Sendable {
-    case selection, direct, pen, addNode, deleteNode, text, typeOnPath, line, rectangle, ellipse, polygon, star, rotate, eyedropper, artboard, hand, zoom
+    case selection, direct, pen, addNode, deleteNode, text, typeOnPath, line, rectangle, ellipse, polygon, star, rotate, eraser, knife, eyedropper, artboard, hand, zoom
 
     var id: Self { self }
 
     var name: String {
         switch self {
         case .rotate: String(localized: "Rotate")
+        case .eraser: String(localized: "Eraser")
+        case .knife: String(localized: "Knife")
         case .selection: String(localized: "Selection")
         case .direct: String(localized: "Direct Selection")
         case .pen: String(localized: "Pen")
@@ -820,6 +822,7 @@ nonisolated enum Tool: String, CaseIterable, Identifiable, Sendable {
         case .polygon: nil
         case .star: "s"
         case .rotate: "r"
+        case .eraser, .knife: nil   // the Eraser is ⇧E, as in Illustrator (the canvas's keyboard takes it); the Knife has none
         case .eyedropper: "i"
         case .artboard: nil   // ⇧O, as in Illustrator (the canvas's keyboard takes it)
         case .hand: "h"
@@ -828,8 +831,8 @@ nonisolated enum Tool: String, CaseIterable, Identifiable, Sendable {
     }
 
     var createsShape: Bool { self == .rectangle || self == .ellipse || self == .polygon || self == .star }
-    /// The shortcut as the tooltips show it (⇧O for the Artboard tool).
-    var shortcutLabel: String? { self == .artboard ? "⇧O" : keyEvent.map { String($0).uppercased() } }
+    /// The shortcut as the tooltips show it (⇧O for the Artboard tool, ⇧E for the Eraser).
+    var shortcutLabel: String? { self == .artboard ? "⇧O" : self == .eraser ? "⇧E" : keyEvent.map { String($0).uppercased() } }
     /// The ones that show the nodes of the selected objects.
     var editsNodes: Bool { self == .direct || self == .addNode || self == .deleteNode }
 }

@@ -18,7 +18,7 @@ struct WhatsNew {
     }
 
     /// What a highlight shows on its right: the same drawings as the tips (Editor/FeatureTips.swift).
-    enum Art { case nest, typeOnPath }
+    enum Art { case nest, typeOnPath, tiling }
 
     /// The highlight's button.
     enum Action {
@@ -26,11 +26,14 @@ struct WhatsNew {
         case tryNest
         /// A new document with a circle and the Type on a Path tool (`StartScreen.Setup.typeOnPath`).
         case tryTypeOnPath
+        /// A new document with a star bigger than the artboard and the Tiling window (`StartScreen.Setup.tryTiling`).
+        case tryTiling
 
         var title: LocalizedStringResource {
             switch self {
             case .tryNest: "Try Nest"
             case .tryTypeOnPath: "Try It"
+            case .tryTiling: "Try Tiling"
             }
         }
     }
@@ -55,6 +58,25 @@ struct WhatsNew {
 
     /// Newest first.
     static let all: [WhatsNew] = [
+        WhatsNew(
+            version: "1.9",
+            summary: "Cutline 1.9 brings Tiling and Export to PDF, SVG and PNG.",
+            slides: [
+                Slide(id: 0, kicker: "New in 1.9", title: "Cut designs bigger than the mat",
+                      body: "Tiling splits a big design into pieces that fit the mat. Each piece goes on its own artboard, with a name like A1 or B2 to put them back together.",
+                      art: .tiling, action: .tryTiling),
+                Slide(id: 1, kicker: "Since 1.8", title: "Nest your pieces and waste less material",
+                      body: "Cutline fits the pieces on the sheet for you. Let them turn, or fill the artboard with copies of each one.",
+                      art: .nest, action: .tryNest),
+            ],
+            items: [
+                Item(id: 0, icon: .panelArtboards, title: "Tiling",
+                     text: "Object › Tiling… splits a design bigger than the mat into pieces that fit, each on its own artboard. Choose the mat or paper size and an overlap."),
+                Item(id: 1, icon: .fileExport, title: "Export PDF, SVG and PNG",
+                     text: "File › Export… (⌥⌘E) saves all artboards, the active one or just the selection. The cut lines can go along, and PNG goes up to 600 ppi."),
+            ],
+            notes: URL(string: "https://github.com/joaogmcorrea/cutline/releases/tag/v1.9.0")!
+        ),
         WhatsNew(
             version: "1.8",
             summary: "Cutline 1.8 brings Nesting and a new look for Settings.",
@@ -201,6 +223,7 @@ struct StartSpotlight: View {
         switch action {
         case .tryNest: StartScreen.newDocument(.tryNest)
         case .tryTypeOnPath: StartScreen.newDocument(.typeOnPath)
+        case .tryTiling: StartScreen.newDocument(.tryTiling)
         }
     }
 }
@@ -213,6 +236,7 @@ private struct SpotlightArt: View {
         switch art {
         case .nest: tip(.nest)
         case .typeOnPath: tip(.typeOnPath)
+        case .tiling: tip(.tiling)
         }
     }
 
@@ -292,6 +316,16 @@ extension Document {
         objects = [CanvasObject(shape: .ellipse, frame: CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side))]
         selection = []
         tool = .typeOnPath
+    }
+
+    /// A star bigger than the active artboard, for Try Tiling (the window opens on it).
+    func addTilingSample() {
+        let rect = activeArtboard.rect
+        let side = max(rect.width, rect.height) * 1.25
+        objects = [CanvasObject(shape: .star(points: 5, innerRadius: 0.45),
+                                frame: CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side),
+                                strokeColor: CMYK(c: 0, m: 95, y: 85, k: 0))]
+        selection = []
     }
 }
 

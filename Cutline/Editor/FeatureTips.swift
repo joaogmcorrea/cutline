@@ -53,6 +53,9 @@ enum TipPreview {
     case nest
     /// Type on a Path: letters coming one by one along an arc (the start screen's spotlight, WhatsNew.swift).
     case typeOnPath
+    /// Tiling: a star bigger than the mat gets the grid and splits into four named artboards (the start screen's
+    /// spotlight, WhatsNew.swift).
+    case tiling
 
     /// How long one loop takes (seconds).
     var period: Double {
@@ -61,6 +64,7 @@ enum TipPreview {
         case .offset: 4
         case .nest: 5
         case .typeOnPath: 5
+        case .tiling: 5.5
         }
     }
 }
@@ -81,6 +85,7 @@ struct TipAnimation: View {
                 case .offset: TipDrawing.offset(&ctx, size: size, t: t)
                 case .nest: TipDrawing.nest(&ctx, size: size, t: t)
                 case .typeOnPath: TipDrawing.typeOnPath(&ctx, size: size, t: t)
+                case .tiling: TipDrawing.tiling(&ctx, size: size, t: t)
                 }
             }
         }
@@ -307,6 +312,49 @@ private enum TipDrawing {
             ctx.stroke(placed, with: .color(piece.color), lineWidth: 1.2)
         }
     }
+    // MARK: Tiling
+
+    /// A star too big for one piece: the grid shows over it, the four quarters move apart, each on its own artboard with
+    /// its name (A1, A2, B1, B2), then they come back together.
+    static func tiling(_ ctx: inout GraphicsContext, size: CGSize, t: Double) {
+        let center = CGPoint(x: 125, y: 65)
+        let box = CGRect(x: center.x - 54, y: center.y - 54, width: 108, height: 108)
+        let design = star(center: center, outer: 54, inner: 23)
+        let grid = ease(t, 0.5, 1.1) * (1 - ease(t, 1.9, 2.2))
+        let apart = ease(t, 1.7, 2.7) * (1 - ease(t, 4.3, 5.2))
+        let names = [["A1", "A2"], ["B1", "B2"]]
+        for row in 0..<2 {
+            for column in 0..<2 {
+                let quarter = CGRect(x: box.minX + Double(column) * box.width / 2, y: box.minY + Double(row) * box.height / 2,
+                                     width: box.width / 2, height: box.height / 2)
+                let shift = CGSize(width: (column == 0 ? -14 : 14) * apart, height: (row == 0 ? -5 : 5) * apart)
+                let piece = quarter.offsetBy(dx: shift.width, dy: shift.height)
+                if apart > 0.02 {
+                    var faded = ctx
+                    faded.opacity = apart
+                    sheet(&faded, piece)
+                    faded.draw(Text(verbatim: names[row][column]).font(.system(size: 7, weight: .semibold))
+                                .foregroundStyle(Color(white: 0.55)),
+                               at: CGPoint(x: piece.maxX - 7, y: piece.maxY - 5))
+                }
+                var clipped = ctx
+                clipped.clip(to: Path(piece))
+                let moved = design.applying(CGAffineTransform(translationX: shift.width, y: shift.height))
+                clipped.fill(moved, with: .color(cutRed.opacity(0.14)))
+                clipped.stroke(moved, with: .color(cutRed), lineWidth: 1.2)
+            }
+        }
+        if grid > 0 {
+            var lines = Path()
+            lines.addRect(box)
+            lines.move(to: CGPoint(x: box.midX, y: box.minY))
+            lines.addLine(to: CGPoint(x: box.midX, y: box.maxY))
+            lines.move(to: CGPoint(x: box.minX, y: box.midY))
+            lines.addLine(to: CGPoint(x: box.maxX, y: box.midY))
+            ctx.stroke(lines, with: .color(Color.accentColor.opacity(grid)), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        }
+    }
+
     // MARK: Type on a Path
 
     /// The letters of "Happy Birthday" come one by one along a dashed arc, from its start to its end, and leave together.

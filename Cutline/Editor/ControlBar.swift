@@ -101,6 +101,9 @@ struct ControlBar: View {
                 ArtboardBar(doc: doc)
                 ScrollView(.horizontal, showsIndicators: false) { ArtboardBar(doc: doc) }
             }
+        } else if doc.tool == .eraser, Feature.knifeEraser.isOn {
+            // The Eraser's size (Editor/KnifeEraserViews.swift).
+            EraserBar(doc: doc)
         } else {
             // Without room, the alignments become a menu (as in Illustrator); in a very narrow window, the
             // selection part scrolls sideways instead of squeezing the fields.
