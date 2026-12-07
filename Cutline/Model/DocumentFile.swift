@@ -16,7 +16,7 @@ nonisolated extension UTType {
 nonisolated struct DocumentFile: Codable, Sendable {
     /// The keys stored on disk keep the names of the 1.0 format (Portuguese), so older files still open.
     enum CodingKeys: String, CodingKey {
-        case version = "versao", objects = "objetos", cuts = "cortes", cutOrder = "ordemCortes", images = "imagens", layers = "camadas", activeLayer = "camadaAtiva", recent = "recentes", guides = "guias", marks = "marcas", marksConfig = "configMarcas", withMat = "comBase", cuttingMatSetting = "baseDeCorte", bleed = "sangria", trackEnhancing = "melhorarTracao", colorProfile = "perfilCor", links = "vinculos", artboards = "pranchetas"
+        case version = "versao", objects = "objetos", cuts = "cortes", cutOrder = "ordemCortes", images = "imagens", layers = "camadas", activeLayer = "camadaAtiva", recent = "recentes", guides = "guias", marks = "marcas", marksConfig = "configMarcas", withMat = "comBase", cuttingMatSetting = "baseDeCorte", bleed = "sangria", trackEnhancing = "melhorarTracao", colorProfile = "perfilCor", links = "vinculos", artboards = "pranchetas", simplifyTolerance = "simplificar"
     }
 
     static let currentVersion = 1
@@ -59,6 +59,9 @@ nonisolated struct DocumentFile: Codable, Sendable {
     /// The artboards (Model/Artboards.swift), the 1st at the origin; nil for the one A4 at the origin, so files without
     /// artboards stay as before (and open with that A4).
     var artboards: [Artboard]?
+    /// Simplify Paths in the Send window, in mm; nil for the automatic 0.025 mm, so files that don't change it stay as
+    /// before.
+    var simplifyTolerance: Double? = nil
 
     static func read(_ payload: Data) throws -> DocumentFile {
         let file = try PropertyListDecoder().decode(DocumentFile.self, from: payload)
@@ -95,6 +98,7 @@ extension DocumentFile {
         colorProfile = try c.decodeIfPresent(ColorProfile.self, forKey: .colorProfile)
         links = try? c.decodeIfPresent([String: ImageLink].self, forKey: .links)
         artboards = (try? c.decodeIfPresent([Artboard].self, forKey: .artboards)).flatMap { $0.isEmpty ? nil : $0 }
+        simplifyTolerance = try? c.decodeIfPresent(Double.self, forKey: .simplifyTolerance)
     }
 }
 
@@ -165,7 +169,7 @@ nonisolated extension Document: ReferenceFileDocument {
                       activeLayer: file.activeLayer, recent: file.recent, guides: file.guides, artboards: file.artboards ?? [],
                       marks: file.marks, marksConfig: file.marksConfig, bleed: file.bleed ?? PrintBleed(), withMat: file.withMat,
                       cuttingMatSetting: .some(file.cuttingMatSetting), trackEnhancing: file.trackEnhancing ?? false,
-                      colorProfile: file.colorProfile)
+                      simplifyTolerance: file.simplifyTolerance ?? PathSimplifier.automatic, colorProfile: file.colorProfile)
             // A file whose 1st artboard isn't at the origin (not written by Cutline): it goes there, with everything.
             anchorFirstArtboard()
             anchor = .zero
@@ -187,7 +191,7 @@ nonisolated extension Document: ReferenceFileDocument {
                            marksConfig: marksConfig, withMat: withMat, cuttingMatSetting: cuttingMatSetting,
                            bleed: bleed == PrintBleed() ? nil : bleed, trackEnhancing: trackEnhancing ? true : nil,
                            colorProfile: colorProfile, links: linked.isEmpty ? nil : linked,
-                           artboards: Self.artboardsToSave(artboards)).payload()
+                           artboards: Self.artboardsToSave(artboards), simplifyTolerance: savedSimplifyTolerance).payload()
     }
 
     func fileWrapper(snapshot: Data, configuration: WriteConfiguration) throws -> FileWrapper {

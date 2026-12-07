@@ -27,50 +27,92 @@
         }
       }
     },
-    "%lld ppi" : {
+    "%@ of %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ppp"
+            "value" : "%1$@ de %2$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ppi"
+            "value" : "%1$@ de %2$@"
           }
         }
       }
     },
-    "%lld with artwork become artboards" : {
+    "%lld breaks over Bluetooth" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld break over Bluetooth"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld breaks over Bluetooth"
+                }
+              }
+            }
+          }
+        },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld con diseño se convierten en mesas de trabajo"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pausa por Bluetooth"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pausas por Bluetooth"
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld com arte viram pranchetas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pausa no Bluetooth"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pausas no Bluetooth"
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld × %lld = %lld pieces" : {
+    "%lld of %lld points" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld × %lld = %lld piezas"
+            "value" : "%1$lld de %2$lld puntos"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld × %lld = %lld pedaços"
+            "value" : "%1$lld de %2$lld pontos"
           }
         }
       }
@@ -91,1234 +133,50 @@
         }
       }
     },
-    "Active Artboard" : {
+    "Leaves out points that move a line less than this. %@ changes nothing the machine can draw; more sends less data, which helps long jobs over Bluetooth." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mesa de trabajo activa"
+            "value" : "Omite los puntos que mueven una línea menos que esto. %@ no cambia nada que la máquina pueda dibujar; más envía menos datos, lo que ayuda en los trabajos largos por Bluetooth."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prancheta ativa"
+            "value" : "Deixa de fora os pontos que mexem na linha menos que isso. %@ não muda nada que a máquina consiga desenhar; mais que isso manda menos dados, o que ajuda os trabalhos longos pelo Bluetooth."
           }
         }
       }
     },
-    "All Artboards" : {
+    "Move the pointer over the sheet to zoom in" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las mesas de trabajo"
+            "value" : "Pasa el puntero sobre la hoja para ampliar"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas as pranchetas"
+            "value" : "Passe o ponteiro sobre a folha para ampliar"
           }
         }
       }
     },
-    "Continue" : {
+    "Simplify Paths" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar"
+            "value" : "Simplificar trazados"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar"
-          }
-        }
-      }
-    },
-    "Cut designs bigger than the mat" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corta diseños más grandes que la base"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corte desenhos maiores que a base"
-          }
-        }
-      }
-    },
-    "Cutline 1.8 brings Nesting and a new look for Settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cutline 1.8 trae Anidar y un nuevo aspecto para Ajustes."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cutline 1.8 traz o Encaixar e os Ajustes de cara nova."
-          }
-        }
-      }
-    },
-    "Cutline 1.9 brings Tiling and Export to PDF, SVG and PNG." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cutline 1.9 trae Dividir en partes y la exportación a PDF, SVG y PNG."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cutline 1.9 traz o Dividir em partes e a exportação em PDF, SVG e PNG."
-          }
-        }
-      }
-    },
-    "Cutline fits the pieces on the sheet for you. Let them turn, or fill the artboard with copies of each one." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cutline coloca las piezas en la hoja por ti. Deja que giren, o llena la mesa de trabajo con copias de cada una."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cutline encaixa as peças na folha para você. Deixe que elas girem, ou encha a prancheta com cópias de cada uma."
-          }
-        }
-      }
-    },
-    "Cutline fits your pieces on the sheet to use less material. Open the Nest tab on the right, or Object › Nest… (⌥⌘N)." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cutline coloca las piezas en la hoja para gastar menos material. Abre la pestaña Anidar a la derecha, o Objeto › Anidar… (⌥⌘N)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Cutline encaixa as peças na folha para gastar menos material. Abra a aba Encaixar à direita, ou Objeto › Encaixar… (⌥⌘N)."
-          }
-        }
-      }
-    },
-    "Diameter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diámetro"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diâmetro"
-          }
-        }
-      }
-    },
-    "Drag across shapes to cut them in pieces along the line (⌥: a straight line). With a selection, only it is cut." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra a través de las formas para cortarlas en trozos a lo largo de la línea (⌥: una línea recta). Con una selección, solo se corta ella."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste por cima das formas para cortá-las em pedaços ao longo da linha (⌥: uma linha reta). Com uma seleção, só ela é cortada."
-          }
-        }
-      }
-    },
-    "Drag over shapes to erase part of them. [ and ] change the size; with a selection, only it is erased." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra sobre las formas para borrar parte de ellas. [ y ] cambian el tamaño; con una selección, solo se borra ella."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste sobre as formas para apagar parte delas. [ e ] mudam o tamanho; com uma seleção, só ela é apagada."
-          }
-        }
-      }
-    },
-    "Each piece’s name in its bottom-right corner, as a small gray text that prints but doesn’t cut." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El nombre de cada pieza en la esquina inferior derecha, en un texto gris pequeño que se imprime pero no se corta."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O nome de cada pedaço no canto de baixo à direita, num texto cinza pequeno que imprime mas não corta."
-          }
-        }
-      }
-    },
-    "Eraser" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borrador"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borracha"
-          }
-        }
-      }
-    },
-    "Erases any shape it touches" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borra cualquier forma que toque"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apaga qualquer forma em que tocar"
-          }
-        }
-      }
-    },
-    "Erases only the selection" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borra solo la selección"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apaga só a seleção"
-          }
-        }
-      }
-    },
-    "Export" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar"
-          }
-        }
-      }
-    },
-    "Export As:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar como:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar como:"
-          }
-        }
-      }
-    },
-    "Export PDF, SVG and PNG" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar PDF, SVG y PNG"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar PDF, SVG e PNG"
-          }
-        }
-      }
-    },
-    "Export:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar:"
-          }
-        }
-      }
-    },
-    "Exported %lld files to “%@”." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld archivos exportados a “%2$@”."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld arquivos exportados para “%2$@”."
-          }
-        }
-      }
-    },
-    "Exported to “%@”." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportado a “%@”."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportado para “%@”."
-          }
-        }
-      }
-    },
-    "Export…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportar…"
-          }
-        }
-      }
-    },
-    "File › Export… (⌥⌘E) saves all artboards, the active one or just the selection. The cut lines can go along, and PNG goes up to 600 ppi." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivo › Exportar… (⌥⌘E) guarda todas las mesas de trabajo, la activa o solo la selección. Las líneas de corte pueden ir también, y el PNG llega a 600 ppp."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arquivo › Exportar… (⌥⌘E) salva todas as pranchetas, a ativa ou só a seleção. As linhas de corte podem ir junto, e o PNG vai até 600 ppi."
-          }
-        }
-      }
-    },
-    "Fonts:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuentes:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fontes:"
-          }
-        }
-      }
-    },
-    "Full Notes on GitHub" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notas completas en GitHub"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notas completas no GitHub"
-          }
-        }
-      }
-    },
-    "Grid" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuadrícula"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grade"
-          }
-        }
-      }
-    },
-    "Hide until the next version" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocultar hasta la próxima versión"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esconder até a próxima versão"
-          }
-        }
-      }
-    },
-    "Hold the T in the tools and pick Type on a Path. Click a line or a shape and type. It cuts along the letters." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsada la T en las herramientas y elige Texto en trazado. Haz clic en una línea o una forma y escribe. Corta siguiendo las letras."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segure o T nas ferramentas e escolha Texto no caminho. Clique numa linha ou numa forma e digite. O corte segue as letras."
-          }
-        }
-      }
-    },
-    "Include cut lines" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluir las líneas de corte"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluir as linhas de corte"
-          }
-        }
-      }
-    },
-    "It already fits in one piece." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya cabe en una sola pieza."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Já cabe num pedaço só."
-          }
-        }
-      }
-    },
-    "Knife" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuchillo"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faca"
-          }
-        }
-      }
-    },
-    "List" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lista"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lista"
-          }
-        }
-      }
-    },
-    "Name the pieces (A1, A2, B1…)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poner nombre a las piezas (A1, A2, B1…)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dar nome aos pedaços (A1, A2, B1…)"
-          }
-        }
-      }
-    },
-    "Nest your pieces and waste less material" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anida las piezas y gasta menos material"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encaixe as peças e gaste menos material"
-          }
-        }
-      }
-    },
-    "Nesting" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anidar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encaixar"
-          }
-        }
-      }
-    },
-    "New in 1.8" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo en 1.8"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo na 1.8"
-          }
-        }
-      }
-    },
-    "New in 1.9" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo en 1.9"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo na 1.9"
-          }
-        }
-      }
-    },
-    "Object › Tiling… splits a design bigger than the mat into pieces that fit, each on its own artboard. Choose the mat or paper size and an overlap." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objeto › Dividir en partes… corta un diseño más grande que la base en piezas que caben, cada una en su propia mesa de trabajo. Elige el tamaño de la base o del papel y una superposición."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objeto › Dividir em partes… corta um desenho maior que a base em pedaços que cabem, cada um na sua prancheta. Escolha o tamanho da base ou do papel e uma sobreposição."
-          }
-        }
-      }
-    },
-    "Off, Cutline never talks to Google. The fonts you already added keep working." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivado, Cutline nunca se conecta con Google. Las fuentes que ya añadiste siguen funcionando."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desligado, o Cutline nunca fala com o Google. As fontes que você já adicionou continuam funcionando."
-          }
-        }
-      }
-    },
-    "Orientation:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orientación:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Orientação:"
-          }
-        }
-      }
-    },
-    "Overlap:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superposición:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sobreposição:"
-          }
-        }
-      }
-    },
-    "Piece %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pieza %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedaço %@"
-          }
-        }
-      }
-    },
-    "Piece size:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamaño de la pieza:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamanho do pedaço:"
-          }
-        }
-      }
-    },
-    "Preview of the pieces" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vista previa de las piezas"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prévia dos pedaços"
-          }
-        }
-      }
-    },
-    "Remove from Recents" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar de Recientes"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover dos Recentes"
-          }
-        }
-      }
-    },
-    "Reset Panel Layout" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restablecer disposición de los paneles"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redefinir Disposição dos Painéis"
-          }
-        }
-      }
-    },
-    "Resolution:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resolución:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resolução:"
-          }
-        }
-      }
-    },
-    "Settings UI redesign" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes rediseñados"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes redesenhados"
-          }
-        }
-      }
-    },
-    "Settings has a new look that feels more at home on the Mac. Each topic has its own tab, and the options line up the same way on all of them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustes tiene un nuevo aspecto, más propio de una app de Mac. Cada tema tiene su pestaña, y las opciones se alinean igual en todas."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os Ajustes têm cara nova, mais com jeito de app do Mac. Cada assunto tem a sua aba, e as opções ficam alinhadas do mesmo jeito em todas."
-          }
-        }
-      }
-    },
-    "Show Again" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a mostrar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar de novo"
-          }
-        }
-      }
-    },
-    "Show Google Fonts in the font list" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar Google Fonts en la lista de fuentes"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar o Google Fonts na lista de fontes"
-          }
-        }
-      }
-    },
-    "Show in Finder" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar en Finder"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar no Finder"
-          }
-        }
-      }
-    },
-    "Show recent files as" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar recientes como"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar os recentes como"
-          }
-        }
-      }
-    },
-    "Since 1.7" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde 1.7"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde a 1.7"
-          }
-        }
-      }
-    },
-    "Since 1.8" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde 1.8"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde a 1.8"
-          }
-        }
-      }
-    },
-    "Split" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir"
-          }
-        }
-      }
-    },
-    "Splits the artboard’s artwork into pieces that fit the mat, each one on its own artboard." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Divide el diseño de la mesa de trabajo en piezas que caben en la base, cada una en su propia mesa de trabajo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Divide a arte da prancheta em pedaços que cabem na base, cada um na sua prancheta."
-          }
-        }
-      }
-    },
-    "Splits the selection into pieces that fit the mat, each one on its own artboard." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Divide la selección en piezas que caben en la base, cada una en su propia mesa de trabajo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Divide a seleção em pedaços que cabem na base, cada um na sua prancheta."
-          }
-        }
-      }
-    },
-    "Test cut:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prueba de corte:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teste de corte:"
-          }
-        }
-      }
-    },
-    "Text that follows a path" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto que sigue un trazado"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto que segue um caminho"
-          }
-        }
-      }
-    },
-    "The artboard was too big for %lld ppi: it went at %lld ppi." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La mesa de trabajo era demasiado grande para %1$lld ppp: salió a %2$lld ppp."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A prancheta era grande demais para %1$lld ppi: saiu em %2$lld ppi."
-          }
-        }
-      }
-    },
-    "The eraser’s diameter ([ and ] change it)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El diámetro del borrador ([ y ] lo cambian)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O diâmetro da borracha ([ e ] mudam)"
-          }
-        }
-      }
-    },
-    "The export failed: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La exportación falló: %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A exportação falhou: %@"
-          }
-        }
-      }
-    },
-    "The file couldn’t be written." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar el archivo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível gravar o arquivo."
-          }
-        }
-      }
-    },
-    "The size of the test square in the Send window of a new document. You can still change it there." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El tamaño del cuadrado de prueba en la ventana Enviar de un documento nuevo. También puedes cambiarlo allí."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O tamanho do quadrado de teste na janela Enviar de um documento novo. Dá para mudar lá também."
-          }
-        }
-      }
-    },
-    "There is nothing to tile." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay nada que dividir."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não há nada para dividir."
-          }
-        }
-      }
-    },
-    "There’s nothing to export." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay nada que exportar."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não há nada para exportar."
-          }
-        }
-      }
-    },
-    "Tiling" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir en partes"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir em partes"
-          }
-        }
-      }
-    },
-    "Tiling splits a big design into pieces that fit the mat. Each piece goes on its own artboard, with a name like A1 or B2 to put them back together." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir en partes corta un diseño grande en piezas que caben en la base. Cada pieza va a su propia mesa de trabajo, con un nombre como A1 o B2 para armarlas después."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Dividir em partes corta um desenho grande em pedaços que cabem na base. Cada pedaço vai para a sua prancheta, com um nome como A1 ou B2 para montar depois."
-          }
-        }
-      }
-    },
-    "Tiling…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir en partes…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir em partes…"
-          }
-        }
-      }
-    },
-    "Transparent background" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fondo transparente"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fundo transparente"
-          }
-        }
-      }
-    },
-    "Try It" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentar"
-          }
-        }
-      }
-    },
-    "Try Nest" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar Anidar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentar o Encaixar"
-          }
-        }
-      }
-    },
-    "Try Tiling" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar Dividir en partes"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentar o Dividir em partes"
-          }
-        }
-      }
-    },
-    "What’s New" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novedades"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novidades"
-          }
-        }
-      }
-    },
-    "What’s New in %@…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novedades de %@…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novidades da %@…"
-          }
-        }
-      }
-    },
-    "What’s New in Cutline %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novedades de Cutline %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novidades do Cutline %@"
+            "value" : "Simplificar caminhos"
           }
         }
       }
@@ -1819,6 +677,38 @@
         }
       }
     },
+    "%@ is cutting “%@”. Send puts this one in the queue." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La %1$@ está cortando “%2$@”. Enviar pone este en la cola."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$@ está cortando “%2$@”. Enviar põe este na fila."
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quedan %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "faltam %@"
+          }
+        }
+      }
+    },
     "%@ outline" : {
       "localizations" : {
         "es" : {
@@ -1927,6 +817,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld × %2$lld"
+          }
+        }
+      }
+    },
+    "%lld × %lld = %lld pieces" : {
+      "comment" : "Rows × columns = pieces, in the Tiling window",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld = %lld piezas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %lld = %lld pedaços"
           }
         }
       }
@@ -2823,6 +1730,22 @@
         }
       }
     },
+    "%lld objects are set to Don't Cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld objetos están en No cortar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld objetos estão em Não cortar"
+          }
+        }
+      }
+    },
     "%lld objects go past the area between the marks — whatever is outside isn’t cut." : {
       "localizations" : {
         "en" : {
@@ -2874,6 +1797,64 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld objetos passam da área entre as marcas — o que ficar de fora não é cortado."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld objects selected" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld object selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objects selected"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objeto seleccionado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objetos seleccionados"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objeto selecionado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld objetos selecionados"
                 }
               }
             }
@@ -3278,6 +2259,22 @@
         }
       }
     },
+    "%lld ppi" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ppp"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ppi"
+          }
+        }
+      }
+    },
     "%lld small pieces left out" : {
       "localizations" : {
         "en" : {
@@ -3394,6 +2391,22 @@
         }
       }
     },
+    "%lld with artwork become artboards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld con diseño se convierten en mesas de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld com arte viram pranchetas"
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "localizations" : {
         "es" : {
@@ -3406,6 +2419,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld%% cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% cortado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% cortado"
           }
         }
       }
@@ -3470,6 +2499,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "0 pt aparece na tela, não imprime e indica o corte."
+          }
+        }
+      }
+    },
+    "1 object is set to Don't Cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 objeto está en No cortar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 objeto está em Não cortar"
+          }
+        }
+      }
+    },
+    "3 (all machines)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 (todas las máquinas)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 (todas as máquinas)"
+          }
+        }
+      }
+    },
+    "4 (CAMEO 5 Alpha)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 (CAMEO 5 Alpha)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 (CAMEO 5 Alpha)"
           }
         }
       }
@@ -3618,6 +2695,22 @@
         }
       }
     },
+    "A beta feature: still being tested. Turn it off in Settings › Updates." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una función beta, todavía en pruebas. Desactívala en Ajustes › Actualizaciones."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um recurso beta, ainda em teste. Desligue em Ajustes › Atualizações."
+          }
+        }
+      }
+    },
     "A photo of the printed and cut sheet helps a lot: attach it to the issue or the email, with the document." : {
       "localizations" : {
         "es" : {
@@ -3749,6 +2842,22 @@
         }
       }
     },
+    "Active Artboard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesa de trabajo activa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prancheta ativa"
+          }
+        }
+      }
+    },
     "Actual Size" : {
       "localizations" : {
         "es" : {
@@ -3777,6 +2886,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar nó"
+          }
+        }
+      }
+    },
+    "Add Another Job…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro trabajo…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais um trabalho…"
           }
         }
       }
@@ -3825,6 +2950,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar ao Cutline"
+          }
+        }
+      }
+    },
+    "Add to Queue" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a la cola"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pôr na fila"
           }
         }
       }
@@ -3889,6 +3030,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acrescenta cópias de todas as peças, uma de cada vez, enquanto houver espaço na prancheta; enche de novo quando um ajuste muda"
+          }
+        }
+      }
+    },
+    "After each use of a beta feature, and right away when something fails. If the Mac is offline, they go later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de cada uso de una función beta, y en el momento cuando algo falla. Si el Mac está sin conexión, se envían más tarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de cada uso de um recurso beta, e na hora quando algo falha. Se o Mac estiver sem internet, eles vão depois."
           }
         }
       }
@@ -4247,6 +3404,22 @@
         }
       }
     },
+    "All Artboards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las mesas de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as pranchetas"
+          }
+        }
+      }
+    },
     "All caps" : {
       "localizations" : {
         "es" : {
@@ -4279,6 +3452,22 @@
         }
       }
     },
+    "Already cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya cortado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já cortado"
+          }
+        }
+      }
+    },
     "Already installed on this Mac" : {
       "localizations" : {
         "es" : {
@@ -4307,6 +3496,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corta também os vazados da arte, como o miolo de um O. A margem os estreita; os pequenos somem."
+          }
+        }
+      }
+    },
+    "Also saves the driver’s messages after each cut, not only when one fails. They stay on this Mac and are never sent: to help with a problem, attach them to a report." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda también los mensajes del driver después de cada corte, no solo cuando uno falla. Se quedan en este Mac y nunca se envían: para ayudar con un problema, adjúntalos a un reporte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda também as mensagens do driver depois de cada corte, não só quando um falha. Elas ficam neste Mac e nunca são enviadas: para ajudar com um problema, anexe a um relato."
           }
         }
       }
@@ -4393,6 +3598,7 @@
       }
     },
     "Appearance" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4521,6 +3727,7 @@
       }
     },
     "Arrow keys move" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4900,6 +4107,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abaixo"
+          }
+        }
+      }
+    },
+    "Beta" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        }
+      }
+    },
+    "Beta features are still being tested and may not be fully stable. Use them with care, and keep a copy of important work." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las funciones beta todavía están en pruebas y pueden no ser del todo estables. Úsalas con cuidado y guarda una copia de los trabajos importantes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os recursos beta ainda estão em teste e podem não estar totalmente estáveis. Use com cuidado e guarde uma cópia dos trabalhos importantes."
+          }
+        }
+      }
+    },
+    "Beta ID:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de beta:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID do beta:"
+          }
+        }
+      }
+    },
+    "Beta:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta:"
           }
         }
       }
@@ -5618,6 +4889,22 @@
         }
       }
     },
+    "Choose objects not to cut in this job" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige objetos para no cortar en este trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha objetos para não cortar neste trabalho"
+          }
+        }
+      }
+    },
     "Choose the image file for “%@”." : {
       "localizations" : {
         "es" : {
@@ -5646,6 +4933,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha a máquina"
+          }
+        }
+      }
+    },
+    "Choose what not to cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué no cortar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha o que não cortar."
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar"
           }
         }
       }
@@ -5970,6 +5289,22 @@
         }
       }
     },
+    "Close this window and select them on the canvas" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra esta ventana y selecciona esos objetos en el lienzo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha esta janela e seleciona esses objetos na tela"
+          }
+        }
+      }
+    },
     "closed" : {
       "localizations" : {
         "es" : {
@@ -6003,6 +5338,7 @@
       }
     },
     "CMYK profile" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -6399,6 +5735,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando…"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "Continue Cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar el corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar o corte"
+          }
+        }
+      }
+    },
+    "Continue Cut starts at color %lld of %lld, pass %lld of %lld, path %lld of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar el corte empieza en el color %1$lld de %2$lld, pasada %3$lld de %4$lld, trazado %5$lld de %6$lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar o corte começa na cor %1$lld de %2$lld, passada %3$lld de %4$lld, caminho %5$lld de %6$lld."
+          }
+        }
+      }
+    },
+    "Continue Cut starts at color %lld of %lld, path %lld of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar el corte empieza en el color %1$lld de %2$lld, trazado %3$lld de %4$lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar o corte começa na cor %1$lld de %2$lld, caminho %3$lld de %4$lld."
+          }
+        }
+      }
+    },
+    "Continue Cut: from where the machine stopped. Leave the mat where it is." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar el corte: desde donde se detuvo la máquina. Deja la base donde está."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar o corte: de onde a máquina parou. Deixe a base onde está."
           }
         }
       }
@@ -6807,6 +6223,22 @@
         }
       }
     },
+    "Cut designs bigger than the mat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corta diseños más grandes que la base"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corte desenhos maiores que a base"
+          }
+        }
+      }
+    },
     "Cut Earlier" : {
       "localizations" : {
         "es" : {
@@ -6855,6 +6287,38 @@
         }
       }
     },
+    "Cutline 1.8 brings Nesting and a new look for Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline 1.8 trae Anidar y un nuevo aspecto para Ajustes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline 1.8 traz o Encaixar e os Ajustes de cara nova."
+          }
+        }
+      }
+    },
+    "Cutline 1.9 brings Tiling and Export to PDF, SVG and PNG." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline 1.9 trae Dividir en partes y la exportación a PDF, SVG y PNG."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline 1.9 traz o Dividir em partes e a exportação em PDF, SVG e PNG."
+          }
+        }
+      }
+    },
     "Cutline and Silhouette Studio can't use the cutter at the same time. While Studio is open, Cutline won't connect or send; once it closes, the connection comes back on its own." : {
       "localizations" : {
         "es" : {
@@ -6899,6 +6363,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documento do Cutline (.cutline)"
+          }
+        }
+      }
+    },
+    "Cutline fits the pieces on the sheet for you. Let them turn, or fill the artboard with copies of each one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline coloca las piezas en la hoja por ti. Deja que giren, o llena la mesa de trabajo con copias de cada una."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline encaixa as peças na folha para você. Deixe que elas girem, ou encha a prancheta com cópias de cada uma."
+          }
+        }
+      }
+    },
+    "Cutline fits your pieces on the sheet to use less material. Open the Nest tab on the right, or Object › Nest… (⌥⌘N)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline coloca las piezas en la hoja para gastar menos material. Abre la pestaña Anidar a la derecha, o Objeto › Anidar… (⌥⌘N)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline encaixa as peças na folha para gastar menos material. Abra a aba Encaixar à direita, ou Objeto › Encaixar… (⌥⌘N)."
           }
         }
       }
@@ -7060,6 +6556,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cortando %@…"
+          }
+        }
+      }
+    },
+    "Cutting %lld/%lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortando %1$lld/%2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortando %1$lld/%2$lld"
           }
         }
       }
@@ -7529,6 +7041,22 @@
         }
       }
     },
+    "Diameter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diámetro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diâmetro"
+          }
+        }
+      }
+    },
     "Difference" : {
       "localizations" : {
         "es" : {
@@ -7673,6 +7201,22 @@
         }
       }
     },
+    "Don't Cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cortar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não cortar"
+          }
+        }
+      }
+    },
     "Don't fit, left out: %lld" : {
       "localizations" : {
         "es" : {
@@ -7753,6 +7297,22 @@
         }
       }
     },
+    "Drag across shapes to cut them in pieces along the line (⌥: a straight line). With a selection, only it is cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra a través de las formas para cortarlas en trozos a lo largo de la línea (⌥: una línea recta). Con una selección, solo se corta ella."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste por cima das formas para cortá-las em pedaços ao longo da linha (⌥: uma linha reta). Com uma seleção, só ela é cortada."
+          }
+        }
+      }
+    },
     "Drag on the artboard to mark a part that's already cut." : {
       "localizations" : {
         "es" : {
@@ -7765,6 +7325,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arraste na prancheta para marcar uma parte que já foi cortada."
+          }
+        }
+      }
+    },
+    "Drag over shapes to erase part of them. [ and ] change the size; with a selection, only it is erased." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra sobre las formas para borrar parte de ellas. [ y ] cambian el tamaño; con una selección, solo se borra ella."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste sobre as formas para apagar parte delas. [ e ] mudam o tamanho; com uma seleção, só ela é apagada."
           }
         }
       }
@@ -8073,6 +7649,54 @@
         }
       }
     },
+    "Each machine:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada máquina:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada máquina:"
+          }
+        }
+      }
+    },
+    "Each piece’s name in its bottom-right corner, as a small gray text that prints but doesn’t cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de cada pieza en la esquina inferior derecha, en un texto gris pequeño que se imprime pero no se corta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nome de cada pedaço no canto de baixo à direita, num texto cinza pequeno que imprime mas não corta."
+          }
+        }
+      }
+    },
+    "Each use of a beta feature: the commands sent to the machine (→), its answers (←), the times, the machine’s model and connection, and any error. Logs are sent to cutline.joaocorrea.design and kept there for 90 days; on this Mac, for 30 days." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uso de una función beta: los comandos enviados a la máquina (→), sus respuestas (←), las horas, el modelo y la conexión de la máquina y cualquier error. Los registros se envían a cutline.joaocorrea.design y se guardan allí 90 días; en este Mac, 30 días."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uso de um recurso beta: os comandos enviados à máquina (→), as respostas dela (←), os horários, o modelo e a conexão da máquina e qualquer erro. Os logs vão para cutline.joaocorrea.design e ficam lá por 90 dias; neste Mac, por 30 dias."
+          }
+        }
+      }
+    },
     "Edit Contents" : {
       "localizations" : {
         "es" : {
@@ -8249,6 +7873,54 @@
         }
       }
     },
+    "Eraser" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrador"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borracha"
+          }
+        }
+      }
+    },
+    "Erases any shape it touches" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra cualquier forma que toque"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga qualquer forma em que tocar"
+          }
+        }
+      }
+    },
+    "Erases only the selection" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra solo la selección"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga só a seleção"
+          }
+        }
+      }
+    },
     "error: %@" : {
       "localizations" : {
         "es" : {
@@ -8361,6 +8033,118 @@
         }
       }
     },
+    "Export" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        }
+      }
+    },
+    "Export As:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar como:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar como:"
+          }
+        }
+      }
+    },
+    "Export PDF, SVG and PNG" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar PDF, SVG y PNG"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar PDF, SVG e PNG"
+          }
+        }
+      }
+    },
+    "Export:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar:"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar…"
+          }
+        }
+      }
+    },
+    "Exported %lld files to “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld archivos exportados a “%2$@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld arquivos exportados para “%2$@”."
+          }
+        }
+      }
+    },
+    "Exported to “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado a “%@”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportado para “%@”."
+          }
+        }
+      }
+    },
     "Eyedropper" : {
       "localizations" : {
         "es" : {
@@ -8411,6 +8195,22 @@
         }
       }
     },
+    "Features:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos:"
+          }
+        }
+      }
+    },
     "Fewer pieces (below the ones already there, the extra ones are removed on Apply)" : {
       "localizations" : {
         "es" : {
@@ -8423,6 +8223,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos peças (abaixo das que já existem, as que sobram saem ao Aplicar)"
+          }
+        }
+      }
+    },
+    "File › Export… (⌥⌘E) saves all artboards, the active one or just the selection. The cut lines can go along, and PNG goes up to 600 ppi." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo › Exportar… (⌥⌘E) guarda todas las mesas de trabajo, la activa o solo la selección. Las líneas de corte pueden ir también, y el PNG llega a 600 ppp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo › Exportar… (⌥⌘E) salva todas as pranchetas, a ativa ou só a seleção. As linhas de corte podem ir junto, e o PNG vai até 600 ppi."
           }
         }
       }
@@ -8811,6 +8627,38 @@
         }
       }
     },
+    "Fonts:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuentes:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fontes:"
+          }
+        }
+      }
+    },
+    "For the CAMEO 5 Alpha. Print & Cut reads an L-shaped mark in each corner and corrects a sheet printed slightly crooked. Choose it in the Page panel, under Marks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para la CAMEO 5 Alpha. Print & Cut lee una marca en L en cada esquina y corrige una hoja impresa un poco torcida. Elígela en el panel Página, en Marcas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para a CAMEO 5 Alpha. O Print & Cut lê uma marca em L em cada canto e corrige uma folha impressa um pouco torta. Escolha no painel Página, em Marcas."
+          }
+        }
+      }
+    },
     "Force" : {
       "localizations" : {
         "es" : {
@@ -8904,6 +8752,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achou as três marcas: aí ela corta em cima da impressão."
+          }
+        }
+      }
+    },
+    "Four registration marks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuatro marcas de registro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quatro marcas de registro"
+          }
+        }
+      }
+    },
+    "Full Notes on GitHub" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas completas en GitHub"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas completas no GitHub"
           }
         }
       }
@@ -9020,7 +8900,24 @@
         }
       }
     },
+    "Grid" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuadrícula"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grade"
+          }
+        }
+      }
+    },
     "Grid color" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9053,6 +8950,7 @@
       }
     },
     "Gridline every" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9117,6 +9015,7 @@
       }
     },
     "Guide color" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9340,6 +9239,38 @@
         }
       }
     },
+    "Hide until the next version" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar hasta la próxima versión"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esconder até a próxima versão"
+          }
+        }
+      }
+    },
+    "Hold the T in the tools and pick Type on a Path. Click a line or a shape and type. It cuts along the letters." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada la T en las herramientas y elige Texto en trazado. Haz clic en una línea o una forma y escribe. Corta siguiendo las letras."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure o T nas ferramentas e escolha Texto no caminho. Clique numa linha ou numa forma e digite. O corte segue as letras."
+          }
+        }
+      }
+    },
     "holder %lld · %@" : {
       "localizations" : {
         "es" : {
@@ -9480,6 +9411,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se o problema acontece com um arquivo, anexe o documento (.cutline, .studio3, PDF…). Os registros de corte ficam em ~/Library/Logs/Cutline; no e-mail, o último vai anexado."
+          }
+        }
+      }
+    },
+    "If you write to the developer about a problem, include this ID so your logs can be found. It doesn’t identify you or this Mac." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si escribes al desarrollador sobre un problema, incluye este ID para que se encuentren tus registros. No te identifica ni a ti ni a este Mac."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se escrever ao desenvolvedor sobre um problema, inclua este ID para que seus logs sejam encontrados. Ele não identifica você nem este Mac."
           }
         }
       }
@@ -9831,6 +9778,22 @@
         }
       }
     },
+    "Include cut lines" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir las líneas de corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir as linhas de corte"
+          }
+        }
+      }
+    },
     "Include Cutline, Mac and machine details" : {
       "localizations" : {
         "es" : {
@@ -10024,6 +9987,22 @@
         }
       }
     },
+    "It already fits in one piece." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya cabe en una sola pieza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já cabe num pedaço só."
+          }
+        }
+      }
+    },
     "Job queue" : {
       "localizations" : {
         "es" : {
@@ -10036,6 +10015,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fila de trabalhos"
+          }
+        }
+      }
+    },
+    "Job queue: progress, Pause and Stop" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola de trabajos: progreso, pausar y detener"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila de trabalhos: andamento, pausar e parar"
+          }
+        }
+      }
+    },
+    "Jobs waiting in the queue" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajos esperando en la cola"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabalhos esperando na fila"
+          }
+        }
+      }
+    },
+    "Keep Cutting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir cortando"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar cortando"
+          }
+        }
+      }
+    },
+    "Keep detailed logs of beta features" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar registros detallados de las funciones beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter logs detalhados dos recursos beta"
+          }
+        }
+      }
+    },
+    "Keep detailed logs of every cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar registros detallados de cada corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter logs detalhados de todos os cortes"
           }
         }
       }
@@ -10104,6 +10163,22 @@
         }
       }
     },
+    "Knife" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchillo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faca"
+          }
+        }
+      }
+    },
     "Kraft Blade" : {
       "localizations" : {
         "es" : {
@@ -10164,6 +10239,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paisagem: para cortar, a folha vai na base girada um quarto de volta no sentido horário, como no Silhouette Studio. As marcas ficam onde a máquina as procura na folha girada: o quadrado no canto inferior esquerdo da prancheta."
+          }
+        }
+      }
+    },
+    "Landscape: to cut, the sheet goes on the mat turned a quarter turn clockwise, as in Silhouette Studio. The marks go where the machine looks for them on the turned sheet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizontal: para cortar, la hoja va en la base girada un cuarto de vuelta en el sentido de las agujas del reloj, como en Silhouette Studio. Las marcas van donde la máquina las busca en la hoja girada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paisagem: para cortar, a folha vai na base girada um quarto de volta no sentido horário, como no Silhouette Studio. As marcas ficam onde a máquina as procura na folha girada."
           }
         }
       }
@@ -10329,6 +10420,7 @@
       }
     },
     "Length" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10456,6 +10548,38 @@
         }
       }
     },
+    "Like Silhouette Studio (10 mm, 10 mm corner marks)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como Silhouette Studio (10 mm, escuadras de 10 mm)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como o Silhouette Studio (10 mm, cantoneiras de 10 mm)"
+          }
+        }
+      }
+    },
+    "Like Try First (%@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como en Probar primero (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como em Tentar primeiro (%@)"
+          }
+        }
+      }
+    },
     "Limit" : {
       "localizations" : {
         "es" : {
@@ -10564,6 +10688,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vínculos"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
           }
         }
       }
@@ -10756,6 +10896,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Travar camada"
+          }
+        }
+      }
+    },
+    "Logs:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logs:"
           }
         }
       }
@@ -10996,6 +11152,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "margens de %1$@, %2$@, %3$@ e %4$@"
+          }
+        }
+      }
+    },
+    "Marks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcas"
           }
         }
       }
@@ -11482,6 +11654,22 @@
         }
       }
     },
+    "Moving to the bottom-right corner mark…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yendo a la escuadra de abajo a la derecha…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo até a cantoneira de baixo à direita…"
+          }
+        }
+      }
+    },
     "Moving to the square again…" : {
       "localizations" : {
         "es" : {
@@ -11510,6 +11698,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indo até o quadrado…"
+          }
+        }
+      }
+    },
+    "Moving to the top-left corner mark again…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yendo otra vez a la escuadra de arriba a la izquierda…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo de novo até a cantoneira de cima à esquerda…"
+          }
+        }
+      }
+    },
+    "Moving to the top-left corner mark…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yendo a la escuadra de arriba a la izquierda…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo até a cantoneira de cima à esquerda…"
           }
         }
       }
@@ -11578,6 +11798,22 @@
         }
       }
     },
+    "Name the pieces (A1, A2, B1…)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner nombre a las piezas (A1, A2, B1…)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar nome aos pedaços (A1, A2, B1…)"
+          }
+        }
+      }
+    },
     "Nest" : {
       "localizations" : {
         "es" : {
@@ -11626,6 +11862,22 @@
         }
       }
     },
+    "Nest your pieces and waste less material" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anida las piezas y gasta menos material"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encaixe as peças e gaste menos material"
+          }
+        }
+      }
+    },
     "Nest…" : {
       "localizations" : {
         "es" : {
@@ -11638,6 +11890,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encaixar…"
+          }
+        }
+      }
+    },
+    "Nesting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anidar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encaixar"
           }
         }
       }
@@ -11798,6 +12066,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novo documento (⌘N)"
+          }
+        }
+      }
+    },
+    "New in 1.8" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en 1.8"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo na 1.8"
+          }
+        }
+      }
+    },
+    "New in 1.9" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo en 1.9"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo na 1.9"
           }
         }
       }
@@ -12023,6 +12323,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma imagem no documento. Arquivo › Importar… com Vincular põe uma imagem sem copiá-la para dentro do documento."
+          }
+        }
+      }
+    },
+    "No logs yet: one is made the next time you use a beta feature." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay registros: se crea uno la próxima vez que uses una función beta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum log ainda: um é criado na próxima vez que você usar um recurso beta."
           }
         }
       }
@@ -12397,6 +12713,22 @@
         }
       }
     },
+    "Not kept: your artwork, images, text and file names, or anything outside the beta features." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guarda: tu diseño, imágenes, textos y nombres de archivo, ni nada fuera de las funciones beta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não fica guardado: sua arte, imagens, textos e nomes de arquivo, nem nada fora dos recursos beta."
+          }
+        }
+      }
+    },
     "Not Now" : {
       "localizations" : {
         "es" : {
@@ -12574,6 +12906,38 @@
         }
       }
     },
+    "Object › Tiling… splits a design bigger than the mat into pieces that fit, each on its own artboard. Choose the mat or paper size and an overlap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objeto › Dividir en partes… corta un diseño más grande que la base en piezas que caben, cada una en su propia mesa de trabajo. Elige el tamaño de la base o del papel y una superposición."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objeto › Dividir em partes… corta um desenho maior que a base em pedaços que cabem, cada um na sua prancheta. Escolha o tamanho da base ou do papel e uma sobreposição."
+          }
+        }
+      }
+    },
+    "Off, Cutline never talks to Google. The fonts you already added keep working." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado, Cutline nunca se conecta con Google. Las fuentes que ya añadiste siguen funcionando."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado, o Cutline nunca fala com o Google. As fontes que você já adicionou continuam funcionando."
+          }
+        }
+      }
+    },
     "Offset" : {
       "localizations" : {
         "es" : {
@@ -12730,6 +13094,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Somente cores da Web"
+          }
+        }
+      }
+    },
+    "Only what happens inside the features above: the commands sent to the machine, its answers, the times and any errors. Never your artwork or file names." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo lo que pasa dentro de las funciones de arriba: los comandos enviados a la máquina, sus respuestas, las horas y cualquier error. Nunca tu diseño ni nombres de archivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só o que acontece dentro dos recursos acima: os comandos enviados à máquina, as respostas dela, os horários e qualquer erro. Nunca sua arte nem nomes de arquivo."
           }
         }
       }
@@ -13006,6 +13386,38 @@
         }
       }
     },
+    "Opens the Send window for this document: the job goes into the queue" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la ventana Enviar de este documento: el trabajo entra en la cola"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a janela Enviar deste documento: o trabalho entra na fila"
+          }
+        }
+      }
+    },
+    "Orientation:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientación:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orientação:"
+          }
+        }
+      }
+    },
     "Outer and inner" : {
       "localizations" : {
         "es" : {
@@ -13082,6 +13494,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por fora"
+          }
+        }
+      }
+    },
+    "Overlap:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superposición:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobreposição:"
           }
         }
       }
@@ -13435,6 +13863,86 @@
         }
       }
     },
+    "Pause" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        }
+      }
+    },
+    "Pause Cutting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar el corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar o corte"
+          }
+        }
+      }
+    },
+    "Pause works once the machine starts cutting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se puede pausar cuando la máquina empiece a cortar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dá para pausar quando a máquina começar a cortar"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado"
+          }
+        }
+      }
+    },
+    "Paused · blade up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa · cuchilla levantada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado · lâmina levantada"
+          }
+        }
+      }
+    },
     "Pen" : {
       "localizations" : {
         "es" : {
@@ -13495,6 +14003,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parte"
+          }
+        }
+      }
+    },
+    "Piece %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pieza %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedaço %@"
+          }
+        }
+      }
+    },
+    "Piece size:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la pieza:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho do pedaço:"
           }
         }
       }
@@ -13767,6 +14307,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pré-visualizar"
+          }
+        }
+      }
+    },
+    "Preview of the pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa de las piezas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévia dos pedaços"
           }
         }
       }
@@ -14091,6 +14647,22 @@
         }
       }
     },
+    "Queue Stopped" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola detenida"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fila parada"
+          }
+        }
+      }
+    },
     "Quit Silhouette Studio" : {
       "localizations" : {
         "es" : {
@@ -14199,6 +14771,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arco-íris"
+          }
+        }
+      }
+    },
+    "Raises the blade and stops where it is, until Resume" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levanta la cuchilla y se detiene donde está, hasta Reanudar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levanta a lâmina e para onde está, até Retomar"
           }
         }
       }
@@ -14603,6 +15191,22 @@
         }
       }
     },
+    "Remove from Recents" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de Recientes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover dos Recentes"
+          }
+        }
+      }
+    },
     "Removed: %lld" : {
       "localizations" : {
         "es" : {
@@ -14780,6 +15384,38 @@
         }
       }
     },
+    "Reset Panel Layout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer disposición de los paneles"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir Disposição dos Painéis"
+          }
+        }
+      }
+    },
+    "Resolution:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolución:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolução:"
+          }
+        }
+      }
+    },
     "Restart Now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14793,6 +15429,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reabrir agora"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar"
+          }
+        }
+      }
+    },
+    "Resume Cutting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar el corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar o corte"
           }
         }
       }
@@ -14830,6 +15498,7 @@
       }
     },
     "RGB working space" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15773,6 +16442,22 @@
         }
       }
     },
+    "Send them to the developer automatically" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviarlos al desarrollador automáticamente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar ao desenvolvedor automaticamente"
+          }
+        }
+      }
+    },
     "Send to Back" : {
       "localizations" : {
         "es" : {
@@ -15901,6 +16586,38 @@
         }
       }
     },
+    "Settings has a new look that feels more at home on the Mac. Each topic has its own tab, and the options line up the same way on all of them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes tiene un nuevo aspecto, más propio de una app de Mac. Cada tema tiene su pestaña, y las opciones se alinean igual en todas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os Ajustes têm cara nova, mais com jeito de app do Mac. Cada assunto tem a sua aba, e as opções ficam alinhadas do mesmo jeito em todas."
+          }
+        }
+      }
+    },
+    "Settings UI redesign" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes rediseñados"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes redesenhados"
+          }
+        }
+      }
+    },
     "Settings…" : {
       "localizations" : {
         "es" : {
@@ -15997,6 +16714,22 @@
         }
       }
     },
+    "Show Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a mostrar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar de novo"
+          }
+        }
+      }
+    },
     "Show at launch" : {
       "localizations" : {
         "es" : {
@@ -16025,6 +16758,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar os registros de corte"
+          }
+        }
+      }
+    },
+    "Show Google Fonts in the font list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Google Fonts en la lista de fuentes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o Google Fonts na lista de fontes"
           }
         }
       }
@@ -16061,6 +16810,22 @@
         }
       }
     },
+    "Show in Finder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en Finder"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar no Finder"
+          }
+        }
+      }
+    },
     "Show layer" : {
       "localizations" : {
         "es" : {
@@ -16073,6 +16838,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar camada"
+          }
+        }
+      }
+    },
+    "Show recent files as" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar recientes como"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar os recentes como"
           }
         }
       }
@@ -16094,6 +16875,7 @@
       }
     },
     "Show the start screen" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16375,6 +17157,38 @@
         }
       }
     },
+    "Since 1.7" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde 1.7"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde a 1.7"
+          }
+        }
+      }
+    },
+    "Since 1.8" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde 1.8"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde a 1.8"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "es" : {
@@ -16455,6 +17269,192 @@
         }
       }
     },
+    "Skip" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular"
+          }
+        }
+      }
+    },
+    "Skip %lld objects?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip %lld object?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Skip %lld objects?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Saltar %lld objeto?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Saltar %lld objetos?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pular %lld objeto?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pular %lld objetos?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Skip (%lld)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar (%lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular (%lld)"
+          }
+        }
+      }
+    },
+    "Skip Objects" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar objetos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular objetos"
+          }
+        }
+      }
+    },
+    "Skip Objects · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar objetos · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular objetos · %@"
+          }
+        }
+      }
+    },
+    "Skip Objects: choose what not to cut when the job continues" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar objetos: elige qué no cortar cuando el trabajo continúe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular objetos: escolha o que não cortar quando o trabalho continuar"
+          }
+        }
+      }
+    },
+    "Skipped" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulado"
+          }
+        }
+      }
+    },
+    "Skipped objects aren’t cut in this job. The document doesn’t change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los objetos saltados no se cortan en este trabajo. El documento no cambia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os objetos pulados não são cortados neste trabalho. O documento não muda."
+          }
+        }
+      }
+    },
+    "Skipped objects: %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetos saltados: %lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetos pulados: %lld."
+          }
+        }
+      }
+    },
     "Small caps (the font's own; otherwise capitals at 70%)" : {
       "localizations" : {
         "es" : {
@@ -16503,22 +17503,6 @@
         }
       }
     },
-    "Smoothing:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suavizado:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suavização:"
-          }
-        }
-      }
-    },
     "Smooth…" : {
       "localizations" : {
         "es" : {
@@ -16547,6 +17531,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suavização"
+          }
+        }
+      }
+    },
+    "Smoothing:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suavizado:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suavização:"
           }
         }
       }
@@ -16692,6 +17692,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traço contínuo"
+          }
+        }
+      }
+    },
+    "Some of them may not work as expected yet. To help fix them, Cutline keeps logs of what happens inside beta features and sends them to the developer. You can turn the logs off below." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunas pueden no funcionar todavía como se espera. Para ayudar a corregirlas, Cutline guarda registros de lo que pasa dentro de las funciones beta y los envía al desarrollador. Puedes desactivar los registros más abajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns podem ainda não funcionar como esperado. Para ajudar a corrigir, o Cutline guarda logs do que acontece dentro dos recursos beta e envia ao desenvolvedor. Você pode desligar os logs logo abaixo."
           }
         }
       }
@@ -16889,6 +17905,54 @@
         }
       }
     },
+    "Split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir"
+          }
+        }
+      }
+    },
+    "Splits the artboard’s artwork into pieces that fit the mat, each one on its own artboard." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide el diseño de la mesa de trabajo en piezas que caben en la base, cada una en su propia mesa de trabajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide a arte da prancheta em pedaços que cabem na base, cada um na sua prancheta."
+          }
+        }
+      }
+    },
+    "Splits the selection into pieces that fit the mat, each one on its own artboard." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide la selección en piezas que caben en la base, cada una en su propia mesa de trabajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divide a seleção em pedaços que cabem na base, cada um na sua prancheta."
+          }
+        }
+      }
+    },
     "Stair Step" : {
       "localizations" : {
         "es" : {
@@ -16937,6 +18001,38 @@
         }
       }
     },
+    "Start Over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar de novo"
+          }
+        }
+      }
+    },
+    "Start Over: cuts the whole job again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo: corta todo el trabajo otra vez"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar de novo: corta o trabalho inteiro outra vez"
+          }
+        }
+      }
+    },
     "Start screen:" : {
       "localizations" : {
         "es" : {
@@ -16969,6 +18065,22 @@
         }
       }
     },
+    "Starting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezando"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começando"
+          }
+        }
+      }
+    },
     "Steps to reproduce" : {
       "localizations" : {
         "es" : {
@@ -16985,6 +18097,54 @@
         }
       }
     },
+    "Stop" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar"
+          }
+        }
+      }
+    },
+    "Stop cutting “%@”?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Detener el corte de “%@”?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar o corte de “%@”?"
+          }
+        }
+      }
+    },
+    "Stop Cutting…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener el corte…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar o corte…"
+          }
+        }
+      }
+    },
     "Stop editing the image inside the shape (Esc)" : {
       "localizations" : {
         "es" : {
@@ -16997,6 +18157,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parar de editar a imagem dentro da forma (Esc)"
+          }
+        }
+      }
+    },
+    "Stop…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar…"
+          }
+        }
+      }
+    },
+    "Stopped. What was already cut stays cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detenido. Lo que ya se cortó queda cortado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado. O que já foi cortado continua cortado."
+          }
+        }
+      }
+    },
+    "Stopping…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deteniendo…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parando…"
+          }
+        }
+      }
+    },
+    "Stops this job (⌘.)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detiene este trabajo (⌘.)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para este trabalho (⌘.)"
+          }
+        }
+      }
+    },
+    "Straighten the sheet if you need to, but leave the mat in the machine: unloading it loses the position." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereza la hoja si hace falta, pero deja la base en la máquina: sacarla hace perder la posición."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endireite a folha se precisar, mas deixe a base na máquina: tirar a base perde a posição."
           }
         }
       }
@@ -17146,6 +18386,7 @@
       }
     },
     "Subdivisions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17401,6 +18642,22 @@
         }
       }
     },
+    "Test cut:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba de corte:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste de corte:"
+          }
+        }
+      }
+    },
     "Test Shape" : {
       "localizations" : {
         "es" : {
@@ -17461,6 +18718,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "textos não importados (converta em contornos no Illustrator)"
+          }
+        }
+      }
+    },
+    "Text that follows a path" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto que sigue un trazado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto que segue um caminho"
           }
         }
       }
@@ -17555,6 +18828,22 @@
         }
       }
     },
+    "The artboard was too big for %lld ppi: it went at %lld ppi." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesa de trabajo era demasiado grande para %1$lld ppp: salió a %2$lld ppp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A prancheta era grande demais para %1$lld ppi: saiu em %2$lld ppi."
+          }
+        }
+      }
+    },
     "the chosen cutter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17633,6 +18922,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O perfil de cor não está neste Mac."
+          }
+        }
+      }
+    },
+    "The cut paused to renew the Bluetooth connection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El corte se pausó para renovar la conexión Bluetooth."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O corte pausou para renovar a conexão Bluetooth."
           }
         }
       }
@@ -17737,6 +19043,38 @@
         }
       }
     },
+    "The eraser’s diameter ([ and ] change it)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El diámetro del borrador ([ y ] lo cambian)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O diâmetro da borracha ([ e ] mudam)"
+          }
+        }
+      }
+    },
+    "The export failed: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación falló: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A exportação falhou: %@"
+          }
+        }
+      }
+    },
     "The file changed outside Cutline. Update the document with it? (The Links panel can do it later.)" : {
       "localizations" : {
         "es" : {
@@ -17765,6 +19103,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível abrir o arquivo como PDF."
+          }
+        }
+      }
+    },
+    "The file couldn’t be written." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível gravar o arquivo."
           }
         }
       }
@@ -17900,6 +19254,22 @@
         }
       }
     },
+    "The latest log:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último registro:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O último log:"
+          }
+        }
+      }
+    },
     "The layers’ opacity and blending modes don’t go into a .studio3: Silhouette Studio’s layers have neither." : {
       "localizations" : {
         "es" : {
@@ -18029,6 +19399,38 @@
         }
       }
     },
+    "The machine finished cutting. Click to send again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La máquina terminó de cortar. Haz clic para enviar de nuevo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A máquina terminou de cortar. Clique para enviar de novo."
+          }
+        }
+      }
+    },
+    "The machine finishes the stretch it already received (a few seconds) and stops. What’s cut stays cut. The jobs waiting in the queue don’t start until you continue." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La máquina termina el tramo que ya recibió (unos segundos) y se detiene. Lo cortado queda cortado. Los trabajos que esperan en la cola no empiezan hasta que continúes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A máquina termina o trecho que já recebeu (alguns segundos) e para. O que foi cortado continua cortado. Os trabalhos que esperam na fila só começam quando você continuar."
+          }
+        }
+      }
+    },
     "The machine looks for the square and the two corner marks…" : {
       "localizations" : {
         "es" : {
@@ -18041,6 +19443,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A máquina procura o quadrado e as duas cantoneiras…"
+          }
+        }
+      }
+    },
+    "The machine raises the blade and stops. What’s cut stays cut. The jobs waiting in the queue don’t start until you continue." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La máquina levanta la cuchilla y se detiene. Lo cortado queda cortado. Los trabajos que esperan en la cola no empiezan hasta que continúes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A máquina levanta a lâmina e para. O que foi cortado continua cortado. Os trabalhos que esperam na fila só começam quando você continuar."
+          }
+        }
+      }
+    },
+    "The machine stopped answering?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿La máquina dejó de responder?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A máquina parou de responder?"
+          }
+        }
+      }
+    },
+    "The machines this Mac connects to appear here, each with its own connection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las máquinas que este Mac conecta aparecen aquí, cada una con su propia conexión."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As máquinas que este Mac conecta aparecem aqui, cada uma com a sua conexão."
           }
         }
       }
@@ -18137,6 +19587,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A fila parou em “%@”: tente de novo ou tire da fila para seguir."
+          }
+        }
+      }
+    },
+    "The queue stopped: open it to try again or remove the job" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cola se detuvo: ábrela para reintentar o quitar el trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fila parou: abra para tentar de novo ou tirar o trabalho"
           }
         }
       }
@@ -18303,6 +19769,22 @@
         }
       }
     },
+    "The size of the test square in the Send window of a new document. You can still change it there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tamaño del cuadrado de prueba en la ventana Enviar de un documento nuevo. También puedes cambiarlo allí."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tamanho do quadrado de teste na janela Enviar de um documento novo. Dá para mudar lá também."
+          }
+        }
+      }
+    },
     "The steps, one per line" : {
       "localizations" : {
         "es" : {
@@ -18399,6 +19881,38 @@
         }
       }
     },
+    "Then load the mat again: Continue Cut goes on from where the cut stopped." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luego vuelve a cargar el tapete: Continue Cut sigue desde donde se detuvo el corte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois carregue o mat de novo: Continue Cut segue de onde o corte parou."
+          }
+        }
+      }
+    },
+    "There is nothing to tile." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada que dividir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nada para dividir."
+          }
+        }
+      }
+    },
     "There’s no image to paste: copy an image first." : {
       "localizations" : {
         "es" : {
@@ -18411,6 +19925,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não há imagem para colar: copie uma imagem antes."
+          }
+        }
+      }
+    },
+    "There’s nothing to export." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada que exportar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nada para exportar."
+          }
+        }
+      }
+    },
+    "They won’t be cut in this job. This can’t be undone, only with Start Over." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cortarán en este trabajo. No se puede deshacer, solo con Empezar de nuevo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eles não serão cortados neste trabalho. Não dá para desfazer, só com Começar de novo."
+          }
+        }
+      }
+    },
+    "This cut didn’t finish: Cutline closed before the end." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este corte no terminó: Cutline se cerró antes del final."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este corte não terminou: o Cutline fechou antes do fim."
           }
         }
       }
@@ -18559,6 +20121,22 @@
         }
       }
     },
+    "This job is no longer in the queue." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este trabajo ya no está en la cola."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este trabalho não está mais na fila."
+          }
+        }
+      }
+    },
     "This Mac doesn’t have Bluetooth LE." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18606,6 +20184,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta máquina tem um suporte só: “%@” está no suporte 2."
+          }
+        }
+      }
+    },
+    "This sheet has 4 registration marks, which only the CAMEO 5 Alpha reads. Choose 3 marks in the Page panel and print the sheet again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta hoja tiene 4 marcas de registro, que solo lee la CAMEO 5 Alpha. Elige 3 marcas en el panel Página e imprime la hoja otra vez."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta folha tem 4 marcas de registro, que só a CAMEO 5 Alpha lê. Escolha 3 marcas no painel Página e imprima a folha de novo."
           }
         }
       }
@@ -18671,6 +20265,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir"
+          }
+        }
+      }
+    },
+    "Tiling" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir em partes"
+          }
+        }
+      }
+    },
+    "Tiling splits a big design into pieces that fit the mat. Each piece goes on its own artboard, with a name like A1 or B2 to put them back together." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes corta un diseño grande en piezas que caben en la base. Cada pieza va a su propia mesa de trabajo, con un nombre como A1 o B2 para armarlas después."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dividir em partes corta um desenho grande em pedaços que cabem na base. Cada pedaço vai para a sua prancheta, com um nome como A1 ou B2 para montar depois."
+          }
+        }
+      }
+    },
+    "Tiling…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir en partes…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividir em partes…"
           }
         }
       }
@@ -18852,22 +20494,6 @@
         }
       }
     },
-    "Trace Image:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vectorizar imagen:"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vetorizar imagem:"
-          }
-        }
-      }
-    },
     "Trace “%@”" : {
       "localizations" : {
         "es" : {
@@ -18901,6 +20527,7 @@
       }
     },
     "Trace Image" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18912,6 +20539,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vetorizar imagem"
+          }
+        }
+      }
+    },
+    "Trace Image:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vectorizar imagen:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vetorizar imagem:"
           }
         }
       }
@@ -18996,6 +20639,22 @@
         }
       }
     },
+    "Transparent background" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondo transparente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundo transparente"
+          }
+        }
+      }
+    },
     "Try Again" : {
       "localizations" : {
         "es" : {
@@ -19012,7 +20671,40 @@
         }
       }
     },
+    "Try beta features" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar funciones beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar recursos beta"
+          }
+        }
+      }
+    },
+    "Try beta features?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Probar funciones beta?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar recursos beta?"
+          }
+        }
+      }
+    },
     "Try first" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19044,6 +20736,38 @@
         }
       }
     },
+    "Try It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar"
+          }
+        }
+      }
+    },
+    "Try Nest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar Anidar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar o Encaixar"
+          }
+        }
+      }
+    },
     "Try Reading Again" : {
       "localizations" : {
         "es" : {
@@ -19060,6 +20784,22 @@
         }
       }
     },
+    "Try Tiling" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar Dividir en partes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar o Dividir em partes"
+          }
+        }
+      }
+    },
     "Turn" : {
       "localizations" : {
         "es" : {
@@ -19072,6 +20812,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Girar"
+          }
+        }
+      }
+    },
+    "Turn On Beta" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar o Beta"
           }
         }
       }
@@ -19270,6 +21026,7 @@
       }
     },
     "Units" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -19793,6 +21550,22 @@
         }
       }
     },
+    "What the beta log keeps" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué guarda el registro beta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o log do beta guarda"
+          }
+        }
+      }
+    },
     "What the Trace window opens with." : {
       "localizations" : {
         "es" : {
@@ -19821,6 +21594,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que conferir"
+          }
+        }
+      }
+    },
+    "What to do when the machine doesn’t connect" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué hacer cuando la máquina no se conecta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer quando a máquina não conecta"
           }
         }
       }
@@ -19887,6 +21676,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que você faria com ele (e como faz hoje, no Silhouette Studio ou em outro programa)"
+          }
+        }
+      }
+    },
+    "What’s Logged?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué Se Registra?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Que Fica no Log?"
+          }
+        }
+      }
+    },
+    "What’s New" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades"
+          }
+        }
+      }
+    },
+    "What’s New in %@…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades de %@…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades da %@…"
+          }
+        }
+      }
+    },
+    "What’s New in Cutline %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades de Cutline %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades do Cutline %@"
           }
         }
       }
@@ -19988,6 +21841,7 @@
       }
     },
     "With ⇧" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20020,6 +21874,7 @@
       }
     },
     "With ⌥" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20031,6 +21886,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Com ⌥"
+          }
+        }
+      }
+    },
+    "With ⌥:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con ⌥:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com ⌥:"
           }
         }
       }
@@ -20051,18 +21922,18 @@
         }
       }
     },
-    "With ⌥:" : {
+    "With two machines, one on the cable and one on Bluetooth, Cutline finds both and you switch in the Send window." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con ⌥:"
+            "value" : "Con dos máquinas, una por cable y otra por Bluetooth, Cutline encuentra las dos y cambias de una a otra en la ventana Enviar."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com ⌥:"
+            "value" : "Com duas máquinas, uma no cabo e outra no Bluetooth, o Cutline acha as duas e você troca na janela Enviar."
           }
         }
       }
@@ -20223,6 +22094,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reduzir (⌘−)"
+          }
+        }
+      }
+    },
+    "Connection Help" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con la conexión"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda com a conexão"
+          }
+        }
+      }
+    },
+    "Cutting now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortando ahora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortando agora"
+          }
+        }
+      }
+    },
+    "Its Bluetooth adapter sometimes locks up, and the machine disappears until it loses power. Turn it off, unplug the power supply and wait 30 seconds before plugging it in again. Turning it off alone isn’t enough." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su adaptador Bluetooth a veces se bloquea, y la máquina desaparece hasta que se queda sin energía. Apágala, desenchufa la fuente y espera 30 segundos antes de enchufarla de nuevo. Solo apagarla no basta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O adaptador de Bluetooth dela às vezes trava, e a máquina some até ficar sem energia. Desligue, tire a fonte da tomada e espere 30 segundos antes de ligar de novo. Só desligar não basta."
+          }
+        }
+      }
+    },
+    "No objects selected" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún objeto seleccionado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum objeto selecionado"
+          }
+        }
+      }
+    },
+    "Renewing the Bluetooth connection…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renovando la conexión Bluetooth…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renovando a conexão Bluetooth…"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar todo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar tudo"
+          }
+        }
+      }
+    },
+    "Silhouette’s connection troubleshooting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página de Silhouette sobre problemas de conexión"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página da Silhouette sobre problemas de conexão"
           }
         }
       }

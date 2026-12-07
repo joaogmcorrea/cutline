@@ -159,7 +159,7 @@ enum Exporter {
     /// The visible 0 pt strokes that cut, on the page.
     private static func cutOnly(_ doc: Document, _ page: Page) -> [CanvasObject] {
         doc.objectsInOrder.filter { o in
-            doc.visible(o) && o.cutsLine && o.strokeWidth == 0 && (page.only?.contains(o.id) ?? true)
+            doc.visible(o) && o.goesToCutter && o.strokeWidth == 0 && (page.only?.contains(o.id) ?? true)
                 && o.shapePath.cgPath.boundingBoxOfPath.insetBy(dx: -1, dy: -1).intersects(page.rect)
         }
     }

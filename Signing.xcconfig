@@ -1,0 +1,10 @@
+// Code signing for every target (project-level base configuration).
+//
+// Ad hoc by default, so anyone can build from a clone. The maintainer's Mac adds Signing.local.xcconfig (ignored by
+// git) with a stable self-signed identity. With it, the designated requirement is the bundle identifier plus the
+// certificate instead of the cdhash, so macOS keeps the Bluetooth permission, the recent files and the keychain items
+// across builds and updates.
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Automatic
+
+#include? "Signing.local.xcconfig"

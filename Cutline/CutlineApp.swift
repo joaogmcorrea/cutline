@@ -39,7 +39,7 @@ struct CutlineApp: App {
         .defaultSize(width: 1400, height: 900)
         .windowToolbarStyle(.unified)
         .commands {
-            EditorCommands()
+            EditorCommands(machine: machine)
             UpdatesCommand()
             HelpCommands()
         }

@@ -8,6 +8,8 @@ import AppKit
 import SwiftUI
 
 struct EditorCommands: Commands {
+    /// Pause and Stop of the cut in the File menu.
+    let machine: Machine
     @FocusedValue(\.document) private var doc
     @FocusedValue(\.viewControl) private var control
     @Environment(\.openWindow) private var openWindow
@@ -77,6 +79,18 @@ struct EditorCommands: Commands {
             Button("Send to Machine…") { act { $0.sendRequest += 1 } }
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(doc?.objects.isEmpty ?? true)
+            // The cut in progress (QueueButton.swift): Pause on the machines that pause by themselves; ⌘. as Xcode's Stop.
+            if Feature.cutQueue.isOn {
+                if machine.canPause {
+                    Button(machine.paused ? "Resume Cutting" : "Pause Cutting") {
+                        if machine.paused { machine.resume() } else { machine.pause() }
+                    }
+                    .disabled(!machine.paused && !machine.canPauseNow)
+                }
+                Button("Stop Cutting…") { StopCut.ask(machine) }
+                    .keyboardShortcut(".", modifiers: .command)
+                    .disabled(machine.cuttingJob == nil || machine.stopping)
+            }
         }
     }
 
@@ -188,6 +202,13 @@ struct EditorCommands: Commands {
         Button("Tiling…") { act { $0.startTile() } }
             .disabled(!(doc?.canTile ?? false))
         Divider()
+        // The selected objects stay in the drawing and the print, but don't go to the machine (Model/DontCut.swift). The
+        // check shows when none of them cuts (a mix shows the dash only in the right-click menu).
+        if Feature.dontCut.isOn {
+            Toggle("Don't Cut", isOn: Binding(get: { doc?.dontCutState == .notCutting }, set: { _ in act { $0.toggleDontCut() } }))
+                .disabled(doc?.dontCutState == nil || isTyping)
+            Divider()
+        }
         Button("Convert to Path") { act { $0.convertToPath() } }
             .disabled(!selectedObjects.contains(where: \.isParametric))
         // ⇧⌘O is Illustrator's Create Outlines; while typing, it converts the text being edited.

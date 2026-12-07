@@ -1,4 +1,4 @@
-// Right-click menu on the canvas (or ⌃-click): cut, copy, paste, duplicate and delete; group and
+// Right-click menu on the canvas (or ⌃-click): cut, copy, paste, duplicate and delete; Don't Cut; group and
 // ungroup; transform (rotate); arrange in the stack; duplicate beside; show/hide and lock the guides. Clicking an object outside the selection selects it first (the
 // whole group, with the Selection tool), as in Illustrator. Also `EditResponder`, which makes the Edit menu's
 // Cut, Copy and Paste work on the objects.
@@ -18,6 +18,17 @@ enum ContextMenu {
         menu.addItem(item(String(localized: "Duplicate"), keyEvent: "d", isActive: algo) { doc.duplicateSelection() })
         menu.addItem(item(String(localized: "Delete"), keyEvent: "\u{8}", modifiers: [], isActive: algo) { doc.deleteSelection() })
         menu.addItem(.separator())
+        if Feature.dontCut.isOn {
+            // Don't Cut (Model/DontCut.swift): ✓ when none of the selected lines cuts, – when some do.
+            let dontCut = item(String(localized: "Don't Cut"), isActive: doc.dontCutState != nil) { doc.toggleDontCut() }
+            dontCut.state = switch doc.dontCutState {
+            case .notCutting: .on
+            case .mixed: .mixed
+            default: .off
+            }
+            menu.addItem(dontCut)
+            menu.addItem(.separator())
+        }
         menu.addItem(item(String(localized: "Group"), keyEvent: "g", isActive: doc.canGroup) { doc.groupSelected() })
         menu.addItem(item(String(localized: "Ungroup"), keyEvent: "g", modifiers: [.command, .shift], isActive: doc.canUngroup) {
             doc.ungroupSelected()

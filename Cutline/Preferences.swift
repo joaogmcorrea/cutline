@@ -188,7 +188,7 @@ extension Color {
 /// The tabs of Cutline › Settings…, as the Settings of Safari or Final Cut (proposal A of the redesign, 23/11/2026).
 /// The last one opened comes back.
 nonisolated enum SettingsTab: String, Sendable {
-    case general, canvas, color, importing, machine
+    case general, canvas, color, importing, machine, updates
 
     static let key = "settingsTab"
 }
@@ -306,6 +306,9 @@ struct SettingsView: View {
             }
             Tab("Import", image: "settingsTabImport", value: SettingsTab.importing) { ImportSettings() }
             Tab("Machine", image: "settingsTabMachine", value: SettingsTab.machine) { MachineSettings() }
+            if Feature.betaProgram.isOn {
+                Tab("Updates", image: "settingsTabUpdates", value: SettingsTab.updates) { UpdatesTab() }
+            }
         }
         #if DEBUG
         .onAppear {
@@ -432,9 +435,12 @@ private struct GeneralSettings: View {
                     }
                 }
             }
-            Divider()
-            Section {
-                UpdatesSettings(updater: Updates.controller.updater)
+            // With the beta program, Updates has a tab of its own.
+            if !Feature.betaProgram.isOn {
+                Divider()
+                Section {
+                    UpdatesSettings(updater: Updates.controller.updater)
+                }
             }
         }
         #if DEBUG
@@ -516,6 +522,7 @@ private struct ImportSettings: View {
 private struct MachineSettings: View {
     @AppStorage(PreferredConnection.key) private var connection = PreferredConnection.usb
     @AppStorage(TestCut.sizeKey) private var testSize = TestCut.defaultSide
+    @AppStorage(Machine.detailedLogsKey) private var detailedLogs = false
 
     var body: some View {
         SettingsPane {
@@ -529,10 +536,23 @@ private struct MachineSettings: View {
                     SettingsNote("When the machine is on the cable and on Bluetooth at the same time. If it doesn’t answer, the other one is tried.")
                 }
             }
+            MachineLinksRow()
             SettingsRow("Test cut:") {
                 VStack(alignment: .leading, spacing: 8) {
                     LengthField(mm: Binding(get: { testSize }, set: { testSize = min(max($0, TestCut.sides.lowerBound), TestCut.sides.upperBound) }))
                     SettingsNote("The size of the test square in the Send window of a new document. You can still change it there.")
+                }
+            }
+            if Feature.betaProgram.isOn {
+                SettingsRow("Logs:") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("Keep detailed logs of every cut", isOn: $detailedLogs)
+                        SettingsNote("Also saves the driver’s messages after each cut, not only when one fails. They stay on this Mac and are never sent: to help with a problem, attach them to a report.")
+                        Button("Show in Finder") {
+                            try? FileManager.default.createDirectory(at: Machine.logsFolder, withIntermediateDirectories: true)
+                            NSWorkspace.shared.open(Machine.logsFolder)
+                        }
+                    }
                 }
             }
         }
@@ -644,6 +664,18 @@ struct StepperField: View {
     private func move(_ direction: Double) {
         let next = direction > 0 ? (value / step + 1e-9).rounded(.down) + 1 : (value / step - 1e-9).rounded(.up) - 1
         value = min(max(next * step, range.lowerBound), range.upperBound)
+    }
+}
+
+/// Updates, in a tab of its own since the beta program (07/12/2026, owner's choice): Sparkle's setting, and below it
+/// the beta (Beta.swift).
+private struct UpdatesTab: View {
+    var body: some View {
+        SettingsPane {
+            Section { UpdatesSettings(updater: Updates.controller.updater) }
+            Divider()
+            Section { BetaSettings() }
+        }
     }
 }
 

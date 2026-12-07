@@ -30,7 +30,7 @@ public enum CutTool: String, Sendable, Hashable, Codable, CaseIterable {
 }
 
 /// Paths cut with the same settings (in the app: one line color).
-public struct CutLayer: Sendable {
+public struct CutLayer: Sendable, Codable {
     public var name: String
     /// In mm, page coordinates (origin at the top-left corner).
     public var paths: [[CGPoint]]
@@ -57,6 +57,50 @@ public struct CutProgress: Sendable {
     public let passCount: Int
     /// Waiting for the Heat Pen to heat up: about this many seconds left (0 = any moment now).
     public var heatingSecondsLeft: Int? = nil
+}
+
+/// One path of a job: its layer and its place in that layer's paths (Skip leaves paths out by these).
+public struct PathKey: Sendable, Hashable, Codable {
+    public var layer: Int
+    public var path: Int
+
+    public init(layer: Int, path: Int) {
+        self.layer = layer
+        self.path = path
+    }
+}
+
+/// How far a cut got, to resume it: the layer and the pass (0-based) the machine was on, and how many of that layer's
+/// paths, from the first, it had finished in that pass. It counts only what the machine said it finished.
+public struct CutCheckpoint: Sendable, Hashable, Codable, Comparable {
+    public var layer: Int
+    public var pass: Int
+    public var pathsDone: Int
+
+    public static func < (a: CutCheckpoint, b: CutCheckpoint) -> Bool {
+        (a.layer, a.pass, a.pathsDone) < (b.layer, b.pass, b.pathsDone)
+    }
+
+    public init(layer: Int, pass: Int, pathsDone: Int) {
+        self.layer = layer
+        self.pass = pass
+        self.pathsDone = pathsDone
+    }
+
+    /// The same point, moved past a pass with nothing left in it (nil = the whole job was cut).
+    public func normalized(for layers: [CutLayer]) -> CutCheckpoint? {
+        var point = self
+        while layers.indices.contains(point.layer) {
+            let layer = layers[point.layer]
+            if point.pass < max(layer.settings.passes, 1), point.pathsDone < layer.paths.count { return point }
+            if point.pass + 1 < max(layer.settings.passes, 1) {
+                point = CutCheckpoint(layer: point.layer, pass: point.pass + 1, pathsDone: 0)
+            } else {
+                point = CutCheckpoint(layer: point.layer + 1, pass: 0, pathsDone: 0)
+            }
+        }
+        return nil
+    }
 }
 
 public struct MachineInfo: Sendable {
@@ -106,11 +150,19 @@ extension Cutter {
     /// before cutting (`FY0`); it goes once per job, in the first layer's setup. `studioOrder` (Print & Cut): the order
     /// Silhouette Studio sends — the marks are read right after the init and the mat, then the work area is set to the
     /// area between them, and only then the tool (`PlotOptions.studioRegistration`).
+    /// `resume`: starts where a cut that stopped got to (the setup and the marks go again, the paths already cut don't;
+    /// the path the machine was on when it stopped is cut again from its start). `onCheckpoint` gets the cut's point
+    /// after each block the machine finishes; `onSent`, the point the machine has received up to (the paths in between
+    /// are the ones it is cutting). The paths in `skippedPaths` (Skip) are left out, even ones skipped during the cut.
+    /// Over Bluetooth it throws `CutterError.plannedBreak` with the point to go on from, between two paths, once
+    /// `breakAfterBytes` went on the connection.
     @discardableResult
     public func cut(_ layers: [CutLayer], info: MachineInfo, media: CGSize = Cutter.a4,
                     registration: Registration? = nil, cuttingMat: Bool = true, mat: CuttingMat? = nil,
-                    trackEnhancing: Bool = false, studioOrder: Bool = false,
-                    onProgress: (@Sendable (CutProgress) -> Void)? = nil) async throws -> Status {
+                    trackEnhancing: Bool = false, studioOrder: Bool = false, resume: CutCheckpoint? = nil,
+                    onProgress: (@Sendable (CutProgress) -> Void)? = nil,
+                    onSent: (@Sendable (CutCheckpoint) -> Void)? = nil,
+                    onCheckpoint: (@Sendable (CutCheckpoint) -> Void)? = nil) async throws -> Status {
         guard !layers.isEmpty else { throw CutterError.invalidSettings(localized("Nothing to cut.")) }
         for layer in layers { try validate(layer.settings, maxSpeed: info.maxSpeed) }
         try validateTools(layers, info: info)
@@ -125,12 +177,21 @@ extension Cutter {
         if info.status == .unloaded, !isSimulated { throw CutterError.mediaNotLoaded }
 
         let total = layers.reduce(0) { $0 + $1.settings.passes }
-        var count = 0
+        let start = resume?.normalized(for: layers) ?? CutCheckpoint(layer: 0, pass: 0, pathsDone: 0)
+        if let resume {
+            guard resume.normalized(for: layers) != nil else { throw CutterError.invalidSettings(localized("Nothing to cut.")) }
+            log("Resuming: layer \(start.layer + 1), pass \(start.pass + 1), from path \(start.pathsDone + 1)")
+        }
+        // Passes before the starting point (already cut).
+        var count = layers.prefix(start.layer).reduce(0) { $0 + $1.settings.passes } + start.pass
+        var firstPlot = true
+        // How far the machine got (the planned Bluetooth break goes on from here).
+        var reachedNow = start
         // Heat Pen, in Silhouette Studio's order: on and hot before the job starts (before the init, the mat and the
         // marks); off at the end, or when the job stops.
         var heatPenOn = false
         do {
-            if let first = layers.firstIndex(where: { $0.tool == .heatPen }) {
+            if let first = layers.indices.first(where: { $0 >= start.layer && layers[$0].tool == .heatPen }) {
                 heatPenOn = true
                 let layer = layers[first]
                 try await heatUpHeatPen { seconds in
@@ -138,13 +199,13 @@ extension Cutter {
                                             pass: 1, passCount: layer.settings.passes, heatingSecondsLeft: seconds))
                 }
             }
-            for (index, layer) in layers.enumerated() {
+            for (index, layer) in layers.enumerated() where index >= start.layer {
                 let s = layer.settings
                 let toolNote = layer.holder == 1 && layer.tool == .blade ? "" : " holder=\(layer.holder) tool=\(layer.tool.rawValue)"
                 log("== \(layer.name): speed=\(s.speed) force=\(s.force) blade=\(s.blade) passes=\(s.passes)" + toolNote)
                 if !info.autoblade, layer.tool == .blade { log("! Manual blade: check that it is set to \(s.blade).") }
                 // Finishes the previous layer before changing the configuration.
-                if index > 0, !isSimulated { try await waitForReady(timeout: 300) }
+                if index > start.layer, !isSimulated { try await waitForReady(timeout: 300) }
 
                 var setup = SetupOptions()
                 setup.speed = s.speed
@@ -156,15 +217,16 @@ extension Cutter {
                 setup.cuttingMat = cuttingMat ? (mat ?? hardware.defaultCuttingMat) : CuttingMat.none
                 setup.mediaWidth = media.width
                 setup.mediaHeight = media.height
-                setup.skipInit = index > 0
+                setup.skipInit = index > start.layer
                 setup.trackEnhancing = trackEnhancing
                 // Studio order: the first layer's tool goes after the marks are read.
-                let readFirst = studioOrder && registration != nil && index == 0
+                let readFirst = studioOrder && registration != nil && index == start.layer
                 setup.toolSettings = !readFirst
                 try await self.setup(setup)
 
                 if readFirst, let registration {
-                    onProgress?(CutProgress(layer: 1, layerCount: layers.count, layerName: layer.name, pass: 1, passCount: s.passes))
+                    onProgress?(CutProgress(layer: index + 1, layerCount: layers.count, layerName: layer.name,
+                                            pass: (index == start.layer ? start.pass : 0) + 1, passCount: s.passes))
                     log("Reading the registration marks (up to ~40 s)…")
                     var marks = PlotOptions()
                     marks.mediaWidth = media.width
@@ -178,9 +240,11 @@ extension Cutter {
                     try await self.setup(setup)
                 }
 
-                for pass in 0..<s.passes {
+                let firstPass = index == start.layer ? start.pass : 0
+                for pass in firstPass..<s.passes {
                     count += 1
-                    if !(readFirst && pass == 0) {
+                    let skip = index == start.layer && pass == start.pass ? start.pathsDone : 0
+                    if !(readFirst && pass == firstPass) {
                         onProgress?(CutProgress(layer: index + 1, layerCount: layers.count, layerName: layer.name,
                                                 pass: pass + 1, passCount: s.passes))
                     }
@@ -191,12 +255,21 @@ extension Cutter {
                     plot.registration = registration
                     plot.studioRegistration = studioOrder && registration != nil
                     // With the Studio order the marks were already read (above).
-                    plot.skipInit = count > 1 || plot.studioRegistration
+                    plot.skipInit = !firstPlot || plot.studioRegistration
                     plot.skipReset = registration != nil ? count < total : pass < s.passes - 1
-                    if registration != nil, count == 1, !studioOrder { log("Reading the registration marks (up to ~40 s)…") }
-                    try await self.plot(layer.paths, plot)
+                    if registration != nil, firstPlot, !studioOrder { log("Reading the registration marks (up to ~40 s)…") }
+                    firstPlot = false
+                    try await self.plot(Array(layer.paths.dropFirst(skip)), plot,
+                                        isSkipped: { self.skippedPaths.contains(PathKey(layer: index, path: skip + $0)) },
+                                        onPathsSent: { onSent?(CutCheckpoint(layer: index, pass: pass, pathsDone: skip + $0)) }) { done in
+                        reachedNow = CutCheckpoint(layer: index, pass: pass, pathsDone: skip + done)
+                        onCheckpoint?(reachedNow)
+                    }
                 }
             }
+        } catch is PlannedBreak {
+            // The Heat Pen stays on: the job goes on in a moment.
+            throw CutterError.plannedBreak(reachedNow)
         } catch {
             if heatPenOn { try? await turnOffHeatPen() }
             throw error

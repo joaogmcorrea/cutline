@@ -15,8 +15,12 @@ struct SendWindow: View {
     @State private var deletingMaterial = false
     /// This document's job where the machine didn't find the marks (opens the tips window).
     @State private var marksNotice: Job?
+    @State private var showConnectionHelp = false
     /// Color being dragged in the table (to change the cut order).
     @State private var dragging: CMYK?
+    /// The job this window sent: the window closes once the machine starts cutting it (the toolbar's button
+    /// becomes the queue). Until then it stays, to show what keeps it from cutting (no mat, Studio open…).
+    @State private var closesWhenCutting: Job.ID?
     private var global: GlobalSettings { .shared }
 
     private var marksNotRead: Job? {
@@ -25,6 +29,17 @@ struct SendWindow: View {
 
     /// This document's last send (the footer shows how it is going).
     private var lastSend: Job? { machine.queue.last { $0.origin == ObjectIdentifier(doc) } }
+
+    /// The job sent from here: true once the machine starts cutting it, false if it stopped before (an error), nil
+    /// meanwhile.
+    private var sentJobStarted: Bool? {
+        guard let id = closesWhenCutting, let job = machine.queue.first(where: { $0.id == id }) else { return nil }
+        if job.clock != nil { return true }
+        return job.status.didStop ? false : nil
+    }
+
+    /// Another job is on the machine: Send puts this one in the queue (the button says Add to Queue).
+    private var machineBusy: Bool { Feature.cutQueue.isOn && machine.cuttingJob != nil }
 
     var body: some View {
         let artboard = doc.sendArtboard
@@ -45,8 +60,10 @@ struct SendWindow: View {
                     if doc.sheetFrame(artboard).turned { turnedNotice }
                     sizeWarning(artboard)
                     if Feature.trackEnhancing.isOn { trackEnhancingOption }
+                    if Feature.simplifyPaths.isOn { SimplifyPathsRow(doc: doc, artboard: artboard) }
                     if !machine.queue.isEmpty { QueueList() }
                     table(lines, current: current?.color)
+                    dontCutNotice(artboard)
                     if doc.marks { printAndCut }
                     if let current { detail(current) }
                 }
@@ -84,7 +101,12 @@ struct SendWindow: View {
                 doc.cuts[first.color] = config
             }
             // CUTLINE_TEST_SEND=1 (only with the simulated machine): sends by itself, without pinning the settings in the file.
-            if DebugHooks.sendForTest { machine.enqueue(doc.job(name: "Teste", artboard: doc.sendArtboard)) }
+            // (As the Send button: the window closes once the machine starts cutting.)
+            if DebugHooks.sendForTest {
+                let job = doc.job(name: "Teste", artboard: doc.sendArtboard, tolerance: doc.sendTolerance)
+                machine.enqueue(job)
+                if Feature.cutQueue.isOn { closesWhenCutting = job.id }
+            }
             if DebugHooks.registerMarksForTest, let job = doc.marksCheckJob() { machine.enqueue(job) }
             // CUTLINE_TEST_TEST_SHAPE=x,y[,side]: turns on the test shape at x,y mm (and that size).
             // (x,y from the artboard's corner.)
@@ -108,6 +130,10 @@ struct SendWindow: View {
             #endif
         }
         .onChange(of: marksNotRead?.id, initial: true) { _, updated in if updated != nil { marksNotice = marksNotRead } }
+        .onChange(of: sentJobStarted) { _, started in
+            guard let started else { return }
+            if started { close() } else { closesWhenCutting = nil }
+        }
         .sheet(item: $marksNotice) { MarksWindow(job: $0) }
     }
 
@@ -157,6 +183,33 @@ struct SendWindow: View {
                 .foregroundStyle(.orange)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Don't Cut
+
+    /// How many objects on this artboard are set to Don't Cut (they aren't sent); Show selects them on the canvas.
+    @ViewBuilder
+    private func dontCutNotice(_ artboard: Artboard) -> some View {
+        let count = doc.dontCutObjects(on: artboard).count
+        if count > 0 {
+            HStack(spacing: 8) {
+                Capsule()
+                    .fill(Document.dontCutGray)
+                    .frame(width: 26, height: 2)
+                (count == 1 ? Text("1 object is set to Don't Cut") : Text("\(count) objects are set to Don't Cut"))
+                    .font(.callout)
+                Spacer()
+                Button("Show") {
+                    doc.selectDontCut(on: artboard)
+                    close()
+                }
+                .controlSize(.small)
+                .help("Close this window and select them on the canvas")
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
         }
     }
 
@@ -431,16 +484,20 @@ struct SendWindow: View {
         }
         return HStack(spacing: 14) {
             status
+                // An error and its buttons come before the summary of the colors and the time when the bar is short.
+                .layoutPriority(1)
             Spacer()
             if !layers.isEmpty {
                 Text(verbatim: String(localized: "\(layers.count) colors") + " · ≈ " + tempo(seconds))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             testControls
             Button("Test Cut") {
                 if let current { machine.enqueue(doc.testJob(current)) }
             }
             .controlSize(.large)
+            .fixedSize()
             .disabled(current == nil || machine.studioOpen || !doc.testShape)
             .help(!doc.testShape ? "Turn on Test Shape to place the test on the sheet" as LocalizedStringKey
                   : current.map { "Cuts only the square with the C, where it is marked on the sheet, with the settings of \(Material.show(doc.config($0).material))" as LocalizedStringKey }
@@ -455,16 +512,27 @@ struct SendWindow: View {
                 .help("Reads the registration marks without cutting, then moves the tool (raised) to the corner of each mark, stopping at each one. Everything the machine does goes into a log in Library › Logs › Cutline.")
             }
             Button {
-                // Goes into the queue: if the machine is busy, it cuts when the previous one is done.
+                // Goes into the queue: if the machine is busy, it cuts when the previous one is done. Busy: the window
+                // closes now (nothing to follow here); free: once the machine starts cutting.
                 doc.pinSendSettings()
                 let nsWindow = NSApp.keyWindow.map { $0.sheetParent ?? $0 }
-                machine.enqueue(doc.job(name: nsWindow?.title ?? String(localized: "Untitled"), artboard: doc.sendArtboard))
+                let busy = machineBusy
+                let job = doc.job(name: nsWindow?.title ?? String(localized: "Untitled"), artboard: doc.sendArtboard,
+                                  tolerance: doc.sendTolerance)
+                machine.enqueue(job)
+                // Without the cutQueue feature the window stays open, as in 1.9.0 (the toolbar isn't the queue).
+                if Feature.cutQueue.isOn {
+                    if busy { close() } else { closesWhenCutting = job.id }
+                }
             } label: {
-                Label("Send", image: .needle)
-                    .padding(.horizontal, 6)
+                Group {
+                    if machineBusy { Label("Add to Queue", image: .queueAdd) } else { Label("Send", image: .needle) }
+                }
+                .padding(.horizontal, 6)
             }
             .buttonStyle(.glassProminent)
             .controlSize(.large)
+            .fixedSize()
             .keyboardShortcut(.defaultAction)
             .disabled(layers.isEmpty || machine.studioOpen)
             .help(machine.studioOpen ? "Close Silhouette Studio to send" as LocalizedStringKey
@@ -481,6 +549,8 @@ struct SendWindow: View {
         HStack(spacing: 8) {
             Toggle("Test Shape", isOn: $doc.testShape)
                 .toggleStyle(.checkbox)
+                // On one line: with an error and its buttons in the bar it used to break into "Test / Sha / pe".
+                .fixedSize()
                 .help("Shows the test cut on the sheet: drag it to move it, or its corner to resize it")
             HStack(spacing: 8) {
                 // Whole mm, without a step (a step draws a tick for each mm).
@@ -514,8 +584,21 @@ struct SendWindow: View {
                 Label(text, image: .warning)
                     .foregroundStyle(.orange)
                     .lineLimit(2)
-                Button("Try Again") { machine.retry(lastOne.id) }
+                    // Wraps onto two lines before squeezing the rest of the bar; the buttons keep their whole names.
+                    .frame(maxWidth: 200, alignment: .leading)
+                if lastOne.canContinue {
+                    Button("Continue Cut") { machine.continueCut(lastOne.id) }
+                        .help("Continue Cut: from where the machine stopped. Leave the mat where it is.")
+                        .fixedSize()
+                }
+                Button(lastOne.canContinue ? "Start Over" as LocalizedStringKey : "Try Again") { machine.retry(lastOne.id) }
+                    .fixedSize()
+                connectionHelp
             }
+        } else if let other = machine.cuttingJob, other.origin != ObjectIdentifier(doc), lastSend?.status != .waiting {
+            Label("\(machine.modelName) is cutting “\(other.name)”. Send puts this one in the queue.", image: .clock)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
         } else if let lastOne = lastSend, lastOne.status == .waiting {
             let front = machine.ahead(of: lastOne.id)
             Label(front == 0 ? "In the queue: it’s next." as LocalizedStringKey : "In the queue: \(front) jobs ahead.", image: .clock)
@@ -537,11 +620,31 @@ struct SendWindow: View {
             Label("Sent. The machine finished cutting.", image: .checkCircle)
                 .foregroundStyle(.green)
         case .failure(let message):
-            Label(message, image: .warning)
-                .foregroundStyle(.orange)
-                .lineLimit(2)
+            HStack(spacing: 8) {
+                Label(message, image: .warning)
+                    .foregroundStyle(.orange)
+                    .lineLimit(2)
+                connectionHelp
+            }
         default:
             EmptyView()
+        }
+    }
+
+    /// When the failure was the connection itself: how to bring the machine back (Send/ConnectionHelp.swift) and
+    /// Silhouette's connection troubleshooting page.
+    @ViewBuilder
+    private var connectionHelp: some View {
+        if machine.connectionTrouble {
+            // Only the icon: the bottom bar is full (a text button squeezed Test Shape onto three lines).
+            Button { showConnectionHelp.toggle() } label: {
+                Image(.info).resizable().scaledToFit().frame(width: 14, height: 14)
+            }
+            .accessibilityLabel("Connection Help")
+            .help("What to do when the machine doesn’t connect")
+            .popover(isPresented: $showConnectionHelp, arrowEdge: .top) {
+                ConnectionHelpTip(bluetooth: machine.current?.link != .usb, url: machine.troubleshootingURL)
+            }
         }
     }
 
@@ -586,6 +689,9 @@ struct SheetPreview: View {
     /// What prints (fills, images, printed strokes) and the print bleed, under the cut lines, like Studio's send preview.
     @State private var art = SheetArt()
     @State private var bleedPreview = BleedPreview()
+    /// Simplify Paths (Send/SimplifyPaths.swift): the loupe over the sheet.
+    @State private var pointer = LoupePointer()
+    @State private var loupeCache = LoupeCache()
     @Environment(\.displayScale) private var displayScale
 
     private enum TestDrag {
@@ -660,6 +766,12 @@ struct SheetPreview: View {
                             .offset(x: corner.x - 1.5 * Self.handle, y: corner.y - 1.5 * Self.handle)
                     }
                 }
+                .overlay {
+                    if Feature.simplifyPaths.isOn {
+                        SimplifyLoupe(pointer: pointer, lines: loupeCache.lines(doc: doc, artboard: artboard, lines: lines),
+                                      transform: t, size: geometry.size)
+                    }
+                }
                 .gesture(dragTest(t))
                 .simultaneousGesture(MagnifyGesture()
                     .onChanged { value in
@@ -669,6 +781,7 @@ struct SheetPreview: View {
                     .onEnded { _ in pinchStart = nil })
                 .onContinuousHover { phase in
                     if case .active(let p) = phase { hoverPoint = p } else { hoverPoint = nil }
+                    if Feature.simplifyPaths.isOn { pointer.point = hoverPoint }
                 }
                 .help(doc.testShape ? Text("Drag the test cut (the dashed square) to where you want to test on the sheet, or its corner to resize it")
                       : Text(verbatim: ""))
@@ -680,9 +793,13 @@ struct SheetPreview: View {
         }
         .clipped()
         .overlay(alignment: .bottom) { zoomControls.offset(y: 24) }
+        .overlay(alignment: .top) {
+            if Feature.simplifyPaths.isOn { LoupeHint(pointer: pointer).offset(y: -20) }
+        }
         .onAppear {
             scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in scrolled(event) ? nil : event }
             #if DEBUG
+            if let p = DebugHooks.loupePoint { pointer.point = p }
             if let z = DebugHooks.sendPreviewZoom {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                     zoom(to: z.zoom, around: z.point ?? CGPoint(x: previewSize.width / 2, y: previewSize.height / 2))
@@ -737,6 +854,7 @@ struct SheetPreview: View {
     private func dragTest(_ t: CGAffineTransform) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .onChanged { gesture in
+                pointer.dragging = true
                 guard doc.testShape || zoom > 1 else { return }
                 let toMM = t.inverted()
                 let box = doc.testBox
@@ -777,6 +895,7 @@ struct SheetPreview: View {
                     doc.moveTest(to: CGPoint(x: p.x - box.width / 2, y: p.y - box.height / 2))
                 }
                 testDrag = nil
+                pointer.dragging = false
             }
     }
 
@@ -810,6 +929,11 @@ struct SheetPreview: View {
                 for rectangle in doc.marksConfig.rectangles(on: frame) { ctx.fill(Path(rectangle.applying(t)), with: .color(.black)) }
             }
             let colors = doc.colors
+            // Lines set to Don't Cut (Model/DontCut.swift): light gray, under the ones that cut.
+            for object in doc.dontCutObjects(on: artboard) {
+                let dashed = object.style.line.defaultValue?.map { CGFloat($0 * scale) } ?? []
+                ctx.stroke(object.shapePath.applying(t), with: .color(Document.dontCutGray), style: StrokeStyle(lineWidth: 0.8, dash: dashed))
+            }
             for line in lines where doc.config(line.color).sends {
                 let strong = line.color == highlight
                 for object in line.objects {

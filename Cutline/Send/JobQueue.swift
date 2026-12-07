@@ -22,8 +22,11 @@ struct QueueList: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            // The job being cut on top, with Pause and Stop; then the others, in order. (Without the cutQueue feature:
+            // every job in the list, as in 1.9.0.)
+            if Feature.cutQueue.isOn, let job = machine.cuttingJob { CurrentJobCard(job: job) }
             VStack(spacing: 2) {
-                ForEach(machine.queue) { job in QueueRow(job: job) }
+                ForEach(machine.queue.filter { !Feature.cutQueue.isOn || !$0.inProgress }) { job in QueueRow(job: job) }
             }
             if let stopped = machine.stopped, machine.pending > 0 {
                 Label("The queue stopped at “\(stopped.name)”: try again or remove it from the queue to continue.", image: .pause)
@@ -47,13 +50,33 @@ private struct QueueRow: View {
                     .font(.caption)
                     .foregroundStyle(job.status.didStop ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                     .lineLimit(2)
+                if let text = job.continueText {
+                    Text(text)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                if let text = job.skippedText {
+                    Text(text)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 6)
             // Holder 2, or a tool other than the blade: not tried on a machine yet.
             if job.layers.contains(where: { $0.holder != 1 || $0.tool != .blade }) { ExperimentalBadge() }
+            // Skip on a job that stopped (the one cutting has it on its card).
+            if job.canSkip, !job.inProgress {
+                Button("Skip Objects", image: .jobSkip) { SkipObjectsSheet.open(machine, job: job.id) }
+                    .help("Skip Objects: choose what not to cut when the job continues")
+            }
+            if job.canContinue {
+                Button("Continue Cut", image: .jobResume) { machine.continueCut(job.id) }
+                    .help("Continue Cut: from where the machine stopped. Leave the mat where it is.")
+            }
             if job.status.didStop {
-                Button("Try Again", image: .refresh) { machine.retry(job.id) }
-                    .help("Try Again")
+                Button(job.canContinue ? "Start Over" as LocalizedStringKey : "Try Again", image: .refresh) { machine.retry(job.id) }
+                    .help(job.canContinue ? "Start Over: cuts the whole job again" as LocalizedStringKey : "Try Again")
             }
             if !job.inProgress {
                 Button("Remove from Queue", image: .close) { machine.removeItem(job.id) }
@@ -76,6 +99,7 @@ private struct QueueRow: View {
         case .done: Image(.checkCircle).foregroundStyle(.green)
         case .failure: Image(.warning).foregroundStyle(.orange)
         case .marksNotFound: Image(.registrationMarks).foregroundStyle(.orange)
+        case .stopped: Image(.jobStop).foregroundStyle(.orange)
         }
     }
 
@@ -91,11 +115,13 @@ private struct QueueRow: View {
         case .done: return summary + " · " + String(localized: "cut")
         case .failure(let text): return text
         case .marksNotFound: return String(localized: "The machine couldn’t find the marks — nothing was cut.")
+        case .stopped: return String(localized: "Stopped. What was already cut stays cut.")
         }
     }
 }
 
 /// Machine pill in the toolbar (● Portrait 4), as in the prototype: the status and, when clicked, the machine and the queue.
+/// The progress and the queue count live in the Send button, which turns into the queue (QueueButton.swift).
 struct MachinePill: View {
     @Environment(Machine.self) private var machine
     @State private var isOpen = false
@@ -125,15 +151,19 @@ struct MachinePill: View {
 
     private var text: String {
         if machine.studioOpen { return String(localized: "Close Silhouette Studio") }
-        if machine.stopped != nil { return String(localized: "\(name) · queue stopped") }
-        let pending = machine.pending
-        if pending > 1 { return String(localized: "\(name) · \(pending) in queue") }
-        if pending == 1 { return String(localized: "\(name) · cutting") }
+        // Without the cutQueue feature the Send button doesn't show the queue: the pill does, as in 1.9.0.
+        if !Feature.cutQueue.isOn {
+            if machine.stopped != nil { return String(localized: "\(name) · queue stopped") }
+            let pending = machine.pending
+            if pending > 1 { return String(localized: "\(name) · \(pending) in queue") }
+            if pending == 1 { return String(localized: "\(name) · cutting") }
+        }
         return name
     }
 
     private var color: Color {
         if machine.studioOpen || machine.stopped != nil { return .orange }
+        if machine.paused { return .yellow }
         switch machine.state {
         case .connected, .sent: return machine.info?.status == .unloaded ? .orange : .green
         case .sending, .connecting: return .accentColor

@@ -27,14 +27,14 @@ public actor Cutter {
 
     /// Registration marks (Print & Cut), in mm. `origin` = the square's outer corner;
     /// `width`/`length` = distance to the corner marks' outer corner.
-    public struct Registration: Sendable, Equatable {
+    public struct Registration: Sendable, Equatable, Codable {
         public var originX: Double
         public var originY: Double
         public var width: Double
         public var length: Double
-        /// Automatic search by the sensor (TB123); false = manual positioning (TB23).
+        /// Automatic search by the sensor (TB123, or TB124 with 4 marks); false = manual positioning (TB23).
         public var search: Bool
-        /// 4 marks (only Cameo 5 Alpha / Pro MK II).
+        /// 4 marks: a 4th corner mark, bottom right (only machines with `quadRegmarks`: CAMEO 5 Alpha, Pro MK II).
         public var quad: Bool
         /// Length of the corner marks and width of the printed marks (TB51/TB53).
         public var markLength: Double
@@ -134,6 +134,36 @@ public actor Cutter {
     private var recording: Data?
     /// While a marks check runs: every write and read, timed (MarksCheck.swift).
     var timeline: MarksTimeline?
+    /// Pause, resume or stop asked during a job. The loop that sends the job sends it, between two writes, so only one
+    /// thing writes to the link at a time (`serviceHold`).
+    private var hold: Hold?
+    private enum Hold { case pause, resume, stop }
+    /// Stop was asked: nothing else is sent until the next job (`clearHold`).
+    private var stopping = false
+    /// The machine is paused (it got `GPGL.pause`): the blade is up and it waits.
+    public private(set) var isPaused = false
+    /// The paths of the job being cut to leave out (Skip): they can change during the cut, block by block.
+    var skippedPaths: Set<PathKey> = []
+
+    /// The paths to leave out of the job being cut, or of the next one (Skip).
+    public func setSkippedPaths(_ paths: Set<PathKey>) { skippedPaths = paths }
+
+    /// On 07/12/2026 the owner's Portrait 4 (firmware 1.05) stopped answering over Bluetooth three times, after
+    /// 266,878, 266,820 and 219,896 bytes of commands on the connection (status requests left out, jobs of 10 to 25
+    /// minutes), and then stopped advertising until its power supply was unplugged long enough to drain. The limit
+    /// isn't fixed, so over Bluetooth the job takes a planned break well before the lowest one: between two paths,
+    /// with the machine idle, `cut` throws `CutterError.plannedBreak` and the app connects again and goes on from that
+    /// point (Machine.swift).
+    public static let bluetoothBreakBytes = 100_000
+    /// Bytes sent on this connection, status requests left out (a new connection is a new `Cutter`).
+    public private(set) var bytesSent = 0
+    /// The planned break: nil = none (the cable and the simulation, unless a test sets it).
+    public private(set) var breakAfterBytes: Int?
+    public func setBreakAfterBytes(_ bytes: Int?) { breakAfterBytes = bytes }
+    /// The planned break is due: the next block ends at a path's end, and the job stops after it.
+    private var breakDue: Bool { breakAfterBytes.map { bytesSent >= $0 } ?? false }
+    /// Thrown between two blocks when the planned break is due; `cut` turns it into `CutterError.plannedBreak`.
+    struct PlannedBreak: Error {}
     let log: @Sendable (String) -> Void
 
     /// Everything that was sent (commands and queries), like the Python driver's `cmdfile`.
@@ -152,6 +182,7 @@ public actor Cutter {
         self.isSimulated = simulated
         self.leftAligned = simulated || hardware.widthMM != nil
         self.recording = recordTranscript ? Data() : nil
+        self.breakAfterBytes = transport is BLETransport ? Self.bluetoothBreakBytes : nil
         self.log = log
     }
 
@@ -240,6 +271,7 @@ public actor Cutter {
             timeline?.add("← " + Self.printable(stale) + " (arrived before the next command)")
         }
         timeline?.add("→ " + Self.printable(data))
+        if data != Data([GPGL.esc, GPGL.enq]) { bytesSent += data.count }
         do {
             try await transport.write(data, timeout: timeout)
         } catch let error as CutterError {
@@ -257,9 +289,20 @@ public actor Cutter {
         try await send([command], isQuery: isQuery, timeout: timeout)
     }
 
-    func sendEscape(_ code: UInt8, isQuery: Bool = false) async throws {
-        try await write(Data([GPGL.esc, code]), isQuery: isQuery)
+    func sendEscape(_ code: UInt8, isQuery: Bool = false, timeout: TimeInterval = 10) async throws {
+        try await write(Data([GPGL.esc, code]), isQuery: isQuery, timeout: timeout)
     }
+
+    // Over Bluetooth, the cut used to ask the machine for its status every 0.05 s (the rhythm of the Python driver, made
+    // for USB): about 22 writes a second for the whole job. On 07/12/2026 a Portrait 4 stopped confirming one of them
+    // twice in the middle of a cut, and the 10 s limit dropped the job. Over Bluetooth the status is asked less often,
+    // and a write during the job (a block or a status request) waits longer before giving up: a machine that takes a
+    // while to confirm doesn't lose the job.
+    private var overBluetooth: Bool { transport is BLETransport }
+    /// How often the status is asked while the machine cuts a block.
+    var blockPollInterval: TimeInterval { overBluetooth ? 0.2 : 0.05 }
+    /// How long a write during the job waits for the machine to confirm it.
+    var jobWriteTimeout: TimeInterval { overBluetooth ? 60 : 10 }
 
     func read(maxLength: Int = 64, timeout: TimeInterval = 5) async throws -> Data {
         guard timeline != nil else { return try await transport.read(maxLength: maxLength, timeout: timeout) }
@@ -281,25 +324,124 @@ public actor Cutter {
     }
 
     /// Long commands go in blocks of up to 1 KB (like Silhouette Studio), cut at the last ETX,
-    /// waiting for the machine to be ready after each block.
-    func safeWrite(_ data: Data) async throws {
+    /// waiting for the machine to be ready after each block. `onBlock` gets how many commands the machine finished:
+    /// those of every block it said it is ready after.
+    func safeWrite(_ data: Data, onBlock: ((Int) -> Void)? = nil) async throws {
         let bytes = [UInt8](data)
         var start = 0
-        while start < bytes.count {
+        var finished = 0
+        try await sendBlocks(hasMore: { start < bytes.count }, next: {
             let end = min(start + 1024, bytes.count)
             guard let lastETX = bytes[start..<end].lastIndex(of: GPGL.etx) else {
                 throw CutterError.writeFailed("command larger than 1 KB")
             }
-            try await write(Data(bytes[start...lastETX]))
-            try await waitForReady(timeout: 120, pollInterval: 0.05)
-            start = lastETX + 1
+            defer { start = lastETX + 1 }
+            return Data(bytes[start...lastETX])
+        }, finished: { block in
+            finished += block.count { $0 == GPGL.etx }
+            onBlock?(finished)
+        })
+    }
+
+    /// The paths' commands (`plotCommandsAndEnds`) in blocks like `safeWrite`, path by path: each block leaves out the
+    /// paths `isSkipped` says to skip, asked right before it is put together (Skip during a cut). A path already started
+    /// is always finished. `onPathsSent`: how many paths, from the first, the machine has received (the last one maybe in
+    /// part); `onPathsDone`: how many it finished (a skipped one counts as finished).
+    func safeSendPaths(_ commands: [String], ends: [Int], isSkipped: (Int) -> Bool,
+                       onPathsSent: ((Int) -> Void)? = nil, onPathsDone: ((Int) -> Void)? = nil) async throws {
+        let encoded = commands.map { Data($0.utf8) + [GPGL.etx] }
+        // The path each command belongs to.
+        let owner: [Int] = {
+            var owner = [Int](repeating: max(ends.count - 1, 0), count: encoded.count)
+            var first = 0
+            for (p, end) in ends.enumerated() {
+                for c in first..<max(first, end) { owner[c] = p }
+                first = max(first, end)
+            }
+            return owner
+        }()
+        var cursor = 0
+        var started = -1
+        var lastEnd = 0
+        try await sendBlocks(hasMore: { cursor < encoded.count }, next: {
+            var block = Data()
+            while cursor < encoded.count {
+                // Past the paths to skip that haven't started.
+                if owner[cursor] > started, isSkipped(owner[cursor]) {
+                    cursor = ends[owner[cursor]]
+                    continue
+                }
+                let command = encoded[cursor]
+                if command.count > 1024 { throw CutterError.writeFailed("command larger than 1 KB") }
+                if !block.isEmpty, block.count + command.count > 1024 { break }
+                // The planned break is due: the block ends where a path ends, so it can stop after it.
+                if !block.isEmpty, breakDue, owner[cursor] > started { break }
+                block += command
+                started = max(started, owner[cursor])
+                cursor += 1
+                lastEnd = cursor
+            }
+            guard !block.isEmpty else { return nil }
+            onPathsSent?(started + 1)
+            return block
+        }, finished: { _ in
+            // The machine cuts the blocks in order: ready after this one, it finished every command sent so far, and
+            // the paths to skip right after them count as finished too.
+            var through = lastEnd
+            while through < encoded.count, owner[through] > started, isSkipped(owner[through]) {
+                through = ends[owner[through]]
+            }
+            onPathsDone?(ends.firstIndex { $0 > through } ?? ends.count)
+            // The planned break, only between two paths (a path cut again from its start would cut over itself).
+            if breakDue, through < encoded.count, owner[through] > started {
+                log("Planned Bluetooth break after \(bytesSent) bytes on this connection")
+                throw PlannedBreak()
+            }
+        })
+    }
+
+    /// Sends the blocks `next` makes, one at a time, waiting for the machine to be ready after each (`finished` gets the
+    /// ones it says it is ready after). Pause, resume and stop are dealt with before each block.
+    private func sendBlocks(hasMore: () -> Bool, next: () throws -> Data?, finished: (Data) throws -> Void) async throws {
+        while hasMore() {
+            try await serviceHold()
+            #if DEBUG
+            // CUTLINE_SIMULATE_SLOW=0.5: the simulated machine takes that long per block (to see Pause and Stop).
+            if isSimulated, let seconds = ProcessInfo.processInfo.environment["CUTLINE_SIMULATE_SLOW"].flatMap(Double.init) {
+                try await nap(seconds)
+                try await serviceHold()
+            }
+            #endif
+            guard let block = try next() else { return }
+            try await write(block, timeout: jobWriteTimeout)
+            let state = try await waitForReady(timeout: 120, pollInterval: blockPollInterval)
+            #if DEBUG
+            // CUTLINE_SIMULATE_DROP=3: the simulated machine drops the connection after its third block, once per
+            // launch (to see Resume).
+            if isSimulated, let limit = ProcessInfo.processInfo.environment["CUTLINE_SIMULATE_DROP"].flatMap(Int.init),
+               !Self.simulatedDropDone {
+                Self.simulatedBlocks += 1
+                if Self.simulatedBlocks >= limit {
+                    Self.simulatedDropDone = true
+                    log("simulated: the connection dropped after block \(Self.simulatedBlocks)")
+                    throw CutterError.timeout
+                }
+            }
+            #endif
+            // A block counts as cut only once the machine says it is ready (it cuts the blocks in order).
+            if state == .ready { try finished(block) }
         }
     }
 
-    func safeSend(_ commands: [String]) async throws {
+    #if DEBUG
+    nonisolated(unsafe) static var simulatedBlocks = 0
+    nonisolated(unsafe) static var simulatedDropDone = false
+    #endif
+
+    func safeSend(_ commands: [String], onBlock: ((Int) -> Void)? = nil) async throws {
         let data = GPGL.delimit(commands)
         guard !data.isEmpty else { return }
-        try await safeWrite(data)
+        try await safeWrite(data, onBlock: onBlock)
     }
 
     public static func printable(_ data: Data) -> String {
@@ -316,7 +458,7 @@ public actor Cutter {
     // MARK: Consultas
 
     public func status() async throws -> Status {
-        try await sendEscape(GPGL.enq, isQuery: true)
+        try await sendEscape(GPGL.enq, isQuery: true, timeout: jobWriteTimeout)
         let response: Data
         do {
             response = try await read(timeout: 5)
@@ -346,19 +488,104 @@ public actor Cutter {
         return String(decoding: response.dropLast(), as: UTF8.self)
     }
 
+    /// Waits for the machine to be ready. A pause (from Cutline or the machine's own button: status 3) doesn't count
+    /// towards the timeout, and a pause or stop asked meanwhile is sent here (`serviceHold`).
     @discardableResult
     public func waitForReady(timeout: TimeInterval = 30, pollInterval: TimeInterval = 2) async throws -> Status {
+        try await serviceHold()
         var state = try await status()
         if isSimulated { return state }
         let polls = Int(timeout / pollInterval)
         var poll = 1
         while poll < polls, state != .ready {
             if state == .unloaded, poll == 1 { log("load the mat…") }
-            try await Task.sleep(for: .seconds(pollInterval))
+            try await nap(pollInterval)
+            try await serviceHold()
             state = try await status()
-            poll += 1
+            if state != Self.pausedStatus { poll += 1 }
         }
         return state
+    }
+
+    // MARK: Pause and stop
+
+    /// What the machine answers to the status request while paused (Silhouette Studio's spec).
+    static let pausedStatus = Status.other("3")
+    /// What it answers right after a cancel, while it stops.
+    static let cancellingStatus = Status.other("4")
+
+    /// Pauses the job in progress (only where `Hardware.canPause`): the machine raises the blade and waits.
+    public func pause() {
+        guard hardware.canPause, !stopping else { return }
+        hold = .pause
+    }
+
+    public func resume() {
+        guard !stopping else { return }
+        hold = .resume
+    }
+
+    /// Stops the job in progress: the machine cancels it (where it can) and nothing else is sent; `cut` throws
+    /// `CutterError.stopped`.
+    public func stop() {
+        stopping = true
+        hold = .stop
+    }
+
+    /// A new job: forgets a pause or stop left from the previous one.
+    public func clearHold() {
+        hold = nil
+        stopping = false
+        isPaused = false
+    }
+
+    /// Sends the pause, resume or cancel that was asked; while paused, waits here without sending anything else.
+    func serviceHold() async throws {
+        while true {
+            if let asked = hold {
+                hold = nil
+                switch asked {
+                case .pause where !isPaused:
+                    try await sendEscape(GPGL.pause)
+                    isPaused = true
+                    log("Paused")
+                case .resume where isPaused:
+                    try await sendEscape(GPGL.resume)
+                    isPaused = false
+                    log("Resumed")
+                case .stop:
+                    if hardware.canPause {
+                        try await sendEscape(GPGL.cancel)
+                        // The machine answers 4 (cancelling) for a moment: the next job waits for it to finish.
+                        if !isSimulated {
+                            var polls = 0
+                            while polls < 50, try await status() == Self.cancellingStatus {
+                                try await Task.sleep(for: .milliseconds(200))
+                                polls += 1
+                            }
+                        }
+                    }
+                    isPaused = false
+                    log("Stopped")
+                    throw CutterError.stopped
+                default:
+                    break
+                }
+            }
+            if stopping { throw CutterError.stopped }
+            guard isPaused else { return }
+            try await nap(0.1)
+        }
+    }
+
+    /// Sleeps, waking up early when a pause, resume or stop is asked.
+    private func nap(_ seconds: TimeInterval) async throws {
+        var left = seconds
+        while left > 0, hold == nil {
+            let step = min(left, 0.1)
+            try await Task.sleep(for: .seconds(step))
+            left -= step
+        }
     }
 
     // MARK: Configuration
@@ -510,9 +737,12 @@ public actor Cutter {
 
     // MARK: Cut
 
-    /// Sends the paths (mm). Each path is cut in one go; between paths the tool goes up.
+    /// Sends the paths (mm). Each path is cut in one go; between paths the tool goes up. `onPathsDone` gets how many
+    /// of the paths, from the first, the machine already finished (to resume a cut that stopped); `onPathsSent`, how many
+    /// it received. `isSkipped` leaves a path out, asked block by block (Skip, `safeSendPaths`).
     @discardableResult
-    public func plot(_ paths: [[CGPoint]], _ options: PlotOptions = PlotOptions()) async throws -> BoundingBox {
+    public func plot(_ paths: [[CGPoint]], _ options: PlotOptions = PlotOptions(), isSkipped: (Int) -> Bool = { _ in false },
+                     onPathsSent: ((Int) -> Void)? = nil, onPathsDone: ((Int) -> Void)? = nil) async throws -> BoundingBox {
         let o = options
         let top = o.marginTop ?? hardware.marginTopMM ?? 0
         let left = o.marginLeft ?? hardware.marginLeftMM ?? 0
@@ -534,22 +764,30 @@ public actor Cutter {
             width = reg.width
 
             if !o.skipInit {
+                let quad = hardware.quadRegmarks && reg.quad
                 try await send("TB50,0")
                 try await send("TB99")
-                try await send("TB52,2")    // mark type: 2 = Cameo/Portrait
+                // Mark type: 2 = Cameo/Portrait (3 marks); 0 with 4 marks, as Studio sent to a CAMEO 5 Alpha (a .studio3
+                // from a beta tester, 07/12/2026).
+                try await send(quad ? "TB52,0" : "TB52,2")
                 try await send("TB51,\(GPGL.su(mm: reg.markLength))")      // marks length (20 mm = 400)
                 try await send("TB53,\(GPGL.su(mm: reg.markThickness))")   // marks width (0.5 mm = 10)
                 try await send("TB55,1")
-                if reg.search {
+                if reg.search, quad {
+                    try await send(GPGL.quadRegmarkTest(height: reg.length, width: reg.width))
+                } else if reg.search {
                     // automatic search, with 10 mm of slack
                     try await send(GPGL.automaticRegmarkTest(height: reg.length, width: reg.width,
                                                              top: max(reg.originY - 10, 0),
-                                                             left: max(reg.originX - 10, 0),
-                                                             quad: hardware.quadRegmarks && reg.quad))
+                                                             left: max(reg.originX - 10, 0)))
                 } else {
                     try await send(GPGL.manualRegmark(height: reg.length, width: reg.width))
                 }
+                // How long the reading took and what the machine answered (the beta log of the 4 marks keeps them).
+                let reading = Date()
                 let response = try? await read(timeout: 40)
+                log("marks (\(quad ? 4 : 3)): answer \(response.map(Self.printable) ?? "none") after "
+                    + String(format: "%.1f s", Date().timeIntervalSince(reading)))
                 guard response == Data("    0".utf8) + [GPGL.etx] else {
                     throw CutterError.registrationMarksNotFound(response.map(Self.printable) ?? localized("no response"))
                 }
@@ -564,8 +802,8 @@ public actor Cutter {
         }
 
         let clip = Clip(minX: left, minY: top, maxX: width, maxY: height)
-        let (commands, bbox) = plotCommands(paths, clip: clip, offsetX: offsetX, offsetY: offsetY)
-        try await safeSend(commands)
+        let (commands, bbox, ends) = plotCommandsAndEnds(paths, clip: clip, offsetX: offsetX, offsetY: offsetY)
+        try await safeSendPaths(commands, ends: ends, isSkipped: isSkipped, onPathsSent: onPathsSent, onPathsDone: onPathsDone)
 
         let home: [String] = switch o.endPosition {
         case .start:
@@ -580,12 +818,23 @@ public actor Cutter {
     }
 
     func plotCommands(_ paths: [[CGPoint]], clip: Clip, offsetX: Double, offsetY: Double) -> ([String], BoundingBox) {
+        let (commands, bbox, _) = plotCommandsAndEnds(paths, clip: clip, offsetX: offsetX, offsetY: offsetY)
+        return (commands, bbox)
+    }
+
+    /// The commands, plus where each path ends: how many commands go up to the end of path i (a path with fewer than
+    /// two points sends nothing).
+    func plotCommandsAndEnds(_ paths: [[CGPoint]], clip: Clip, offsetX: Double,
+                             offsetY: Double) -> ([String], BoundingBox, [Int]) {
         let xOffset = offsetX + clip.minX
         let yOffset = offsetY + clip.minY
         var bbox = BoundingBox()
         var commands: [String] = []
+        var ends: [Int] = []
         var lastInside = true
-        for path in paths where path.count >= 2 {
+        for path in paths {
+            defer { ends.append(commands.count) }
+            guard path.count >= 2 else { continue }
             let x0 = Double(path[0].x) + xOffset
             let y0 = Double(path[0].y) + yOffset
             bbox.extend(x0, y0)
@@ -605,7 +854,7 @@ public actor Cutter {
                 lastInside = p.inside
             }
         }
-        return (commands, bbox)
+        return (commands, bbox, ends)
     }
 
     func clipPoint(_ x: Double, _ y: Double, _ clip: Clip) -> (x: Double, y: Double, inside: Bool) {

@@ -96,13 +96,7 @@ struct CutLine: Identifiable {
 
     /// Paths in mm ready for the machine (curves become segments with up to 0.02 mm of deviation; dashed
     /// lines become separate pieces).
-    var polylines: [[CGPoint]] {
-        objects.flatMap { object in
-            let lines = object.shapePath.cgPath.cutPolylines()
-            guard let defaultValue = object.style.line.defaultValue else { return lines }
-            return lines.flatMap { $0.dashed(defaultValue.map { CGFloat($0) }) }
-        }
-    }
+    var polylines: [[CGPoint]] { polylinesByObject.flatMap(\.lines) }
 
     var lengthMM: Double {
         polylines.reduce(0) { total, line in
@@ -144,7 +138,7 @@ extension Document {
 
     /// One row per stroke color, in the chosen order; new colors go in by force
     /// (lightest first: the inner kiss cut before the outer die cut). Left out are
-    /// objects without a stroke (they don't cut), hidden ones and those entirely outside every artboard (as in Studio).
+    /// objects without a stroke (they don't cut) or set to Don't Cut, hidden ones and those entirely outside every artboard (as in Studio).
     var cutLines: [CutLine] { cutLines(on: nil) }
 
     /// The same, only of what touches one artboard (nil = any of them).
@@ -152,7 +146,7 @@ extension Document {
         var arrivalOrder: [CMYK] = []
         var groups: [CMYK: [CanvasObject]] = [:]
         let sheets = artboard.map { [$0.rect] } ?? artboards.map(\.rect)
-        for object in objectsInOrder where object.cutsLine && visible(object) {
+        for object in objectsInOrder where object.goesToCutter && visible(object) {
             let box = object.shapePath.boundingRect
             guard sheets.contains(where: { box.intersects($0) }) else { continue }
             if groups[object.strokeColor] == nil { arrivalOrder.append(object.strokeColor) }
@@ -200,12 +194,13 @@ extension Document {
 
     /// What goes to the machine from an artboard: only the enabled colors with the "Cut" action, in the table's order,
     /// in the mm of the sheet as it goes on the mat (`sheetFrame`: its top-left corner is the mat's; a landscape one, turned).
-    func layersToSend(on artboard: Artboard) -> [CutLayer] {
+    /// With a `tolerance` (mm), the points that move a line less than it are left out (Simplify Paths, CutlineKit/PathSimplifier.swift).
+    func layersToSend(on artboard: Artboard, tolerance: Double = 0) -> [CutLayer] {
         let toFed = sheetFrame(artboard).toFed
         return cutLines(on: artboard).compactMap { line in
             let config = config(line.color)
             guard config.sends else { return nil }
-            let paths = line.polylines.map { $0.map { $0.applying(toFed) } }
+            let paths = line.polylines.map { PathSimplifier.simplify($0.map { $0.applying(toFed) }, tolerance: tolerance) }
             return CutLayer(name: "\(config.material) (\(line.color.summaryText))", paths: paths,
                             settings: config.settings, holder: config.holder, tool: config.tool)
         }
@@ -321,10 +316,12 @@ struct Job: Identifiable {
         case failure(String)
         /// Print & Cut: the machine didn't find the marks (nothing was cut).
         case marksNotFound
+        /// The person stopped it (Stop): the queue waits, as after an error.
+        case stopped
 
         var didStop: Bool {
             switch self {
-            case .failure, .marksNotFound: true
+            case .failure, .marksNotFound, .stopped: true
             default: false
             }
         }
@@ -347,4 +344,81 @@ struct Job: Identifiable {
     /// Register Marks: reads the marks and points at them with the tool up, without cutting (no layers).
     var marksCheck = false
     var status = JobStatus.waiting
+    /// How far the cut is, by the time estimate (set when the machine starts cutting).
+    var clock: CutClock?
+    /// How far the machine got in this job (layer, pass and paths it finished), kept on disk (UnfinishedCut.swift).
+    var reachedPoint: CutCheckpoint?
+    /// The next send continues from `reachedPoint` (Continue Cut) instead of cutting from the start.
+    var continuing = false
+    /// Skip (Model/SkipObjects.swift): the document objects the paths came from, the ones left out, and how far the
+    /// machine has received (the paths between `reachedPoint` and here are the ones it is cutting).
+    var cutObjects = JobObjects()
+    var skipped: Set<UUID> = []
+    var sentPoint: CutCheckpoint?
+
+    /// Stopped with part of it cut and part still to cut: Continue Cut picks it up there.
+    var canContinue: Bool { status.didStop && !marksCheck && reachedPoint?.normalized(for: layers) != nil }
+
+    /// Where Continue Cut picks the job up, for the queue ("… starts at color 2 of 3, path 38 of 120.").
+    var continueText: String? {
+        guard canContinue, let point = reachedPoint?.normalized(for: layers) else { return nil }
+        let layer = layers[point.layer]
+        let passes = max(layer.settings.passes, 1)
+        return passes > 1
+            ? String(localized: "Continue Cut starts at color \(point.layer + 1) of \(layers.count), pass \(point.pass + 1) of \(passes), path \(point.pathsDone + 1) of \(layer.paths.count).")
+            : String(localized: "Continue Cut starts at color \(point.layer + 1) of \(layers.count), path \(point.pathsDone + 1) of \(layer.paths.count).")
+    }
+
+    /// Estimated seconds of each pass, in the order they are cut (length ÷ speed, as the Send window estimates).
+    var passSeconds: [Double] {
+        layers.flatMap { layer -> [Double] in
+            let mm = layer.paths.reduce(0.0) { total, path in
+                zip(path, path.dropFirst()).reduce(total) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+            }
+            let seconds = max(1, mm / 10 / Double(max(layer.settings.speed, 1)))
+            return Array(repeating: seconds, count: max(layer.settings.passes, 1))
+        }
+    }
+}
+
+/// The cut's progress for the queue button and its menu: the machine only says ready or busy, so it goes by the time
+/// estimate of each pass, from when the machine starts it, without the time spent paused.
+struct CutClock {
+    let passes: [Double]
+    /// The color being cut (1-based), for "Cutting 2/3".
+    var layer = 1
+    private(set) var index = 0
+    private var start = Date.now
+    private var pausedSince: Date?
+    private var pausedTotal: TimeInterval = 0
+
+    init(passes: [Double]) { self.passes = passes.isEmpty ? [1] : passes }
+
+    /// The machine started this pass (0 = the first).
+    mutating func reached(_ pass: Int) {
+        index = min(max(pass, 0), passes.count - 1)
+        start = .now
+        pausedTotal = 0
+        if pausedSince != nil { pausedSince = .now }
+    }
+
+    mutating func pause() { if pausedSince == nil { pausedSince = .now } }
+
+    mutating func resume() {
+        guard let since = pausedSince else { return }
+        pausedTotal += Date.now.timeIntervalSince(since)
+        pausedSince = nil
+    }
+
+    private var total: Double { passes.reduce(0, +) }
+
+    private func done(at now: Date) -> Double {
+        let paused = pausedTotal + (pausedSince.map { now.timeIntervalSince($0) } ?? 0)
+        let elapsed = max(0, now.timeIntervalSince(start) - paused)
+        // The current pass never shows as finished before the machine says so.
+        return passes[..<index].reduce(0, +) + min(elapsed, passes[index] * 0.95)
+    }
+
+    func fraction(at now: Date) -> Double { min(done(at: now) / total, 1) }
+    func secondsLeft(at now: Date) -> Double { max(total - done(at: now), 0) }
 }

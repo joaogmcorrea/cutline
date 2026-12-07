@@ -19,7 +19,7 @@
 //   CUTLINE_TEST_KEEP_STUDIO=1 leaves an opened .studio3 attached to its file (⌘S must still ask);
 //   CUTLINE_TEST_SAVE_AS_STUDIO=/x.studio3 does Save As… to that .studio3 without the panel;
 //   CUTLINE_TEST_KEYS=cmd+a;cmd+g;click:120,70;cmd+right… passes keys (and clicks, in mm) through the canvas
-//   keyboard, one every 0.3 s; CUTLINE_TEST_CONTEXT_MENU=/x.txt dumps the right-click menu (of the selection then);
+//   keyboard, one every 0.3 s ("space", and "up:space" lets a key go); CUTLINE_TEST_CONTEXT_MENU=/x.txt dumps the right-click menu (of the selection then);
 //   in the keys, offset:2 (mm; < 0 inside) offsets the selection with round corners, hover:x,y (mm) puts the pointer
 //   there (the Eyedropper's loupe shows in a photo), log writes the document's state (NSLog "CUTLINE_TEST state" and
 //   "CUTLINE_TEST frames"), do:spaceH runs that document action (list in `perform`), drag:x1,y1,x2,y2 (mm) drags
@@ -36,6 +36,11 @@
 //   CUTLINE_TEST_TIP_TIME also stops the spotlight's drawings;
 //   CUTLINE_SNAPSHOT_DELAY=6 takes the snapshot later;
 //   CUTLINE_MARKS=1 turns on the Print & Cut marks; CUTLINE_TEST_BLEED=1.5 turns on the print bleed (that width, mm);
+//   CUTLINE_TEST_FOUR_MARKS=1 picks the 4 marks (the beta program needs CUTLINE_ALL_FEATURES=1 while `betaProgram` is
+//   unreleased; the 4 marks show only with the beta on: `--args -betaEnabled YES -betaID TEST-0001`
+//   turns it on for that run without saving it; CUTLINE_BETA=1 too, but the Settings rows follow the saved setting);
+//   CUTLINE_BETA_LOG_URL=http://127.0.0.1:8796/beta/logs/ sends the beta logs to the local server (_site/beta/dev/serve.sh);
+//   a debug build sends them nowhere else;
 //   CUTLINE_TEST_PRINT=/x.pdf writes the print to a PDF (one page per artboard; after CUTLINE_TEST_DELAY s, 1.5 by default);
 //   in the keys, do:artboardAdd:x,y,w,h, do:artboardNew, do:artboardActivate:2, do:artboardPreset:letter,
 //   do:artboardLandscape|artboardPortrait, do:artboardSize:w,h, do:artboardMoveTo:x,y, do:artboardRename:Name,
@@ -110,7 +115,7 @@
 //   radius2:8;count:5;angle:30;ok drives a shape tool's size window (opened by click:x,y after do:tool:rectangle, polygon,
 //   star, line or ellipse), CUTLINE_TEST_SHAPE_PLAIN=star:/x.png draws one into a file; CUTLINE_TEST_TOOL_TIP=rectangle shows
 //   that tool's tip; CUTLINE_TEST_ARROWS=1 shows every number field's arrows; CUTLINE_TEST_SEND_ZOOM=3@x,y zooms the Send
-//   preview. In the keys: hold:x1,y1,x2,y2 (mm) drags without letting go (a photo shows the Zoom tool's area), release lets
+//   preview; CUTLINE_TEST_LOUPE=x,y shows Simplify Paths' loupe there and CUTLINE_TEST_SIMPLIFY=0.1 picks its tolerance. In the keys: hold:x1,y1,x2,y2 (mm) drags without letting go (a photo shows the Zoom tool's area), release lets
 //   go, sleep:2 waits, do:align:top aligns to what -alignTo says (an argument: nothing saved), do:key:Label sets the key object.
 //   Rich tips and the side panel's order (19/11/2026): CUTLINE_TEST_PANEL_TIP=nest shows an icon's tip, CUTLINE_TEST_TIP_TIME=1.5
 //   stops the animations at that second, CUTLINE_TEST_PANEL_DRAG=nest:-110 shows a drag stopped midway (and logs the order).
@@ -198,6 +203,76 @@ enum DebugHooks {
 
     /// CUTLINE_SEND=1 opens the Send window at launch (with CUTLINE_SIMULATE=1, without a machine).
     static var openSendWindow: Bool { ProcessInfo.processInfo.environment["CUTLINE_SEND"] != nil }
+
+    /// CUTLINE_TEST_STOP=1: Stop… stops without asking (QueueButton.swift's `StopCut`).
+    static var stopWithoutAsking: Bool { ProcessInfo.processInfo.environment["CUTLINE_TEST_STOP"] != nil }
+
+    /// CUTLINE_TEST_QUEUE=send@1;pause@3;resume@5;stop@7;log@8: seconds after the window opens, acts on the queue as its
+    /// buttons do (with CUTLINE_SIMULATE, and CUTLINE_SIMULATE_SLOW so the simulated cut takes a while; "stop" with
+    /// CUTLINE_TEST_STOP). "send" puts this document in the queue; "continue" is Continue Cut on the job that stopped
+    /// (with CUTLINE_SIMULATE_DROP=2 the simulated machine drops after its 2nd block); "photo" draws the queue list into
+    /// CUTLINE_TEST_QUEUE_PHOTO (a .png); "skip" and "skipphoto" use CUTLINE_TEST_SKIP (above); "log" writes the queue (NSLog
+    /// "CUTLINE_TEST queue", with where each job got to) and whether the Send window is open.
+    static func runQueueSteps(_ doc: Document, _ machine: Machine, sendOpen: @escaping () -> Bool) {
+        guard let text = ProcessInfo.processInfo.environment["CUTLINE_TEST_QUEUE"] else { return }
+        for step in text.split(separator: ";") {
+            let parts = step.split(separator: "@")
+            guard parts.count == 2, let seconds = Double(parts[1]) else { continue }
+            let action = String(parts[0])
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                switch action {
+                case "send": machine.enqueue(doc.job(name: "Queued", artboard: doc.sendArtboard, tolerance: doc.sendTolerance))
+                case "pause": machine.pause()
+                case "resume": machine.resume()
+                case "stop": StopCut.ask(machine)
+                case "continue": if let job = machine.queue.first(where: \.canContinue) { machine.continueCut(job.id) }
+                case "connectionhelp":
+                    // CUTLINE_TEST_CONNECTION_PHOTO=/x.png: what the ⓘ next to Try Again shows (Bluetooth), drawn plain.
+                    showPlain(ConnectionHelpTip(bluetooth: true, url: machine.troubleshootingURL)
+                                .background(Color(nsColor: .windowBackgroundColor)),
+                              title: "CutlineTestConnectionHelp", size: CGSize(width: 320, height: 230),
+                              output: ProcessInfo.processInfo.environment["CUTLINE_TEST_CONNECTION_PHOTO"])
+                case "skip", "skipphoto":
+                    // CUTLINE_TEST_SKIP=1,2: the objects with those numbers, on the job cutting or the one that stopped.
+                    // "skip" skips them as the window's Skip Objects does; "skipphoto" draws the window with them marked
+                    // into CUTLINE_TEST_SKIP_PHOTO (a .png).
+                    guard let job = machine.queue.first(where: { $0.inProgress || $0.canContinue }) else {
+                        NSLog("CUTLINE_TEST skip: no job to skip on")
+                        break
+                    }
+                    let numbers = Set((ProcessInfo.processInfo.environment["CUTLINE_TEST_SKIP"] ?? "")
+                        .split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) })
+                    let ids = Set(job.cutObjects.objects.filter { numbers.contains($0.number) }.map(\.id))
+                    if action == "skip" {
+                        machine.skip(ids, in: job.id)
+                    } else {
+                        showPlain(SkipObjectsView(jobID: job.id, selected: ids, close: {}).environment(machine)
+                                    .background(Color(nsColor: .windowBackgroundColor)),
+                                  title: "CutlineTestSkip", size: CGSize(width: 860, height: 600),
+                                  output: ProcessInfo.processInfo.environment["CUTLINE_TEST_SKIP_PHOTO"])
+                    }
+                case "photo":
+                    // CUTLINE_TEST_QUEUE_PHOTO=/x.png: the queue list, as in its popover, in a plain hidden window.
+                    showPlain(QueueList().environment(machine).padding(16).frame(width: 440, alignment: .topLeading)
+                                .background(Color(nsColor: .windowBackgroundColor)),
+                              title: "CutlineTestQueue", size: CGSize(width: 440, height: 220),
+                              output: ProcessInfo.processInfo.environment["CUTLINE_TEST_QUEUE_PHOTO"])
+                case "log":
+                    let jobs = machine.queue.map { job -> String in
+                        let fraction = job.clock.map { String(format: "%.2f", $0.fraction(at: .now)) } ?? "-"
+                        let point = job.reachedPoint.map { "\($0.layer),\($0.pass),\($0.pathsDone)" } ?? "-"
+                        let sent = job.sentPoint.map { " sent \($0.layer),\($0.pass),\($0.pathsDone)" } ?? ""
+                        let skip = job.cutObjects.objects.isEmpty ? ""
+                            : " objects \(job.cutObjects.objects.count) skipped \(job.skipped.count)\(job.canSkip ? " canSkip" : "")"
+                        return "\(job.name):\(job.status):\(fraction):at \(point)\(sent)\(job.canContinue ? " canContinue" : "")\(skip)"
+                    }
+                    NSLog("CUTLINE_TEST queue: paused=%d stopping=%d canPause=%d send=%d jobs=%@", machine.paused ? 1 : 0,
+                          machine.stopping ? 1 : 0, machine.canPause ? 1 : 0, sendOpen() ? 1 : 0, jobs.joined(separator: " | "))
+                default: break
+                }
+            }
+        }
+    }
 
     /// CUTLINE_TEST_MARKS=fail with CUTLINE_SIMULATE: the simulated machine "doesn't find" the Print & Cut marks.
     static var marksFail: Bool {
@@ -349,6 +424,14 @@ enum DebugHooks {
         return (z, xy.count == 2 ? CGPoint(x: xy[0], y: xy[1]) : nil)
     }
 
+    /// CUTLINE_TEST_LOUPE=x,y (the Send preview's points) shows Simplify Paths' loupe there, as if the pointer were over
+    /// it; CUTLINE_TEST_SIMPLIFY=0.1 picks that tolerance in the document (Send/SimplifyPaths.swift).
+    static var loupePoint: CGPoint? {
+        let xy = ProcessInfo.processInfo.environment["CUTLINE_TEST_LOUPE"]?.split(separator: ",").compactMap { Double($0) } ?? []
+        return xy.count == 2 ? CGPoint(x: xy[0], y: xy[1]) : nil
+    }
+    static var simplifyTolerance: Double? { ProcessInfo.processInfo.environment["CUTLINE_TEST_SIMPLIFY"].flatMap(Double.init) }
+
     /// CUTLINE_TEST_ARROWS=1 shows every number field's arrows, as if the pointer were over each (for a photo).
     static let showAllArrows = ProcessInfo.processInfo.environment["CUTLINE_TEST_ARROWS"] != nil
 
@@ -474,6 +557,7 @@ enum DebugHooks {
         }
         // CUTLINE_TEST_TRACK=1 turns on the Send window's Track Enhancing in the document.
         if ProcessInfo.processInfo.environment["CUTLINE_TEST_TRACK"] != nil { doc.trackEnhancing = true }
+        if let tolerance = simplifyTolerance { doc.simplifyTolerance = tolerance }
         // CUTLINE_TEST_PROFILE=/x.icc gives the document that CMYK profile (as Edit › Assign Profile…, without undo; a path
         // that doesn't exist tests the missing profile, "app" goes back to the app's); CUTLINE_TEST_COLORS=1 logs a few
         // conversions with the document's profiles ("CUTLINE_TEST colors").
@@ -730,7 +814,7 @@ enum DebugHooks {
         ProcessInfo.processInfo.environment["CUTLINE_TEST_RECENT"].map { $0.split(separator: ":").map { URL(fileURLWithPath: String($0)) } }
     }
 
-    /// CUTLINE_TEST_SETTINGS=1: opens Cutline › Settings at launch; =general|canvas|color|importing|machine opens that tab.
+    /// CUTLINE_TEST_SETTINGS=1: opens Cutline › Settings at launch; =general|canvas|color|importing|machine|updates opens that tab.
     static var openSettings: Bool { ProcessInfo.processInfo.environment["CUTLINE_TEST_SETTINGS"] != nil }
 
     static var settingsTab: SettingsTab? { ProcessInfo.processInfo.environment["CUTLINE_TEST_SETTINGS"].flatMap(SettingsTab.init(rawValue:)) }
@@ -755,7 +839,7 @@ enum DebugHooks {
     static var settingsLanguage: AppLanguage? { ProcessInfo.processInfo.environment["CUTLINE_TEST_LANGUAGE"].flatMap(AppLanguage.init(rawValue:)) }
 
     /// The "do:" step of CUTLINE_TEST_KEYS: runs a document action by name, as its menu item does (the menus are
-    /// disabled in a hidden copy): do:spaceH, do:spaceV.
+    /// disabled in a hidden copy): do:spaceH, do:spaceV, do:dontCut (Don't Cut on the selection).
     /// Object › Nest… (Editor/NestMode.swift) in the keys: do:nest starts it (on the selection, or the active artboard);
     /// do:nestQty:0:12 asks 12 of the 1st design; do:nestTurn:never|half|any; do:nestSpacing:3; do:nestHoles:0|1;
     /// do:nestFill:1|0 (Fill the artboard); do:nestArtboards:1|0 (Add artboards for what doesn't fit); do:nestUsed:x,y,w,h (canvas mm); do:nestApply; do:nestCancel; do:nestLog writes the session
@@ -877,6 +961,8 @@ enum DebugHooks {
             }
         case "undo": doc.undo()
         case "redo": doc.redo()
+        // Don't Cut (Model/DontCut.swift), as the right-click item: on the selection.
+        case "dontCut": doc.toggleDontCut()
         case "pathOptions": doc.pathTextOptionsOpen = true
         case _ where name.hasPrefix("pathText:"):
             // pathText:x,y (mm): Type on a Path on the object there, starting at that point (as the tool's click).
@@ -1066,9 +1152,10 @@ enum DebugHooks {
         (ProcessInfo.processInfo.environment["CUTLINE_TEST_KEYS"] ?? "").split(separator: ";").map(String.init)
     }
 
-    /// "cmd+shift+]", "cmd+right", "esc"… as a keyDown in this window.
+    /// "cmd+shift+]", "cmd+right", "esc"… as a keyDown in this window ("up:space", "up:cmd+space": a keyUp).
     static func keyEvent(_ text: String, nsWindow: NSWindow) -> NSEvent? {
-        var parts = text.split(separator: "+").map(String.init)
+        let goingUp = text.hasPrefix("up:")
+        var parts = (goingUp ? String(text.dropFirst(3)) : text).split(separator: "+").map(String.init)
         guard let name = parts.popLast() else { return nil }
         var flags: NSEvent.ModifierFlags = []
         if parts.contains("cmd") { flags.insert(.command) }
@@ -1078,7 +1165,7 @@ enum DebugHooks {
         let keyPresses: [String: (UInt16, String, String)] = [
             "a": (0, "a", "A"), "7": (26, "7", "&"), "8": (28, "8", "*"), "c": (8, "c", "C"), "d": (2, "d", "D"), "g": (5, "g", "G"), "v": (9, "v", "V"), "x": (7, "x", "X"),
             "z": (6, "z", "Z"), "e": (14, "e", "E"), "i": (34, "i", "I"), "b": (11, "b", "B"), "u": (32, "u", "U"), "p": (35, "p", "P"), "=": (24, "=", "+"), "-": (27, "-", "_"),
-            "[": (33, "[", "{"), "]": (30, "]", "}"), "esc": (53, "\u{1b}", "\u{1b}"),
+            "[": (33, "[", "{"), "]": (30, "]", "}"), "esc": (53, "\u{1b}", "\u{1b}"), "space": (49, " ", " "),
             "left": (123, arrow(NSLeftArrowFunctionKey), arrow(NSLeftArrowFunctionKey)),
             "right": (124, arrow(NSRightArrowFunctionKey), arrow(NSRightArrowFunctionKey)),
             "down": (125, arrow(NSDownArrowFunctionKey), arrow(NSDownArrowFunctionKey)),
@@ -1086,7 +1173,7 @@ enum DebugHooks {
         ]
         guard let (code, simple, withShift) = keyPresses[name] else { return nil }
         let characters = flags.contains(.shift) ? withShift : simple
-        return NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+        return NSEvent.keyEvent(with: goingUp ? .keyUp : .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
                                 windowNumber: nsWindow.windowNumber, context: nil, characters: characters,
                                 charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)
     }
@@ -1099,7 +1186,8 @@ enum DebugHooks {
                 guard !item.isSeparatorItem else { return [String(repeating: "  ", count: level) + "—"] }
                 let shortcut = item.keyEquivalent.isEmpty ? "" : " [\(item.keyEquivalentModifierMask.contains(.shift) ? "⇧" : "")"
                     + "\(item.keyEquivalentModifierMask.contains(.command) ? "⌘" : "")\(item.keyEquivalent.unicodeScalars.map { String(format: "%X", $0.value) }.joined())]"
-                return [String(repeating: "  ", count: level) + item.title + shortcut + (item.isEnabled ? "" : " (desligado)")]
+                let mark = item.state == .on ? "✓ " : item.state == .mixed ? "– " : ""
+                return [String(repeating: "  ", count: level) + mark + item.title + shortcut + (item.isEnabled ? "" : " (desligado)")]
                     + (item.submenu.map { lines($0, level + 1) } ?? [])
             }
         }
@@ -1112,6 +1200,7 @@ enum DebugHooks {
         let environment = ProcessInfo.processInfo.environment
         exportForTest(doc)
         if environment["CUTLINE_MARKS"] != nil { doc.marks = true }
+        if environment["CUTLINE_TEST_FOUR_MARKS"] != nil { doc.marksConfig = .studioFour }
         if let width = environment["CUTLINE_TEST_BLEED"].flatMap(Double.init) {
             doc.bleed = PrintBleed()
             doc.bleed.enabled = true

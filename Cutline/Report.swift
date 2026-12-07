@@ -166,11 +166,20 @@ struct TechnicalInfo {
         logLines = Array(machine.logLines.suffix(60))
         lastCut = (try? FileManager.default.contentsOfDirectory(at: Self.logsFolder,
                                                                     includingPropertiesForKeys: [.contentModificationDateKey]))?
-            .filter { $0.pathExtension == "gpgl" }
+            .filter { $0.pathExtension == "gpgl" && !Self.isSimulated($0) }
             .max { Self.data($0) < Self.data($1) }
     }
 
-    private static func data(_ url: URL) -> Date {
+    /// A test copy's simulated cut ("-simulado") would hide the real one on a Mac that also runs the debug build.
+    private static func isSimulated(_ url: URL) -> Bool {
+        #if DEBUG
+        false
+        #else
+        url.lastPathComponent.contains("-simulado")
+        #endif
+    }
+
+        private static func data(_ url: URL) -> Date {
         (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
     }
 

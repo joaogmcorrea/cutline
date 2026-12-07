@@ -741,7 +741,7 @@ private struct NestThumbnail: View {
                 let path = o.shapePath.applying(t)
                 if let fill = o.fill { ctx.fill(path, with: .color(colors.color(fill)), style: FillStyle(eoFill: true)) }
                 if o.cutsLine || o.strokeWidth > 0 {
-                    ctx.stroke(path, with: .color(o.cutsLine ? colors.color(o.strokeColor) : .secondary), lineWidth: 1)
+                    ctx.stroke(path, with: .color(o.goesToCutter ? colors.color(o.strokeColor) : .secondary), lineWidth: 1)
                 }
             }
         }

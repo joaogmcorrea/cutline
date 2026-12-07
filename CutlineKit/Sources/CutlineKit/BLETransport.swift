@@ -51,6 +51,9 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
     nonisolated(unsafe) static let controlUUID = CBUUID(string: "61490654-B5B4-458C-A867-9E15BC1471E0")
 
     static let initBytes = Data([GPGL.esc, GPGL.eot])
+    /// Silhouette Studio 5.0.539 does the same (its BluetoothIO: 20-byte packets by default, written with response,
+    /// one at a time, the next only after the confirmation, which it waits for with no time limit), even though the
+    /// Portrait 4 negotiates an MTU of 185.
     static let chunkSize = 20
     static let handshakeSettle: TimeInterval = 1
     static let backpressureRetries = 3
@@ -107,6 +110,11 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
     private var found: [UUID: Found] = [:]
     private var graceTimer: DispatchWorkItem?
     private var notifyPending: Set<CBUUID> = []
+    /// Devices heard in the current search (any name), to tell "the radio hears nothing" from "the cutter is silent".
+    private var heard: Set<UUID> = []
+    /// Writes sent and not yet confirmed. CoreBluetooth confirms them in order and doesn't say which one each
+    /// `didWriteValueFor` is for: after a write gave up waiting, its late confirmation must not complete the next one.
+    private var unconfirmedWrites = 0
 
     public private(set) var location = "bluetooth-le (not connected)"
 
@@ -182,6 +190,7 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
                 let item = DispatchWorkItem { [self] in
                     guard let pending = reader else { return }
                     reader = nil
+                    if incoming.isEmpty, timeout >= 5 { log("Bluetooth: no reply in \(Int(timeout)) s") }
                     if incoming.isEmpty {
                         pending.continuation.resume(throwing: CutterError.timeout)
                     } else {
@@ -218,6 +227,9 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
         let target = name ?? (identifier == nil ? localized("a Silhouette cutter") : localized("the chosen cutter"))
         try await step(.scanning, timeout: timeout, onTimeout: { [self] in
             central?.stopScan()
+            // Other devices heard but no cutter: the Mac's radio works and the cutter isn't advertising (off, out of
+            // range, or still connected to something else).
+            log("Bluetooth: heard \(heard.count) other devices, no Silhouette cutter among them")
             return .notFound(target)
         }) { [self] in
             scanFilter = { advertised in
@@ -227,6 +239,7 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
             wantedIdentifier = identifier
             self.pickOne = pickOne
             found = [:]
+            heard = []
             // The Portrait doesn't advertise the service UUID; the filter is by name.
             central?.scanForPeripherals(withServices: nil, options: nil)
         }
@@ -266,12 +279,17 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
         var attempt = 0
         while true {
             do {
+                let started = Date()
                 try await step(.writing, timeout: timeout) { [self] in
                     guard connected, let peripheral, let characteristic = characteristics[channel.uuid] else {
                         throw CutterError.disconnected
                     }
+                    unconfirmedWrites += 1
                     peripheral.writeValue(data, for: characteristic, type: .withResponse)
                 }
+                // A slow confirmation is what dropped jobs before the longer limit: worth seeing in the log.
+                let took = Date().timeIntervalSince(started)
+                if took >= 5 { log(String(format: "Bluetooth: the cutter took %.1f s to confirm a write", took)) }
                 return
             } catch where Self.isBackpressure(error) && attempt < Self.backpressureRetries {
                 try await Task.sleep(for: .seconds(Self.backpressureDelay * pow(2, Double(attempt))))
@@ -300,6 +318,8 @@ public final class BLETransport: NSObject, CutterTransport, @unchecked Sendable 
                 waiter = continuation
                 let item = DispatchWorkItem { [self] in
                     guard waiter != nil, self.phase == phase else { return }
+                    // Says which step got no answer (a write the machine didn't confirm, a search…).
+                    log("Bluetooth: no answer while \(phase) in \(Int(timeout)) s")
                     finish(.failure(onTimeout?() ?? .timeout))
                 }
                 waiterTimeout = item
@@ -395,7 +415,9 @@ extension BLETransport: CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                                advertisementData: [String: Any], rssi RSSI: NSNumber) {
-        guard phase == .scanning, found[peripheral.identifier] == nil else { return }
+        guard phase == .scanning else { return }
+        heard.insert(peripheral.identifier)
+        guard found[peripheral.identifier] == nil else { return }
         if let wantedIdentifier, peripheral.identifier != wantedIdentifier { return }
         let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name ?? ""
         guard let scanFilter, scanFilter(name) else { return }
@@ -413,6 +435,7 @@ extension BLETransport: CBCentralManagerDelegate {
 
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         connected = true
+        unconfirmedWrites = 0
         if phase == .connecting { finish(.success(())) }
     }
 
@@ -425,6 +448,7 @@ extension BLETransport: CBCentralManagerDelegate {
     public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                                error: Error?) {
         connected = false
+        unconfirmedWrites = 0
         if phase == .closing {
             finish(.success(()))
             return
@@ -465,7 +489,12 @@ extension BLETransport: CBPeripheralDelegate {
 
     public func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic,
                            error: Error?) {
-        guard phase == .writing else { return }
+        unconfirmedWrites = max(0, unconfirmedWrites - 1)
+        // Still one outstanding: this confirmation belongs to an earlier write that already gave up waiting.
+        guard phase == .writing, unconfirmedWrites == 0 else {
+            log("Bluetooth: late confirmation of an earlier write")
+            return
+        }
         finish(error.map { .failure($0) } ?? .success(()))
     }
 

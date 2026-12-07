@@ -184,6 +184,7 @@ struct MainWindow: View {
             DebugHooks.scheduleSnapshot()
             DebugHooks.dumpMenus()
             if DebugHooks.openSendWindow { sendWindowOpen = true }
+            DebugHooks.runQueueSteps(doc, machine) { sendWindowOpen }
             if DebugHooks.openSendPlain {
                 DebugHooks.showPlain(SendWindow(doc: doc).environment(machine), title: "CutlineTestSend", size: CGSize(width: 1000, height: 680))
             }
@@ -475,12 +476,17 @@ struct MainWindow: View {
         }
         ToolbarSpacer(.fixed)
         ToolbarItem {
-            // Icon: the machine's blade holder (needle) cutting the paper — the owner's drawing in the sketch.
-            Button { sendWindowOpen = true } label: { label("Send", .needle, size: 18) }
-                .labelStyle(.titleAndIcon)
-                .buttonStyle(.glassProminent)
-                .disabled(doc.objects.isEmpty)
-                .help("Send to the cutter (⌘E)")
+            // Send; while the machine works, the queue (progress, Pause and Stop).
+            if Feature.cutQueue.isOn {
+                QueueButton(canSend: !doc.objects.isEmpty) { sendWindowOpen = true }
+            } else {
+                // Icon: the machine's blade holder (needle) cutting the paper — the owner's drawing in the sketch.
+                Button { sendWindowOpen = true } label: { label("Send", .needle, size: 18) }
+                    .labelStyle(.titleAndIcon)
+                    .buttonStyle(.glassProminent)
+                    .disabled(doc.objects.isEmpty)
+                    .help("Send to the cutter (⌘E)")
+            }
         }
         // The button is already glass (prominent): no shared toolbar background behind it (glass on glass).
         .sharedBackgroundVisibility(.hidden)

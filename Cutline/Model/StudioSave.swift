@@ -108,7 +108,7 @@ extension Document {
     /// What the .studio3 keeps of an object: outline, line color, fill or image, "doesn't cut".
     private static func equal(_ a: CanvasObject, _ b: CanvasObject) -> Bool {
         a.shape == b.shape && a.frame == b.frame && a.rotation == b.rotation && a.strokeColor == b.strokeColor && a.fill == b.fill
-            && a.image == b.image && a.cutsLine == b.cutsLine && a.gradient == b.gradient && a.imageFit == b.imageFit
+            && a.image == b.image && a.goesToCutter == b.goesToCutter && a.gradient == b.gradient && a.imageFit == b.imageFit
     }
 
     private func studioShape(_ object: CanvasObject, _ subpaths: [Subpath], _ origin: StudioOrigin) throws -> StudioWriter.Shape {
@@ -153,7 +153,7 @@ extension Document {
             localToPage = object.rotationTransform
         }
         return StudioWriter.Shape(subpaths: nodes, line: line, fill: fill, imageToPage: imageOnPage,
-                                  cuts: object.cutsLine, source: font, copy: copy, sourceChange: sourceChange, localToPage: localToPage)
+                                  cuts: object.goesToCutter, source: font, copy: copy, sourceChange: sourceChange, localToPage: localToPage)
     }
 
     /// Studio's colors are RGB 0–1, in steps of 1/255: the fills in the RGB working space (as they are shown), the line

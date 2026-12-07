@@ -62,6 +62,8 @@ struct CanvasView: View {
     @State private var nsWindow: NSWindow?
     @State private var zoomAtPinchStart: Double?
     @State private var space = false
+    /// The modifier keys held, kept from the key events so the pointer follows them (space + ⌘ = zoom).
+    @State private var heldKeys: NSEvent.ModifierFlags = []
     @State private var pen: Pen?
     @State private var selectedNode: NodeRef?
     @State private var snapMark: CGPoint?
@@ -201,7 +203,7 @@ struct CanvasView: View {
                 scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in scroll(event) }
                 // Keys read in the window, without depending on SwiftUI focus (which a control bar field
                 // can take): they only stay with the field while typing in it.
-                keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in keyboard(event) }
+                keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { event in keyboard(event) }
                 rightClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) { event in
                     rightClick(event)
                 }
@@ -383,6 +385,7 @@ struct CanvasView: View {
     }
 
     private var pointerStyle: PointerStyle? {
+        if spaceZoom { return heldKeys.contains(.option) ? .zoomOut : .zoomIn }
         if space || doc.tool == .hand {
             if case .pan = gesture { return .grabActive }
             return .grabIdle
@@ -677,15 +680,21 @@ struct CanvasView: View {
 
     /// 0 pt: a one-pixel hairline on screen (as thin as possible; doesn't print); above that, real width at the
     /// current zoom — never thinner than the hairline —, with cap, join and alignment. The dashes (in mm)
-    /// follow the zoom in both cases.
+    /// follow the zoom in both cases. Don't Cut (Model/DontCut.swift): the hairline is light gray; a stroke that prints
+    /// stays as it prints, with the gray hairline on top.
     private func trace(_ object: CanvasObject, _ colors: ColorConverter, in ctx: inout GraphicsContext) {
         let shapePath = object.shapePath.applying(viewState.transform)
         let color = GraphicsContext.Shading.color(colors.color(object.strokeColor))
         let dashed = object.style.line.defaultValue?.map { CGFloat($0 * viewState.scale) } ?? []
         let hairline = 1 / max(canvasScale, 1)
+        let notCutting = object.cutsLine && object.cutOff
         guard object.strokeWidth > 0 else {
-            ctx.stroke(shapePath, with: color, style: StrokeStyle(lineWidth: hairline, lineJoin: .round, dash: dashed))
+            ctx.stroke(shapePath, with: notCutting ? .color(Document.dontCutGray) : color,
+                       style: StrokeStyle(lineWidth: hairline, lineJoin: .round, dash: dashed))
             return
+        }
+        defer {
+            if notCutting { ctx.stroke(shapePath, with: .color(Document.dontCutGray), style: StrokeStyle(lineWidth: hairline, lineJoin: .round, dash: dashed)) }
         }
         let e = object.style
         var style = StrokeStyle(lineWidth: max(object.strokeWidth * viewState.zoom, hairline), lineCap: e.cap.cg, lineJoin: e.join.cg,
@@ -1059,6 +1068,9 @@ struct CanvasView: View {
     private var shift: Bool { modifiers.contains(.shift) }
     private var option: Bool { modifiers.contains(.option) }
     private var command: Bool { modifiers.contains(.command) }
+    /// Space + ⌘ (⌥ to zoom out): the Zoom tool for as long as they are held, as in Illustrator. Press the space bar first:
+    /// ⌘ space opens Spotlight, unless its shortcut is turned off in System Settings.
+    private var spaceZoom: Bool { Feature.spaceZoom.isOn && space && heldKeys.contains(.command) }
     /// Only a mouse event has a click count (asking another one crashes the app).
     private var clicks: Int {
         guard let event = NSApp.currentEvent, [.leftMouseDown, .leftMouseUp, .leftMouseDragged].contains(event.type) else { return 1 }
@@ -1125,6 +1137,10 @@ struct CanvasView: View {
         if nsWindow?.firstResponder is NSText { nsWindow?.makeFirstResponder(nil) }
         doc.finishText()
         let p = viewState.mm(canvasPoint)
+        if spaceZoom {
+            gesture = .zoomArea(start: canvasPoint, current: canvasPoint)
+            return
+        }
         if space || doc.tool == .hand {
             gesture = .pan(start: canvasPoint, origin: viewState.origin)
             return
@@ -1873,6 +1889,13 @@ struct CanvasView: View {
     /// belong to the View menu.
     private func keyboard(_ event: NSEvent) -> NSEvent? {
         guard let nsWindow, event.window === nsWindow, nsWindow.attachedSheet == nil else { return event }
+        heldKeys = event.modifierFlags.intersection([.command, .option, .shift, .control])
+        if event.type == .flagsChanged { return event }
+        // The space bar with ⌘ and ⌥ too (space + ⌘ = zoom); letting go of it always drops the hand, whatever is held.
+        if event.keyCode == 49, !(nsWindow.firstResponder is NSText), event.type == .keyUp || heldKeys.isSubset(of: [.command, .option]) {
+            space = event.type == .keyDown
+            return nil
+        }
         if let nest = doc.nest, nsWindow.firstResponder is NSText, event.type == .keyDown {
             // Nesting with the cursor in a field of its bar (Spacing): Esc still cancels the nest; Return confirms the
             // field and gives the keyboard back to the canvas, so the next Return applies.

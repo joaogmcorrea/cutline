@@ -46,7 +46,8 @@ extension Document {
                                 cuttingMatSetting: cuttingMatSetting, bleed: bleed == PrintBleed() ? nil : bleed,
                                 trackEnhancing: trackEnhancing ? true : nil, colorProfile: colorProfile,
                                 links: linked.isEmpty ? nil : linked,
-                                artboards: savedBoards.isEmpty ? nil : Self.artboardsToSave(savedBoards)).payload()
+                                artboards: savedBoards.isEmpty ? nil : Self.artboardsToSave(savedBoards),
+                                simplifyTolerance: savedSimplifyTolerance).payload()
     }
 
     /// The line colors that go to the machine, in the order they appear.

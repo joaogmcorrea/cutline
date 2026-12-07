@@ -30,6 +30,11 @@ public enum CutterError: Error, Equatable, LocalizedError {
     case mediaNotLoaded
     case invalidSettings(String)
     case outOfBounds(String)
+    /// The person stopped the job (Stop).
+    case stopped
+    /// The planned Bluetooth break (`Cutter.bluetoothBreakBytes`): the machine finished the paths up to this point and
+    /// waits; the app connects again and goes on from here.
+    case plannedBreak(CutCheckpoint)
 
     public var errorDescription: String? {
         switch self {
@@ -45,6 +50,8 @@ public enum CutterError: Error, Equatable, LocalizedError {
         case .mediaNotLoaded: localized("No mat loaded. Load the mat and try again.")
         case .invalidSettings(let reason): reason
         case .outOfBounds(let reason): reason
+        case .stopped: localized("Stopped. What was already cut stays cut.")
+        case .plannedBreak: localized("The cut paused to renew the Bluetooth connection.")
         }
     }
 }

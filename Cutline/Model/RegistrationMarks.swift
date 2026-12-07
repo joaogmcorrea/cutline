@@ -12,16 +12,32 @@ nonisolated struct MarksConfig: Hashable, Codable, Sendable {
     /// The keys stored on disk keep the names of the 1.0 format (Portuguese), so older files still open.
     enum CodingKeys: String, CodingKey {
         case left = "esquerda", top = "topo", right = "direita", bottom = "baixo", length = "comprimento", strokeWidth = "espessura"
+        case fourMarks = "quatroMarcas"
     }
 
     /// From the page edge to the marks' outer corner.
     var left = 15.0, top = 15.0, right = 15.0, bottom = 15.0
     /// Length of the L corner marks and width of the lines (TB51 and TB53 in the send).
     var length = 20.0, strokeWidth = 0.5
+    /// The 4-mark type of the CAMEO 5 Alpha (a beta feature, `BetaFeature.quadMarks`): four equal L corner marks, one in
+    /// each corner, without the square. nil (files before it) = the usual 3 marks.
+    var fourMarks: Bool?
 
     static let defaultValue = MarksConfig()
     /// Silhouette Studio's default on an A4 sheet (5/8 in. from the edge), as seen in its files.
     static let studio = MarksConfig(margin: 15.875)
+    /// Studio's 4 marks, as measured on a sheet it printed for a CAMEO 5 Alpha (07/12/2026): 10 mm from each edge,
+    /// arms of 10 mm, lines of 0.5 mm.
+    static let studioFour: MarksConfig = {
+        var config = MarksConfig(margin: 10, length: 10)
+        config.fourMarks = true
+        return config
+    }()
+
+    /// The 4 marks are in use: chosen in the file and the feature available (in the app, the beta feature on; with it
+    /// off, a file saved with 4 marks prints and cuts with the usual 3). `fourMarksAvailable` comes from Beta.swift in the
+    /// app and from a file of each Quick Look extension, which shows the file as it was saved.
+    var quad: Bool { fourMarks == true && Self.fourMarksAvailable }
     /// The top-left corner square.
     static let square = 5.0
     /// Slack around each mark where nothing should be printed (it confuses the sensor).
@@ -56,16 +72,24 @@ nonisolated struct MarksConfig: Hashable, Codable, Sendable {
     func logLines(for sheet: SheetFrame) -> Cutter.Registration {
         let a = fedArea(sheet.fedSize)
         return Cutter.Registration(originX: a.minX, originY: a.minY, width: a.width, length: a.height,
-                                   markLength: length, markThickness: strokeWidth)
+                                   quad: quad, markLength: length, markThickness: strokeWidth)
     }
 
     /// Black rectangles that make up the marks on an artboard (canvas mm): on the sheet as it goes on the mat, the square
     /// in the top-left corner and the L corner marks at the top-right and bottom-left corners (on a turned landscape
-    /// artboard that is its bottom-left corner, and its top-left and bottom-right ones).
+    /// artboard that is its bottom-left corner, and its top-left and bottom-right ones). With 4 marks, an L in each corner.
     func rectangles(on sheet: SheetFrame) -> [CGRect] { fedRectangles(sheet.fedSize).map { $0.applying(sheet.fromFed) } }
 
     private func fedRectangles(_ size: CGSize) -> [CGRect] {
         let a = fedArea(size), e = strokeWidth, l = length, q = Self.square
+        if quad {
+            return [
+                CGRect(x: a.minX, y: a.minY, width: l, height: e), CGRect(x: a.minX, y: a.minY, width: e, height: l),   // ┌
+                CGRect(x: a.maxX - l, y: a.minY, width: l, height: e), CGRect(x: a.maxX - e, y: a.minY, width: e, height: l),   // ┐
+                CGRect(x: a.minX, y: a.maxY - e, width: l, height: e), CGRect(x: a.minX, y: a.maxY - l, width: e, height: l),   // └
+                CGRect(x: a.maxX - l, y: a.maxY - e, width: l, height: e), CGRect(x: a.maxX - e, y: a.maxY - l, width: e, height: l),   // ┘
+            ]
+        }
         return [
             CGRect(x: a.minX, y: a.minY, width: q, height: q),
             CGRect(x: a.maxX - l, y: a.minY, width: l, height: e), CGRect(x: a.maxX - e, y: a.minY, width: e, height: l),   // ┐
@@ -81,9 +105,10 @@ nonisolated struct MarksConfig: Hashable, Codable, Sendable {
         let a = fedArea(size), l = length, q = Self.square
         var zone = Path(CGRect(origin: .zero, size: size))
         zone.addRect(a)
-        let boxes = [CGRect(x: a.minX, y: a.minY, width: q, height: q),
-                      CGRect(x: a.maxX - l, y: a.minY, width: l, height: l),
-                      CGRect(x: a.minX, y: a.maxY - l, width: l, height: l)]
+        var boxes = [CGRect(x: a.minX, y: a.minY, width: quad ? l : q, height: quad ? l : q),
+                     CGRect(x: a.maxX - l, y: a.minY, width: l, height: l),
+                     CGRect(x: a.minX, y: a.maxY - l, width: l, height: l)]
+        if quad { boxes.append(CGRect(x: a.maxX - l, y: a.maxY - l, width: l, height: l)) }
         for box in boxes { zone.addRect(box.insetBy(dx: -Self.slack, dy: -Self.slack).intersection(a)) }
         return zone
     }
@@ -97,7 +122,8 @@ nonisolated struct MarksConfig: Hashable, Codable, Sendable {
         let size = sheet.fedSize, a = fedArea(size)
         let y = a.maxY + Self.slack + ScaleCheck.drop
         guard a.width >= ScaleCheck.length + 10, size.height - y >= ScaleCheck.paperEdge else { return nil }
-        let start = CGPoint(x: a.maxX - ScaleCheck.length, y: y)
+        // With 4 marks the line moves to the middle, away from the bottom-right mark the sensor also looks for.
+        let start = CGPoint(x: quad ? a.midX - ScaleCheck.length / 2 : a.maxX - ScaleCheck.length, y: y)
         // The note stays clear of the bottom-left corner mark and the slack around it.
         return ScaleCheck(start: start, toCanvas: sheet.fromFed, noteRoom: start.x - ScaleCheck.noteGap - (a.minX + length + Self.slack))
     }
@@ -271,10 +297,12 @@ extension Document {
     }
 
     /// What goes to the machine's queue: an artboard's enabled colors (in the mm of the sheet as it goes on the mat), its
-    /// marks (Print & Cut), its size on the mat and the mat.
-    func job(name: String, artboard: Artboard) -> Job {
-        Job(name: name, origin: ObjectIdentifier(self), layers: layersToSend(on: artboard), logLines: registrationToSend(artboard),
-            withMat: withMat, base: cuttingMatSetting, trackEnhancing: trackEnhancing, media: sheetFrame(artboard).fedSize)
+    /// marks (Print & Cut), its size on the mat and the mat. `tolerance`: Simplify Paths (`Document.sendTolerance`).
+    func job(name: String, artboard: Artboard, tolerance: Double = 0) -> Job {
+        var job = Job(name: name, origin: ObjectIdentifier(self), layers: layersToSend(on: artboard, tolerance: tolerance), logLines: registrationToSend(artboard),
+                      withMat: withMat, base: cuttingMatSetting, trackEnhancing: trackEnhancing, media: sheetFrame(artboard).fedSize)
+        job.cutObjects = jobObjects(on: artboard)
+        return job
     }
 
     /// Track enhancing on or off for this document's sends (stays in the file, with undo).

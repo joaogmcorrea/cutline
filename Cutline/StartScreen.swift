@@ -81,6 +81,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DeviceImport.installMenuItem()
     }
 
+    /// The recent files come back after an update (RecentFiles.swift).
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        RecentFiles.start()
+    }
+
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { !StartScreen.enabled }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -124,6 +129,7 @@ struct StartView: View {
         }
         .onAppear {
             StartScreen.opener = openWindow
+            RecentFiles.restoreIfNeeded()
             recent = NSDocumentController.shared.recentDocumentURLs
             #if DEBUG
             if let files = DebugHooks.recentForTest { recent = files }
@@ -293,6 +299,7 @@ struct StartView: View {
         let kept = controller.recentDocumentURLs.filter { $0.standardizedFileURL != url.standardizedFileURL }
         controller.clearRecentDocuments(nil)
         for other in kept.reversed() { controller.noteNewRecentDocumentURL(other) }
+        RecentFiles.set(kept)
     }
 
     /// The layout picked, or the hidden test's (CUTLINE_TEST_RECENT_LAYOUT, not saved: a test copy shares the owner's

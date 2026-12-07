@@ -79,6 +79,9 @@ public struct Hardware: Sendable, Hashable {
     public var hasEmboss: Bool { productID.map(Self.embossModels.contains) ?? false }
     /// The machine says which tools are in the holders (ESC NAK, `Cutter.toolSetup()`): Cameo 4 onward.
     public var detectsTools: Bool { isCameo4Line }
+    /// The machine pauses, resumes and cancels a job by itself (`GPGL.pause`): the Cameo 4 and 5 and the Portrait 3 and 4,
+    /// as in Silhouette Studio's spec. On the others, Stop only stops sending (the machine finishes what it already has).
+    public var canPause: Bool { isCameo4Line }
     var isCameo3: Bool { productID == Self.idCameo3 }
 
     // MARK: Model table

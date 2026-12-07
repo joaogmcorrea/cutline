@@ -389,7 +389,7 @@ nonisolated struct CanvasObject: Identifiable, Hashable, Codable, Sendable {
 
     enum CodingKeys: String, CodingKey {
 
-        case id, shape = "forma", frame = "quadro", strokeColor = "traco", strokeWidth = "espessura", style = "estilo", fill = "preenchimento", image = "imagem", cutsLine = "corta", layer = "camada", isHidden = "oculto", isLocked = "travado", label = "rotulo", groups = "grupos", polygon = "poligono", gradient = "degrade", textPath = "textoNoCaminho", rotation = "rotacao", imageFit = "imagemNaForma"
+        case id, shape = "forma", frame = "quadro", strokeColor = "traco", strokeWidth = "espessura", style = "estilo", fill = "preenchimento", image = "imagem", cutsLine = "corta", layer = "camada", isHidden = "oculto", isLocked = "travado", label = "rotulo", groups = "grupos", polygon = "poligono", gradient = "degrade", textPath = "textoNoCaminho", rotation = "rotacao", imageFit = "imagemNaForma", cutOff = "naoCortar"
 
     }
 
@@ -412,7 +412,16 @@ nonisolated struct CanvasObject: Identifiable, Hashable, Codable, Sendable {
     var fill: CMYK?
     var image: ImageInShape?
     /// False: stays in the drawing (and in the print), but doesn't go to the machine.
-    var cutsLine = true
+    /// (A stroke of None: the object has no cut line. Without a line, Don't Cut doesn't apply.)
+    var cutsLine = true {
+        didSet { if !cutsLine { cutOff = false } }
+    }
+    /// Don't Cut (right click, Object menu; Model/DontCut.swift): the object keeps its cut line and its color, but the
+    /// line doesn't go to the machine. Only means something with `cutsLine`. In the file: `corta` false (the versions before
+    /// it don't cut it either) and `naoCortar` true.
+    var cutOff = false
+    /// What goes to the machine: a cut line that isn't set to Don't Cut.
+    var goesToCutter: Bool { cutsLine && !cutOff }
     /// The object's layer (nil or one that no longer exists = the top one).
     var layer: UUID?
     var isHidden = false
@@ -505,6 +514,11 @@ extension CanvasObject {
         fill = try c.decodeIfPresent(CMYK.self, forKey: .fill)
         image = try c.decodeIfPresent(ImageInShape.self, forKey: .image)
         cutsLine = try c.decodeIfPresent(Bool.self, forKey: .cutsLine) ?? cutsLine
+        // Don't Cut: `corta` went false so the earlier versions don't cut it; the line is still there.
+        if try c.decodeIfPresent(Bool.self, forKey: .cutOff) == true {
+            cutsLine = true
+            cutOff = true
+        }
         layer = try c.decodeIfPresent(UUID.self, forKey: .layer)
         isHidden = try c.decodeIfPresent(Bool.self, forKey: .isHidden) ?? isHidden
         isLocked = try c.decodeIfPresent(Bool.self, forKey: .isLocked) ?? isLocked
@@ -577,7 +591,7 @@ extension CanvasObject {
         } else {
             try c.encodeIfPresent(image, forKey: .image)
         }
-        try c.encode(cutsLine, forKey: .cutsLine)
+        try c.encode(goesToCutter, forKey: .cutsLine)
         try c.encodeIfPresent(layer, forKey: .layer)
         try c.encode(isHidden, forKey: .isHidden)
         try c.encode(isLocked, forKey: .isLocked)
@@ -595,6 +609,7 @@ extension CanvasObject {
         }
         // After everything else, so objects without an image inside stay the same, byte by byte.
         if image != nil { try c.encodeIfPresent(imageFit, forKey: .imageFit) }
+        if cutsLine && cutOff { try c.encode(true, forKey: .cutOff) }
     }
 
     /// The outline turned, for the file: a path relative to its box, the box, and the image's place in it. A text's letters
@@ -881,6 +896,11 @@ nonisolated final class Document: @unchecked Sendable {
     var cuttingMatSetting: CuttingMat?
     /// Track enhancing in the Send window: the rollers run the sheet forward and back before cutting (once per send).
     var trackEnhancing: Bool
+    /// Simplify Paths in the Send window, in mm (`PathSimplifier`): points that move a cut line less than this don't go
+    /// to the machine. The automatic 0.025 mm unless the person picks more.
+    var simplifyTolerance: Double
+    /// What the file keeps of it: nil for the automatic one, so files that don't change it stay as before.
+    var savedSimplifyTolerance: Double? { simplifyTolerance == PathSimplifier.automatic ? nil : simplifyTolerance }
     /// The CMYK profile the colors are in (Edit › Assign Profile…); nil = the app's (Settings › Color).
     var colorProfile: ColorProfile?
     /// Cut by line color (Model/Cutting.swift): saved settings and chosen order.
@@ -968,7 +988,8 @@ nonisolated final class Document: @unchecked Sendable {
          images: [String: Data] = [:], links: [String: ImageLink] = [:], layers: [Layer] = [], activeLayer: UUID? = nil, recent: [CMYK] = [],
          guides: Guides = Guides(), artboards: [Artboard] = [], marks: Bool = false, marksConfig: MarksConfig = .defaultValue,
          bleed: PrintBleed = PrintBleed(), withMat: Bool? = nil,
-         cuttingMatSetting: CuttingMat?? = nil, trackEnhancing: Bool = false, colorProfile: ColorProfile? = nil,
+         cuttingMatSetting: CuttingMat?? = nil, trackEnhancing: Bool = false,
+         simplifyTolerance: Double = PathSimplifier.automatic, colorProfile: ColorProfile? = nil,
          notice: String? = nil, cameFromStudio: Bool = false) {
         self.guides = guides
         let artboards = artboards.isEmpty ? [Artboard(rect: Artboard.standard.rect)] : artboards
@@ -980,6 +1001,7 @@ nonisolated final class Document: @unchecked Sendable {
         self.withMat = withMat ?? Self.lastMat
         self.cuttingMatSetting = cuttingMatSetting ?? Self.lastCuttingMat
         self.trackEnhancing = trackEnhancing
+        self.simplifyTolerance = simplifyTolerance
         self.colorProfile = colorProfile
         let layers = layers.isEmpty ? [Layer(name: String(localized: "Layer \(1)"), color: 0)] : layers
         self.layers = layers
@@ -1037,6 +1059,7 @@ nonisolated private struct ConnectionState: Sendable {
     var withMat: Bool
     var cuttingMatSetting: CuttingMat?
     var trackEnhancing: Bool
+    var simplifyTolerance: Double
     var colorProfile: ColorProfile?
     var links: [String: ImageLink]
 }
@@ -1087,7 +1110,7 @@ extension Document {
         get {
             ConnectionState(objects: objects, cuts: cuts, cutOrder: cutOrder, layers: layers, activeLayer: activeLayer,
                    guides: guides, artboards: artboards, activeArtboardID: activeArtboardID, anchor: anchor, marks: marks, marksConfig: marksConfig, bleed: bleed, withMat: withMat,
-                   cuttingMatSetting: cuttingMatSetting, trackEnhancing: trackEnhancing, colorProfile: colorProfile, links: links)
+                   cuttingMatSetting: cuttingMatSetting, trackEnhancing: trackEnhancing, simplifyTolerance: simplifyTolerance, colorProfile: colorProfile, links: links)
         }
         set {
             objects = newValue.objects
@@ -1105,6 +1128,7 @@ extension Document {
             withMat = newValue.withMat
             cuttingMatSetting = newValue.cuttingMatSetting
             trackEnhancing = newValue.trackEnhancing
+            simplifyTolerance = newValue.simplifyTolerance
             colorProfile = newValue.colorProfile
             links = newValue.links
             selection.formIntersection(objects.map(\.id))

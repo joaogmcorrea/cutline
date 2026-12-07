@@ -14,10 +14,27 @@ enum Feature: String, CaseIterable {
     case nesting
     // 1.10.0 (11/12/2026)
     case knifeEraser
+    // Done on 07/12/2026, out of the 1.9.1 fix; the owner picks the release: Pause and Stop with the Send button
+    // turned into the queue (File menu, toolbar, queue card, the Send window closing when the cut starts), and
+    // space + ⌘ to zoom.
+    case cutQueue, spaceZoom
+    // 1.9.1 (07/12/2026): the beta program (Beta.swift): Settings › Updates in a tab of its own with "Try beta features",
+    // its logs and the 4 registration marks, and the detailed logs of Settings › Machine. Hidden, Updates stays in General.
+    case betaProgram
+    // Done on 07/12/2026, in the queue for a later release: Don't Cut on the right click and in the Object menu
+    // (Model/DontCut.swift). A file that already has objects set to Don't Cut still leaves them out of the cut.
+    case dontCut
+    // Done on 07/12/2026, in the queue for a later release: Skip, objects left out of a cut while it runs or after it
+    // stops (Model/SkipObjects.swift, Send/SkipObjectsWindow.swift).
+    case skipObjects
+    // Done on 07/12/2026, in the queue for a later release: Simplify Paths (CutlineKit/PathSimplifier.swift), points
+    // left out before sending, 0.025 mm always and more by choice in the Send window, with a loupe over its preview.
+    // Hidden, nothing is simplified, as before.
+    case simplifyPaths
 
     /// The released ones: each release adds its features here.
     static let released: Set<Feature> = [.colorProfiles, .colorPicker, .gradients, .layerBlending, .trackEnhancing,
-                                          .typeOnPath, .linkedImages, .googleFonts, .grid, .nesting]
+                                          .typeOnPath, .linkedImages, .googleFonts, .grid, .nesting, .betaProgram]
 
     /// Shown in the app: released, or every feature on a Mac that asked to preview them.
     var isOn: Bool { Self.released.contains(self) || Self.previewAll }

@@ -9,3 +9,6 @@ xcuserdata/
 # User files (never go into the repository)
 *.studio3
 *.cutline
+
+# Maintainer-only signing identity (see Signing.xcconfig)
+Signing.local.xcconfig

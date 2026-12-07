@@ -60,7 +60,7 @@ enum PagePreview {
         ctx.setLineWidth(cutLineWidth)
         let colors = doc.colors
         ctx.setRenderingIntent(colors.intent)
-        for object in doc.objectsInOrder where doc.visible(object) && object.cutsLine && object.strokeWidth == 0 {
+        for object in doc.objectsInOrder where doc.visible(object) && object.goesToCutter && object.strokeWidth == 0 {
             ctx.addPath(object.shapePath.cgPath)
             ctx.setStrokeColor(colors.printColor(object.strokeColor))
             ctx.strokePath()

@@ -8,6 +8,9 @@ struct PageSection: View {
     @Bindable var doc: Document
     @Environment(Machine.self) private var machine
     @AppStorage(LengthUnit.key) private var unit = LengthUnit.mm
+    // Read so the panel follows the beta switches (BetaFeature.quadMarks.isOn reads the same settings).
+    @AppStorage(Beta.enabledKey) private var betaOn = false
+    @AppStorage(Beta.offKey) private var betaOff = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -69,6 +72,24 @@ struct PageSection: View {
                         .controlSize(.mini)
                 }
                 if doc.marks {
+                    if BetaFeature.quadMarks.isOn {
+                        GridRow {
+                            label("Marks")
+                            HStack(spacing: 6) {
+                                // Picking one sets the marks the way Silhouette Studio prints them.
+                                Picker("Marks", selection: Binding(get: { doc.marksConfig.quad },
+                                                                   set: { doc.setMarks($0 ? .studioFour : .defaultValue) })) {
+                                    Text("3 (all machines)").tag(false)
+                                    Text("4 (CAMEO 5 Alpha)").tag(true)
+                                }
+                                .labelsHidden()
+                                .controlSize(.small)
+                                .fixedSize()
+                                BetaBadge()
+                            }
+                            .fixedSize()
+                        }
+                    }
                     GridRow {
                         label("Margin")
                         HStack(spacing: 4) {
@@ -78,8 +99,12 @@ struct PageSection: View {
                                 doc.setMarks(config)
                             }), span: 5...50)
                             Menu("Presets") {
-                                Button("Like Cutline (15 mm, 20 mm corner marks)") { doc.setMarks(.defaultValue) }
-                                Button("Like Silhouette Studio (5/8 in, 20 mm corner marks)") { doc.setMarks(.studio) }
+                                if doc.marksConfig.quad {
+                                    Button("Like Silhouette Studio (10 mm, 10 mm corner marks)") { doc.setMarks(.studioFour) }
+                                } else {
+                                    Button("Like Cutline (15 mm, 20 mm corner marks)") { doc.setMarks(.defaultValue) }
+                                    Button("Like Silhouette Studio (5/8 in, 20 mm corner marks)") { doc.setMarks(.studio) }
+                                }
                             }
                             .menuStyle(.borderlessButton)
                             .fixedSize()
@@ -136,7 +161,9 @@ struct PageSection: View {
             }
             if doc.sheetFrame(doc.activeArtboard).turned {
                 // As Silhouette Studio does (Model/RegistrationMarks.swift, SheetFrame).
-                Text(doc.marks
+                Text(doc.marks && doc.marksConfig.quad
+                     ? "Landscape: to cut, the sheet goes on the mat turned a quarter turn clockwise, as in Silhouette Studio. The marks go where the machine looks for them on the turned sheet."
+                     : doc.marks
                      ? "Landscape: to cut, the sheet goes on the mat turned a quarter turn clockwise, as in Silhouette Studio. The marks go where the machine looks for them on the turned sheet: the square at the artboard’s bottom-left corner."
                      : "Landscape: to cut, the sheet goes on the mat turned a quarter turn clockwise, as in Silhouette Studio (on the 12 × 12, 15 × 15 and 24 × 24 in mats it goes as it is).")
                     .font(.caption)

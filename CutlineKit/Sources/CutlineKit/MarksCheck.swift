@@ -45,13 +45,14 @@ public enum MarksCheckStop: Int, Sendable, CaseIterable {
         }
     }
 
-    var name: String {
+    /// With 4 marks (`quad`), the square is a corner mark and the bottom-right corner has one too.
+    func name(quad: Bool) -> String {
         switch self {
-        case .square: "the square's corner"
+        case .square: quad ? "the top-left corner mark's corner" : "the square's corner"
         case .topRight: "the top-right corner mark's corner"
-        case .bottomRight: "the area's bottom-right corner (no mark there)"
+        case .bottomRight: quad ? "the bottom-right corner mark's corner" : "the area's bottom-right corner (no mark there)"
         case .bottomLeft: "the bottom-left corner mark's corner"
-        case .squareAgain: "the square's corner again"
+        case .squareAgain: quad ? "the top-left corner mark's corner again" : "the square's corner again"
         }
     }
 }
@@ -73,11 +74,18 @@ extension Cutter {
         timeline = MarksTimeline()
         defer { timeline = nil }
         let r = registration
+        let quad = hardware.quadRegmarks && r.quad
         note("Register Marks on \(hardware.name)\(isSimulated ? " (simulated)" : ""), sheet \(mm(media.width)) × \(mm(media.height)) mm")
         note("Square's outer corner expected at x \(mm(r.originX)), y \(mm(r.originY)) mm of the sheet; top-right corner mark's at x "
              + "\(mm(r.originX + r.width)), y \(mm(r.originY)); bottom-left corner mark's at x \(mm(r.originX)), y \(mm(r.originY + r.length))")
-        note("The search starts at x \(mm(max(r.originX - 10, 0))), y \(mm(max(r.originY - 10, 0))) mm (x across the machine, "
-             + "y along the feed, from the sheet's corner that goes in first)")
+        if quad {
+            note("4 marks (TB124): the search starts \(mm(-GPGL.quadSearchStart.along)) mm before the top-left corner mark along "
+                 + "the feed and \(mm(GPGL.quadSearchStart.across)) mm inside across; a 4th corner mark at x \(mm(r.originX + r.width)), "
+                 + "y \(mm(r.originY + r.length)) mm")
+        } else {
+            note("The search starts at x \(mm(max(r.originX - 10, 0))), y \(mm(max(r.originY - 10, 0))) mm (x across the machine, "
+                 + "y along the feed, from the sheet's corner that goes in first)")
+        }
         do {
             var setup = SetupOptions()
             setup.speed = 3
@@ -106,12 +114,12 @@ extension Cutter {
             for stop in MarksCheckStop.allCases {
                 onStep?(.pointing(stop))
                 let p = stop.point(r)
-                note("Tool up to \(stop.name): x \(mm(p.x)), y \(mm(p.y)) mm from the square's corner "
+                note("Tool up to \(stop.name(quad: quad)): x \(mm(p.x)), y \(mm(p.y)) mm from the square's corner "
                      + "(x \(mm(p.x + r.originX)), y \(mm(p.y + r.originY)) mm of the sheet)")
                 try await send(GPGL.move(y: p.y + top, x: p.x + left))
                 if !isSimulated {
                     let state = try await waitForReady(timeout: 60, pollInterval: 0.2)
-                    note("Stopped over \(stop.name) (\(state))")
+                    note("Stopped over \(stop.name(quad: quad)) (\(state))")
                     try await Task.sleep(for: .seconds(pause))
                 }
             }
