@@ -22,6 +22,8 @@ struct CutlineApp: App {
         GoogleFonts.activateAdded()
         // Fonts activated while the app is open (Adobe Fonts) apply to text already drawn.
         Fonts.observeChanges()
+        // Whether this launch comes after an update, read before Sparkle writes its first-launch key (ReleaseNotes.swift).
+        ReleaseNotes.captureLaunch()
         // Sparkle checks for new versions from launch (never in debug builds).
         _ = Updates.controller
         #if DEBUG

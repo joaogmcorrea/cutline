@@ -1,6 +1,7 @@
 // Artboards panel (like Illustrator's): the document's artboards in order — click one to make it active, double-click
 // its name to rename it — with New, Delete and Move Up/Down. The size controls (preset, orientation, W × H) are
-// shared by the Page panel and the Artboard tool's control bar (`ArtboardBar`). The editing is in
+// shared by the Page panel and the Artboard tool's control bar (`ArtboardBar`, whose name is a field, as Illustrator's).
+// A double click on an artboard's name on the canvas opens `RenameArtboardWindow`. The editing is in
 // Model/ArtboardEditing.swift.
 import SwiftUI
 
@@ -190,9 +191,7 @@ struct ArtboardBar: View {
     var body: some View {
         let artboard = doc.activeArtboard
         HStack(spacing: 8) {
-            Text(verbatim: "\(doc.activeIndex + 1) – \(artboard.title(doc.activeIndex))")
-                .fontWeight(.semibold)
-                .lineLimit(1)
+            ArtboardNameField(doc: doc)
             PresetMenu(doc: doc, artboard: artboard)
             OrientationButtons(doc: doc, artboard: artboard)
             ArtboardSizeFields(doc: doc, artboard: artboard)
@@ -220,4 +219,159 @@ struct ArtboardBar: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// The active artboard's name in the Artboard tool's control bar, as Illustrator's Name field: Return or leaving the field
+/// renames it (one undo step), Esc leaves it as it was, and an empty name goes back to "Artboard N".
+struct ArtboardNameField: View {
+    @Bindable var doc: Document
+    @State private var name = ""
+    /// The artboard being renamed (the active one when the field took the keyboard): a click on another artboard ends the
+    /// typing first, and the name goes to the one it was typed for.
+    @State private var editing: UUID?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let index = doc.activeIndex, title = doc.activeArtboard.title(index)
+        HStack(spacing: 4) {
+            Text(verbatim: "\(index + 1)")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .fixedSize()
+            TextField("Name", text: $name, prompt: Text(verbatim: Artboard.defaultName(index)))
+                .textFieldStyle(.plain)
+                .lineLimit(1)
+                .frame(width: 130)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
+                .focused($focused)
+                .onSubmit {
+                    commit()
+                    focused = false
+                }
+                .onExitCommand { revert() }
+                .help("Artboard name (Return renames it, Esc leaves it as it was)")
+        }
+        .onAppear {
+            name = title
+            #if DEBUG
+            driveForTest()
+            #endif
+        }
+        // Another artboard became the active one, or the name changed elsewhere (the panel, the canvas, undo).
+        .onChange(of: title) { _, newOne in if editing == nil { name = newOne } }
+        .onChange(of: focused) { _, now in
+            if now { editing = doc.activeArtboardID } else { commit() }
+        }
+    }
+
+    private func commit() {
+        guard let id = editing else { return }
+        editing = nil
+        doc.renameArtboard(id, name)
+        name = doc.activeArtboard.title(doc.activeIndex)
+    }
+
+    /// Esc: the name as it was, and the keyboard back to the canvas.
+    private func revert() {
+        editing = nil
+        name = doc.activeArtboard.title(doc.activeIndex)
+        focused = false
+    }
+
+    #if DEBUG
+    /// CUTLINE_TEST_ARTBOARD_FIELD=type:Back;return (or esc, or blur: leaving the field), one step every 0.4 s after 1.5 s.
+    /// A hidden window doesn't take the keyboard, so "type:" stands for clicking the field and typing.
+    private func driveForTest() {
+        let steps = (ProcessInfo.processInfo.environment["CUTLINE_TEST_ARTBOARD_FIELD"] ?? "").split(separator: ";").map(String.init)
+        guard !steps.isEmpty else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1500))
+            for step in steps {
+                try? await Task.sleep(for: .milliseconds(400))
+                let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+                switch parts[0] {
+                case "type":
+                    if editing == nil { editing = doc.activeArtboardID }
+                    name = parts.count > 1 ? parts[1] : ""
+                case "return", "blur": commit()
+                case "esc": revert()
+                case "sleep": if parts.count > 1, let v = Double(parts[1]) { try? await Task.sleep(for: .seconds(v)) }
+                default: break
+                }
+            }
+        }
+    }
+    #endif
+}
+
+/// A double click on an artboard's name on the canvas (Editor/CanvasView.swift): which artboard.
+struct ArtboardRenameRequest: Identifiable {
+    let id: UUID
+}
+
+/// The sheet a double click on an artboard's name on the canvas opens, with any tool: its name, Rename (Return, one undo
+/// step) and Cancel (Esc); an empty name goes back to "Artboard N".
+struct RenameArtboardWindow: View {
+    @Bindable var doc: Document
+    let id: UUID
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let index = doc.artboards.firstIndex { $0.id == id }
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Rename Artboard").font(.headline)
+            HStack(spacing: 10) {
+                Text("Name:")
+                TextField("Name", text: $name, prompt: Text(verbatim: index.map { Artboard.defaultName($0) } ?? ""))
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Rename") { rename() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 320)
+        .onAppear {
+            if let index { name = doc.artboards[index].title(index) }
+            focused = true
+            #if DEBUG
+            Self.driveForTest(name: $name, rename: rename, cancel: { dismiss() })
+            #endif
+        }
+    }
+
+    private func rename() {
+        doc.renameArtboard(id, name)
+        dismiss()
+    }
+
+    #if DEBUG
+    /// CUTLINE_TEST_RENAME_ARTBOARD=name:Front;sleep:2;rename|cancel, one step every 0.4 s, in this sheet (DebugHooks.swift).
+    private static func driveForTest(name: Binding<String>, rename: @escaping () -> Void, cancel: @escaping () -> Void) {
+        let steps = (ProcessInfo.processInfo.environment["CUTLINE_TEST_RENAME_ARTBOARD"] ?? "").split(separator: ";").map(String.init)
+        guard !steps.isEmpty else { return }
+        Task { @MainActor in
+            for step in steps {
+                try? await Task.sleep(for: .milliseconds(400))
+                let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+                switch parts[0] {
+                case "name": name.wrappedValue = parts.count > 1 ? parts[1] : ""
+                case "sleep": if parts.count > 1, let v = Double(parts[1]) { try? await Task.sleep(for: .seconds(v)) }
+                case "rename": rename()
+                case "cancel": cancel()
+                default: break
+                }
+            }
+        }
+    }
+    #endif
 }

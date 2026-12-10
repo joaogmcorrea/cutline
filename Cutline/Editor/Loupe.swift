@@ -88,6 +88,7 @@ enum RotatePointer {
 }
 
 /// What the canvas shows at a point (mm): the frontmost image pixel, stroke or fill; the sheet is white; nil = the mat.
+/// `region` (mm): only the objects that reach it are looked at (the loupe asks about a small square around the pointer).
 @MainActor
 struct CanvasSampler {
     private struct Piece {
@@ -100,13 +101,14 @@ struct CanvasSampler {
     private let pieces: [Piece]
 
     /// `slack`: how far from a 0 pt stroke still counts as on it (mm).
-    init(doc: Document, slack: Double) {
+    init(doc: Document, slack: Double, region: CGRect? = nil) {
         self.doc = doc
-        pieces = doc.objectsInOrder.reversed().filter { doc.visible($0) }.map { object in
-            let outline = object.shapePath.cgPath
+        pieces = doc.objectsInOrder.reversed().filter { doc.visible($0) }.compactMap { object in
             let width = max(object.strokeWidth * 25.4 / 72, 2 * slack)
-            let stroke = object.cutsLine || object.strokeWidth > 0 ? outline.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 10) : nil
-            return Piece(object: object, outline: outline, stroke: stroke)
+            let shape = SampledShape.of(object)
+            if let region, !shape.bounds.insetBy(dx: -width / 2, dy: -width / 2).intersects(region) { return nil }
+            let stroke = object.cutsLine || object.strokeWidth > 0 ? shape.stroke(width: width) : nil
+            return Piece(object: object, outline: shape.outline, stroke: stroke)
         }
     }
 
@@ -121,6 +123,40 @@ struct CanvasSampler {
     }
 }
 
+/// An object's outline and stroke outline, kept between the loupe's moves: the loupe redraws on every move of the
+/// pointer, and making them again for every object of a big document each time made it trail behind the pointer.
+/// Made again only when the object changes.
+@MainActor
+private final class SampledShape {
+    let object: CanvasObject
+    let outline: CGPath
+    let bounds: CGRect
+    private var stroke: (width: Double, path: CGPath)?
+
+    private init(_ object: CanvasObject) {
+        self.object = object
+        outline = object.shapePath.cgPath
+        bounds = outline.boundingBoxOfPath
+    }
+
+    private static var made: [UUID: SampledShape] = [:]
+
+    static func of(_ object: CanvasObject) -> SampledShape {
+        if let done = made[object.id], done.object == object { return done }
+        if made.count > 5000 { made.removeAll() }
+        let shape = SampledShape(object)
+        made[object.id] = shape
+        return shape
+    }
+
+    func stroke(width: Double) -> CGPath {
+        if let stroke, stroke.width == width { return stroke.path }
+        let path = outline.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 10)
+        stroke = (width, path)
+        return path
+    }
+}
+
 struct EyedropperLoupe: View {
     let doc: Document
     let viewState: ViewState
@@ -132,8 +168,13 @@ struct EyedropperLoupe: View {
     var body: some View {
         if let p = pointer.canvas {
             // One canvas point per square, as the eye sees it.
-            let sampler = CanvasSampler(doc: doc, slack: 0.6 / viewState.scale)
             let half = Self.cells / 2
+            // The square the loupe samples, in mm (the four corners, in case the view is turned).
+            let region = [(-1.0, -1.0), (1, -1), (1, 1), (-1, 1)].reduce(CGRect.null) { box, corner in
+                let q = viewState.mm(CGPoint(x: p.x + corner.0 * Double(half), y: p.y + corner.1 * Double(half)))
+                return box.union(CGRect(origin: q, size: .zero))
+            }
+            let sampler = CanvasSampler(doc: doc, slack: 0.6 / viewState.scale, region: region)
             let converter = doc.colors
             let colors = (0..<Self.cells).map { j in
                 (0..<Self.cells).map { i in

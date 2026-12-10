@@ -531,7 +531,7 @@ struct SidePanel: View {
 }
 
 /// The system's plain tip, only when there is a text (the icons with a rich tip go without it).
-private struct PlainTip: ViewModifier {
+struct PlainTip: ViewModifier {
     let text: String?
 
     func body(content: Content) -> some View {
@@ -579,7 +579,7 @@ private struct SectionHeader: View {
 // MARK: - Layers
 
 /// Layers as in Illustrator (the top one is drawn last) and, inside the open ones, the objects.
-private struct LayersSection: View {
+struct LayersSection: View {
     @Bindable var doc: Document
     @State private var renaming: Layer.ID?
     @State private var confirmDelete = false

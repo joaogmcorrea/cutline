@@ -4,8 +4,12 @@
 // whose bottom edge ends up highest (then leftmost) wins. The biggest pieces go first, so the small ones fill the gaps and,
 // with `holes`, the holes of the big ones. What doesn't fit goes to more sheets of the same size.
 //
+// With Spacing 0 the grid leaves a gap (any coverage takes a cell, so each side rounds out up to a cell): after it, the
+// pieces slide up and left until they touch (`Compaction`), so straight sides meet exactly (owner's request, 09/12/2026).
+//
 // Everything here works on plain geometry (page mm) and runs off the main thread.
 import CoreGraphics
+import CutlineKit
 import Foundation
 
 /// An outline to keep out of: filled with the even-odd rule and stroked `line` mm wide (open paths and printed strokes).
@@ -134,6 +138,9 @@ nonisolated enum Nester {
             pending = rest
             sheetIndex += 1
             if sheetIndex > maxSheets { result.tooBig = rest }
+        }
+        if settings.spacing == 0 {
+            result.placements = Compaction.touch(result.placements, shapes: shapes, items: items, first: first, extra: extra)
         }
         let onFirst = result.placements.filter { $0.sheet == 0 }
         result.usedArea = onFirst.reduce(0) { $0 + masks.area(items[$1.item].shape) }
@@ -448,5 +455,163 @@ nonisolated private struct Grid {
         var n = 0
         for y in stride(from: height - 1, through: 0, by: -1) where Int(sums[y * (width + 1) + width]) == width { n += 1 }
         return n
+    }
+}
+
+// MARK: - Touching (Spacing 0)
+
+/// With Spacing 0, each piece slides up, then left, by the exact distance to what's in the way (the sheet's edge margin,
+/// the obstacles, the other pieces), twice over: the gap the grid leaves closes and straight sides meet. Then the
+/// shared sides are on top of each other, and Model/OverlapCut.swift cuts them once.
+nonisolated enum Compaction {
+    /// Farthest a piece slides at once, mm (the grid's gap is at most about a cell on each side).
+    static let slideLimit = 2.0
+    /// What stays between two pieces that touch, mm: far below the machine's step (0.05 mm), and enough that two touching
+    /// sides never count as crossing on the next slide.
+    static let gap = 0.001
+    /// A stroke at most this wide (mm) is a cut line, not printed: the piece's edge is the path itself.
+    static let hairline = 0.21
+    /// How far the measured edges may fall inside a curve, mm: two curves meet within twice this.
+    static let flatness = 0.01
+
+    private struct Outline {
+        var lines: [[CGPoint]]
+        var box: CGRect
+
+        init(_ lines: [[CGPoint]]) {
+            self.lines = lines
+            box = lines.joined().reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+        }
+
+        func moved(_ v: CGVector) -> Outline {
+            var o = self
+            o.lines = lines.map { $0.map { CGPoint(x: $0.x + v.dx, y: $0.y + v.dy) } }
+            o.box = box.offsetBy(dx: v.dx, dy: v.dy)
+            return o
+        }
+    }
+
+    /// The edges of some paths, after `transform`: the path itself, and around a printed stroke, its outer edge.
+    private static func outline(_ paths: [NestPath], _ transform: CGAffineTransform) -> Outline {
+        var lines: [[CGPoint]] = []
+        for p in paths {
+            var t = transform
+            guard let path = p.path.copy(using: &t) else { continue }
+            lines += path.cutPolylines(tolerance: Self.flatness)
+            if p.line > hairline {
+                lines += path.copy(strokingWithWidth: p.line, lineCap: .round, lineJoin: .round, miterLimit: 10).cutPolylines(tolerance: Self.flatness)
+            }
+        }
+        return Outline(lines)
+    }
+
+    static func touch(_ placements: [NestPlacement], shapes: [NestShape], items: [NestItem], first: NestSheet,
+                      extra: NestSheet?) -> [NestPlacement] {
+        var result = placements
+        for sheetIndex in Set(placements.map(\.sheet)) {
+            let sheet = sheetIndex == 0 ? first : (extra ?? first)
+            let fixed = sheet.obstacles.map { outline([$0], .identity) }
+            let inner = sheet.rect.insetBy(dx: Nester.edgeMargin, dy: Nester.edgeMargin)
+            let here = result.indices.filter { result[$0].sheet == sheetIndex }
+            // Each piece where the grid put it.
+            var pieces: [Int: Outline] = [:]
+            for i in here {
+                let p = result[i], item = items[p.item], shape = shapes[item.shape]
+                let turn = CanvasObject.rotation(p.angle, around: shape.center)
+                let at = turn.concatenating(CGAffineTransform(translationX: p.move.dx + item.offset.dx, y: p.move.dy + item.offset.dy))
+                pieces[i] = outline(shape.paths, at)
+            }
+            var moved: [Int: CGVector] = [:]
+            for _ in 0..<2 {
+                for direction in [CGVector(dx: 0, dy: -1), CGVector(dx: -1, dy: 0)] {
+                    if Task.isCancelled { return placements }
+                    let order = here.sorted {
+                        let a = pieces[$0]!.box, b = pieces[$1]!.box
+                        return a.minY != b.minY ? a.minY < b.minY : a.minX < b.minX
+                    }
+                    for i in order {
+                        let piece = pieces[i]!
+                        var room = direction.dy < 0 ? piece.box.minY - inner.minY : piece.box.minX - inner.minX
+                        room = min(room, slideLimit)
+                        guard room > gap else { continue }
+                        let reach = piece.box.union(piece.box.offsetBy(dx: direction.dx * room, dy: direction.dy * room))
+                            .insetBy(dx: -gap, dy: -gap)
+                        for other in fixed where other.box.intersects(reach) { room = min(room, distance(piece, other, direction, room)) }
+                        for j in here where j != i {
+                            let other = pieces[j]!
+                            if other.box.intersects(reach) { room = min(room, distance(piece, other, direction, room)) }
+                        }
+                        let step = room - gap
+                        guard step > 0 else { continue }
+                        let v = CGVector(dx: direction.dx * step, dy: direction.dy * step)
+                        pieces[i] = piece.moved(v)
+                        let total = moved[i] ?? .zero
+                        moved[i] = CGVector(dx: total.dx + v.dx, dy: total.dy + v.dy)
+                    }
+                }
+            }
+            for (i, v) in moved {
+                let p = result[i]
+                result[i] = NestPlacement(item: p.item, sheet: p.sheet, angle: p.angle, center: p.center,
+                                          move: CGVector(dx: p.move.dx + v.dx, dy: p.move.dy + v.dy))
+            }
+        }
+        return result
+    }
+
+    /// How far `piece` moves along `direction` (a unit vector) before it touches `other`, up to `limit`: its corners
+    /// against the other's sides, and the other's corners against its sides, going back. Only what lies where the two can
+    /// meet is measured (a piece of text has thousands of corners).
+    private static func distance(_ piece: Outline, _ other: Outline, _ direction: CGVector, _ limit: Double) -> Double {
+        let ahead = CGVector(dx: direction.dx * limit, dy: direction.dy * limit)
+        // Where the piece goes, and where the other would be seen from the piece's start.
+        let sweep = piece.box.union(piece.box.offsetBy(dx: ahead.dx, dy: ahead.dy)).insetBy(dx: -gap, dy: -gap)
+        let reach = other.box.union(other.box.offsetBy(dx: -ahead.dx, dy: -ahead.dy)).insetBy(dx: -gap, dy: -gap)
+        let theirSides = sides(other, in: sweep), mySides = sides(piece, in: reach)
+        guard !theirSides.isEmpty, !mySides.isEmpty else { return limit }
+        var best = limit
+        let back = CGVector(dx: -direction.dx, dy: -direction.dy)
+        for line in piece.lines {
+            for point in line where reach.contains(point) { best = min(best, cast(point, direction, theirSides, best)) }
+        }
+        for line in other.lines {
+            for point in line where sweep.contains(point) { best = min(best, cast(point, back, mySides, best)) }
+        }
+        return max(0, best)
+    }
+
+    /// The sides of `outline` whose box meets `rect`.
+    private static func sides(_ outline: Outline, in rect: CGRect) -> [(CGPoint, CGPoint)] {
+        var result: [(CGPoint, CGPoint)] = []
+        for line in outline.lines where line.count >= 2 {
+            for k in 1..<line.count {
+                let a = line[k - 1], b = line[k]
+                if max(a.x, b.x) >= rect.minX, min(a.x, b.x) <= rect.maxX, max(a.y, b.y) >= rect.minY, min(a.y, b.y) <= rect.maxY {
+                    result.append((a, b))
+                }
+            }
+        }
+        return result
+    }
+
+    /// Distance from `point` along `direction` (up, down, left or right) to the first of `sides` it meets (at most
+    /// `limit`). Sides that run along the direction don't stop it.
+    private static func cast(_ point: CGPoint, _ direction: CGVector, _ sides: [(CGPoint, CGPoint)], _ limit: Double) -> Double {
+        let horizontal = direction.dy == 0
+        var best = limit
+        for (a, b) in sides {
+            if horizontal {
+                guard a.y != b.y, min(a.y, b.y) <= point.y, max(a.y, b.y) >= point.y else { continue }
+                let x = a.x + (b.x - a.x) * (point.y - a.y) / (b.y - a.y)
+                let d = (x - point.x) * direction.dx
+                if d >= 0, d < best { best = d }
+            } else {
+                guard a.x != b.x, min(a.x, b.x) <= point.x, max(a.x, b.x) >= point.x else { continue }
+                let y = a.y + (b.y - a.y) * (point.x - a.x) / (b.x - a.x)
+                let d = (y - point.y) * direction.dy
+                if d >= 0, d < best { best = d }
+            }
+        }
+        return best
     }
 }

@@ -297,12 +297,21 @@ struct EditorCommands: Commands {
             Toggle("Tools", isOn: $toolsVisible)
             Toggle("Control Bar", isOn: $controlBarVisible)
             Divider()
+            // Panels as in Illustrator (Editor/PanelLayout.swift): unchecked closes the tab, checked again brings it back
+            // to the group it was in.
+            let docked = Feature.panelDock.isOn ? PanelDockStore.shared.layout.hidden : nil
             ForEach(Panel.available) { panel in
-                Toggle(panel.title, isOn: Binding(get: { !Panel.parsedSet(hiddenText).contains(panel) }, set: { visible in
-                    var hiddenOnes = Panel.parsedSet(hiddenText)
-                    if visible { hiddenOnes.remove(panel) } else { hiddenOnes.insert(panel) }
-                    hiddenText = Panel.text(hiddenOnes)
-                }))
+                if let docked {
+                    Toggle(panel.title, isOn: Binding(get: { !docked.contains(panel) }, set: { visible in
+                        PanelDockStore.shared.change { $0.setShown(panel, visible) }
+                    }))
+                } else {
+                    Toggle(panel.title, isOn: Binding(get: { !Panel.parsedSet(hiddenText).contains(panel) }, set: { visible in
+                        var hiddenOnes = Panel.parsedSet(hiddenText)
+                        if visible { hiddenOnes.remove(panel) } else { hiddenOnes.insert(panel) }
+                        hiddenText = Panel.text(hiddenOnes)
+                    }))
+                }
             }
             // The panels as Cutline first showed them (owner's request, 23/11/2026: dragging them around since 1.7.0
             // had no way back): their order, which are open in the column and which are hidden, plus the tools and the
@@ -316,12 +325,20 @@ struct EditorCommands: Commands {
 extension EditorCommands {
     /// The keys of the side panel (Editor/SidePanel.swift) and of the Window menu's toggles back to their defaults; the
     /// panels follow on their own (`@AppStorage`). A hidden test copy only logs it: it shares the owner's preferences.
+    /// With the panels as in Illustrator (Editor/PanelLayout.swift), their layout goes back to the standard one too.
     static func resetPanelLayout() {
         #if DEBUG
-        if DebugHooks.hidden { NSLog("CUTLINE_TEST reset panel layout"); return }
+        if DebugHooks.hidden {
+            NSLog("CUTLINE_TEST reset panel layout")
+            // Only in memory: a hidden copy saves no layout.
+            if Feature.panelDock.isOn { PanelDockStore.shared.reset() }
+            return
+        }
         #endif
-        for key in ["ordemPaineis", "paineisRecolhidos", "paineisOcultos", "ferramentasVisiveis", "barraControleVisivel"] {
+        for key in ["ordemPaineis", "paineisRecolhidos", "paineisOcultos", "ferramentasVisiveis", "barraControleVisivel",
+                    PanelDockStore.key] {
             UserDefaults.standard.removeObject(forKey: key)
         }
+        if Feature.panelDock.isOn { PanelDockStore.shared.reset() }
     }
 }

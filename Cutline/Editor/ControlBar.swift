@@ -300,6 +300,7 @@ struct ControlBar: View {
         let style = doc.currentStyle
         let strokeWidth = doc.selectedObjects.first?.strokeWidth ?? doc.defaultStrokeWidth
         return HStack(spacing: 6) {
+            if Feature.strokeColorBar.isOn { StrokeColorButton(doc: doc) }
             Menu {
                 Picker("Style", selection: Binding(get: { style.line }, set: { newOne in doc.setStyle { $0.line = newOne } })) {
                     ForEach(LineStyle.allCases) { e in
@@ -570,6 +571,85 @@ private struct ReferenceGrid: View {
 
 /// Smooth… (a path selected): the nodes round off like the Trace window's smoothing, live, from how the paths were when
 /// it opened (0 % = all corners — a polyline, as after tracing with 0 %; 100 % = all smooth).
+/// The stroke color, which is the cut color, beside the line style, as in Studio's bar (owner's request, 09/12/2026): the
+/// color in a square and, on a click, None, black, white, the Studio swatches and the recent colors.
+private struct StrokeColorButton: View {
+    @Bindable var doc: Document
+    @State private var open = false
+
+    var body: some View {
+        let (current, mixed) = doc.color(.strokeColor)
+        let shape = RoundedRectangle(cornerRadius: 4)
+        Button { open = true } label: {
+            ZStack {
+                if mixed {
+                    shape.fill(.white)
+                    Text(verbatim: "?").font(.system(size: 11, weight: .bold)).foregroundStyle(.gray)
+                } else if let current {
+                    shape.fill(doc.colors.color(current))
+                } else {
+                    shape.fill(.white)
+                    NoneOption().clipShape(shape)
+                }
+            }
+            .frame(width: 18, height: 18)
+            .overlay(shape.strokeBorder(.black.opacity(0.25), lineWidth: 0.5))
+            .frame(width: 24, height: 24)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Stroke Color"))
+        .help("Stroke color: it sets the cut settings")
+        .popover(isPresented: $open, arrowEdge: .bottom) { palette(current, mixed: mixed) }
+    }
+
+    private func palette(_ current: CMYK?, mixed: Bool) -> some View {
+        let colors = doc.colors
+        let black = CMYK(c: 0, m: 0, y: 0, k: 100), white = CMYK(c: 0, m: 0, y: 0, k: 0)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+                square(nil, chosen: current == nil && !mixed, tip: String(localized: "None (/)"))
+                square(black, chosen: current == black, tip: String(localized: "100% black"))
+                square(white, chosen: current == white, tip: String(localized: "White"))
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(16), spacing: 3), count: 12), spacing: 3) {
+                ForEach(CMYK.swatches, id: \.self) { swatch in
+                    Swatch(color: swatch, shown: colors.color(swatch), chosen: swatch == current) { choose(swatch) }
+                }
+            }
+            if !doc.recent.isEmpty {
+                HStack(spacing: 3) {
+                    ForEach(doc.recent, id: \.self) { color in square(color, chosen: color == current, tip: color.summaryText) }
+                }
+            }
+            Text("The stroke color sets the cut settings; with no stroke, the object isn’t cut.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(width: 252)
+    }
+
+    private func square(_ color: CMYK?, chosen: Bool, tip: String) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 4)
+        return Button { choose(color) } label: {
+            ZStack {
+                if let color { shape.fill(doc.colors.color(color)) } else { shape.fill(.white); NoneOption().clipShape(shape) }
+            }
+            .frame(width: 18, height: 18)
+            .overlay(shape.strokeBorder(chosen ? Color.accentColor : .black.opacity(0.25), lineWidth: chosen ? 2 : 0.5))
+        }
+        .buttonStyle(.plain)
+        .help(tip)
+    }
+
+    private func choose(_ color: CMYK?) {
+        doc.setColor(.strokeColor, color)
+        open = false
+    }
+}
+
 private struct SmoothButton: View {
     @Bindable var doc: Document
     @State private var open = false

@@ -938,7 +938,8 @@ struct SheetPreview: View {
                 let strong = line.color == highlight
                 for object in line.objects {
                     let dashed = object.style.line.defaultValue?.map { CGFloat($0 * scale) } ?? []
-                    ctx.stroke(object.shapePath.applying(t), with: .color(colors.color(line.color).opacity(strong ? 1 : 0.35)),
+                    // Where the blade goes: outside a printed stroke, on its outer edge (Model/PrintedStrokeCut.swift).
+                    ctx.stroke(Path(object.cutPath).applying(t), with: .color(colors.color(line.color).opacity(strong ? 1 : 0.35)),
                                style: StrokeStyle(lineWidth: strong ? 1.6 : 0.8, dash: dashed))
                 }
             }

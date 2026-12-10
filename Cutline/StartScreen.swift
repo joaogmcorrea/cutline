@@ -79,11 +79,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// it as the Continuity Camera item (Editor/DeviceImport.swift).
     func applicationWillFinishLaunching(_ notification: Notification) {
         DeviceImport.installMenuItem()
+        // The cut outside printed strokes (Model/PrintedStrokeCut.swift) waits for its release.
+        CanvasObject.printedStrokeCutReleased = { Feature.printedStrokeCut.isOn }
+        // So does cutting overlapping lines once (Model/OverlapCut.swift).
+        CanvasObject.overlapCutReleased = { Feature.overlapCutOnce.isOn }
     }
 
-    /// The recent files come back after an update (RecentFiles.swift).
+    /// The recent files come back after an update (RecentFiles.swift), and the first launch in a new version shows
+    /// the Release Notes window (ReleaseNotes.swift).
     func applicationDidFinishLaunching(_ notification: Notification) {
         RecentFiles.start()
+        ReleaseNotes.showIfUpdated()
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { !StartScreen.enabled }

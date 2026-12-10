@@ -66,7 +66,9 @@ final class NestSession {
     /// Spacing, Turn and Inside holes come back the next time Cutline opens (owner's request, 23/11/2026: key `nestSettings`);
     /// Fill and new artboards stay only while the app is open. A hidden test copy doesn't save them (it shares the
     /// preferences with the owner's app).
-    private static var lastSettings = storedSettings() { didSet { store(lastSettings) } }
+    private static var lastSettings = storedSettings() { didSet { store() } }
+    /// Sticker borders come back too (keys `stickers`, `border` and `borderShape` in the same dictionary).
+    private static var lastSticker = storedSticker() { didSet { store() } }
     private static let settingsKey = "nestSettings"
     private static var lastFill = false
     private static var lastAddArtboards = false
@@ -82,11 +84,24 @@ final class NestSession {
         return settings
     }
 
-    private static func store(_ settings: NestSettings) {
+    private static func storedSticker() -> StickerBorderSettings {
+        var sticker = StickerBorderSettings()
+        guard let saved = UserDefaults.standard.dictionary(forKey: settingsKey) else { return sticker }
+        func number(_ key: String) -> Double? { (saved[key] as? NSNumber)?.doubleValue ?? (saved[key] as? String).flatMap(Double.init) }
+        if let on = number("stickers") { sticker.isOn = on != 0 }
+        if let border = number("border"), StickerBorderSettings.distanceRange.contains(border) { sticker.distance = border }
+        if let shape = (saved["borderShape"] as? String).flatMap(StickerBorderShape.init(rawValue:)) { sticker.shape = shape }
+        return sticker
+    }
+
+    private static func store() {
         #if DEBUG
         if DebugHooks.hidden { return }
         #endif
-        UserDefaults.standard.set(["spacing": settings.spacing, "turn": settings.turn.rawValue, "holes": settings.holes], forKey: settingsKey)
+        let settings = lastSettings, sticker = lastSticker
+        UserDefaults.standard.set(["spacing": settings.spacing, "turn": settings.turn.rawValue, "holes": settings.holes,
+                                   "stickers": sticker.isOn, "border": sticker.distance, "borderShape": sticker.shape.rawValue],
+                                  forKey: settingsKey)
     }
 
     @ObservationIgnored private weak var doc: Document?
@@ -94,6 +109,17 @@ final class NestSession {
     let artboardRect: CGRect
     var designs: [NestDesign]
     var settings: NestSettings { didSet { if settings != oldValue { Self.lastSettings = settings; schedule() } } }
+    /// Sticker borders (Model/StickerBorder.swift): each piece gets a through cut around it and is nested by it.
+    var sticker: StickerBorderSettings {
+        didSet {
+            guard sticker != oldValue else { return }
+            Self.lastSticker = sticker
+            if let doc { buildShapes(doc) }
+            schedule()
+        }
+    }
+    /// The borders are on (and their feature is out).
+    var stickersOn: Bool { sticker.isOn && Feature.stickerBorders.isOn }
     /// "Fill the artboard": copies of every design, taking turns, while there is room; done again on every change
     /// (owner's request, 19/11/2026: changing the spacing fills again without pressing anything).
     var fill = NestSession.lastFill { didSet { if fill != oldValue { Self.lastFill = fill; schedule() } } }
@@ -126,6 +152,14 @@ final class NestSession {
     @ObservationIgnored private var obstacles: [NestPath] = []
     /// The area outside the Print & Cut marks (nil without them); kept `Nester.edgeMargin` away from, like the edges.
     @ObservationIgnored private var marksZone: CGPath?
+    /// Per design, the places (in its objects' order) of a border an earlier nest left: replaced while the borders are on.
+    @ObservationIgnored private var oldBorders: [Set<Int>] = []
+    /// Per design, its border around the template (nil with the borders off).
+    @ObservationIgnored private var borderTemplates: [CanvasObject?] = []
+    /// Ids that stay the same while the settings change (the borders and the groups made for loose pieces).
+    @ObservationIgnored private var stableIDs: [String: UUID] = [:]
+    /// The borders on the canvas now.
+    @ObservationIgnored private var borderIDs = Set<CanvasObject.ID>()
 
     private struct Snapshot {
         var objects: [CanvasObject]
@@ -142,6 +176,7 @@ final class NestSession {
         artboardRect = artboard.rect
         used = artboard.used
         settings = Self.lastSettings
+        sticker = Self.lastSticker
         before = Snapshot(objects: doc.objects, artboards: doc.artboards, activeArtboardID: doc.activeArtboardID, selection: doc.selection)
         // The pieces: the selection's, or everything on the artboard; a whole outermost group is one piece.
         let chosen: [CanvasObject] = selected
@@ -171,20 +206,36 @@ final class NestSession {
             found.append((name, piece, [piece.map(\.id)]))
         }
         designs = found.enumerated().map { NestDesign(id: $0, name: $1.name, template: $1.template, pieces: $1.pieces, quantity: $1.pieces.count) }
+        oldBorders = found.map { StickerBorder.oldBorders($0.template) }
         prepareGeometry(doc, pieces: Set(movable.map(\.id)), artboard: artboard)
         doc.selection = []
     }
 
     // MARK: Geometry
 
-    /// What doesn't move on the artboard, and each piece's shape (pieces with the same look and turn share one).
+    /// What doesn't move on the artboard, and each piece's shape.
     private func prepareGeometry(_ doc: Document, pieces: Set<CanvasObject.ID>, artboard: Artboard) {
+        buildShapes(doc)
+        // Everything else that shows on the artboard is in the way (locked objects, what isn't selected).
+        obstacles = before.objects
+            .filter { !pieces.contains($0.id) && !$0.emptyText && doc.visible($0) }
+            .filter { $0.shapePath.boundingRect.intersects(artboard.rect) }
+            .map { NestPath(path: $0.shapePath.cgPath, line: Self.line($0)) }
+        readMarks(doc)
+    }
+
+    /// Each piece's shape (pieces with the same look and turn share one): with the sticker borders on, only its border.
+    private func buildShapes(_ doc: Document) {
         let byID = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.id, $0) })
         var shapeOf: [String: Int] = [:]
+        shapes = []
+        borderTemplates = designs.map { design in
+            stickersOn ? StickerBorder.make(around: withoutOldBorders(design.id, design.template), sticker, doc) : nil
+        }
         pieceItems = designs.map { design in
             design.pieces.map { ids in
                 let objects = ids.compactMap { byID[$0] }
-                let shape = Self.shape(objects, doc)
+                let shape = border(design.id, for: objects).map { Self.shape([$0], doc) } ?? Self.shape(objects, doc)
                 let key = "\(design.id)/\(((objects.first?.rotation ?? 0) * 100).rounded())"
                 if let index = shapeOf[key] {
                     let o = shapes[index].bounds.origin
@@ -196,12 +247,44 @@ final class NestSession {
             }
         }
         templateShape = pieceItems.map { $0[0].shape }
-        // Everything else that shows on the artboard is in the way (locked objects, what isn't selected).
-        obstacles = before.objects
-            .filter { !pieces.contains($0.id) && !$0.emptyText && doc.visible($0) }
-            .filter { $0.shapePath.boundingRect.intersects(artboard.rect) }
-            .map { NestPath(path: $0.shapePath.cgPath, line: Self.line($0)) }
-        readMarks(doc)
+    }
+
+    private func withoutOldBorders(_ design: Int, _ objects: [CanvasObject]) -> [CanvasObject] {
+        objects.enumerated().filter { !oldBorders[design].contains($0.offset) }.map(\.element)
+    }
+
+    /// A piece's border: the design's, turned and moved as the piece is from the template (the same objects, in the same
+    /// order; relative to the first one, as `fingerprint` compares them).
+    private func border(_ design: Int, for objects: [CanvasObject]) -> CanvasObject? {
+        guard borderTemplates.indices.contains(design), let template = borderTemplates[design],
+              let t = designs[design].template.first, let o = objects.first else { return nil }
+        var border = template
+        border.rotate(by: CanvasObject.normalizedAngle(o.rotation - t.rotation), around: t.pivot)
+        border.frame = border.frame.offsetBy(dx: o.pivot.x - t.pivot.x, dy: o.pivot.y - t.pivot.y)
+        return border
+    }
+
+    private func stableID(_ key: String) -> UUID {
+        if let id = stableIDs[key] { return id }
+        let id = UUID()
+        stableIDs[key] = id
+        return id
+    }
+
+    /// With the borders on, a piece's objects (`objects`, in the design's order) as a sticker: the old border out, the
+    /// cut-only lines in the kiss cut's color, everything in one group with the new border (a loose piece gets a group).
+    /// Returns the border (nil without one) and the places left out.
+    private func dress(_ objects: inout [CanvasObject], design: Int, key: String) -> CanvasObject? {
+        guard stickersOn, var border = border(design, for: objects) else { return nil }
+        let group = objects.indices.first { !oldBorders[design].contains($0) }.flatMap { objects[$0].groups.first }
+            ?? stableID("g/" + key)
+        for i in objects.indices where !oldBorders[design].contains(i) {
+            if objects[i].groups.isEmpty { objects[i].groups = [group] }
+            if objects[i].goesToCutter, objects[i].strokeWidth == 0 { objects[i].strokeColor = .kissCut }
+        }
+        border.id = stableID("b/" + key)
+        border.groups = [group]
+        return border
     }
 
     private func readMarks(_ doc: Document) {
@@ -361,6 +444,9 @@ final class NestSession {
         artboards += newArtboards.prefix(extra)
         let index = Dictionary(uniqueKeysWithValues: objects.enumerated().map { ($1.id, $0) })
         var added: [CanvasObject] = []
+        var borders: [CanvasObject] = []
+        /// Old borders of the placed pieces, replaced by the new ones.
+        var replaced = Set<CanvasObject.ID>()
         var counts = Array(repeating: 0, count: designs.count)
         for p in r.placements {
             let (d, k) = refs[p.item]
@@ -373,11 +459,27 @@ final class NestSession {
                 counts[d] += 1
             }
             if k < designs[d].existing {
-                for id in designs[d].pieces[k] {
+                let ids = designs[d].pieces[k]
+                var piece = ids.compactMap { index[$0].map { objects[$0] } }
+                if piece.count == ids.count, var border = dress(&piece, design: d, key: "\(d)/e\(k)") {
+                    for (n, id) in ids.enumerated() {
+                        if oldBorders[d].contains(n) { replaced.insert(id) } else if let i = index[id] { objects[i] = piece[n] }
+                    }
+                    Self.place(&border, p, move)
+                    borders.append(border)
+                }
+                for id in ids {
                     if let i = index[id] { Self.place(&objects[i], p, move) }
                 }
             } else {
-                for var o in copy(d, k - designs[d].existing) {
+                let n = k - designs[d].existing
+                var piece = copy(d, n)
+                if var border = dress(&piece, design: d, key: "\(d)/c\(n)") {
+                    piece = piece.enumerated().filter { !oldBorders[d].contains($0.offset) }.map(\.element)
+                    Self.place(&border, p, move)
+                    borders.append(border)
+                }
+                for var o in piece {
                     Self.place(&o, p, move)
                     added.append(o)
                 }
@@ -396,8 +498,9 @@ final class NestSession {
         }
         let gone = Set(designs.flatMap { $0.pieces.flatMap { $0 } }).subtracting(placed)
         removing = designs.reduce(0) { n, design in n + design.pieces.filter { $0.contains(where: gone.contains) }.count }
-        objects.removeAll { gone.contains($0.id) }
-        objects += added
+        objects.removeAll { gone.contains($0.id) || replaced.contains($0.id) }
+        objects += added + borders
+        borderIDs = Set(borders.map(\.id))
         onArtboard = counts
         result = r
         doc.objects = objects
@@ -428,10 +531,29 @@ final class NestSession {
         doc.registrar()
         doc.objects = objects
         doc.artboards = artboards
+        if stickersOn, !borderIDs.isEmpty { setUpStickerCuts(doc) }
         // The pieces now on this artboard stay selected.
-        let pieceIDs = Set(designs.flatMap { $0.pieces.flatMap { $0 } }).union(copies.values.flatMap { $0.flatMap { $0.map(\.id) } })
+        let pieceIDs = pieceIDs
         doc.selection = Set(objects.filter { pieceIDs.contains($0.id) && doc.artboard(of: $0)?.id == artboardID }.map(\.id))
         end()
+    }
+
+    /// The borders' cuts in the same undo step as the result: cyan cuts through ("Papel adesivo — corte total") unless
+    /// something was already chosen for it, and it comes after magenta, or the stickers would come loose before their kiss
+    /// cut (the order of the first sticker sheet tested, 13/10/2026).
+    private func setUpStickerCuts(_ doc: Document) {
+        if doc.cuts[.throughCut] == nil, GlobalSettings.shared.byColor[.throughCut] == nil,
+           let material = Material.named(StickerBorder.throughCutMaterial) {
+            doc.cuts[.throughCut] = CutConfig(material: material)
+        }
+        guard let t = doc.cutOrder.firstIndex(of: .throughCut) else { return }
+        if let k = doc.cutOrder.firstIndex(of: .kissCut) {
+            guard t < k else { return }
+            doc.cutOrder.remove(at: t)
+            doc.cutOrder.insert(.throughCut, at: k)
+        } else {
+            doc.cutOrder.insert(.kissCut, at: t)
+        }
     }
 
     func cancel() {
@@ -483,8 +605,11 @@ final class NestSession {
 
     /// The pieces being nested now (for their outline on the canvas).
     var pieceIDs: Set<CanvasObject.ID> {
-        Set(designs.flatMap { $0.pieces.flatMap { $0 } }).union(copies.values.flatMap { $0.flatMap { $0.map(\.id) } })
+        Set(designs.flatMap { $0.pieces.flatMap { $0 } }).union(copies.values.flatMap { $0.flatMap { $0.map(\.id) } }).union(borderIDs)
     }
+
+    /// How many sticker borders are on the canvas now.
+    var borderCount: Int { borderIDs.count }
 }
 
 // MARK: - The control bar in the mode
@@ -658,6 +783,65 @@ private struct NestSettingsView: View {
                     .toggleStyle(.checkbox)
                     .help("Small pieces can go inside the holes of bigger ones")
             }
+            if Feature.stickerBorders.isOn { stickerRows }
+        }
+    }
+
+    /// Sticker borders (Model/StickerBorder.swift): the checkbox, and with it on, the border, its shape and the two colors.
+    @ViewBuilder private var stickerRows: some View {
+        GridRow {
+            Color.clear.frame(width: 1, height: 1)
+            Toggle("Sticker borders", isOn: $session.sticker.isOn)
+                .toggleStyle(.checkbox)
+                .help("Each sticker gets a through cut around it, a border away from its kiss cut, and the stickers are nested by it")
+        }
+        if session.sticker.isOn {
+            let range = StickerBorderSettings.distanceRange
+            let border = Binding(get: { unit.show(session.sticker.distance) },
+                                 set: { session.sticker.distance = min(max(unit.mm($0), range.lowerBound), range.upperBound) })
+            GridRow {
+                Text("Border").foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    TextField("Border", value: border, format: .number.precision(.fractionLength(0...unit.fractionDigits)))
+                        .textFieldStyle(.plain)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(width: 40)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
+                        .stepperArrows(border, step: unit == .mm ? 0.5 : 0.05)
+                    Text(verbatim: unit.symbol).foregroundStyle(.secondary)
+                }
+                .help("Distance from the kiss cut to the through cut; Spacing is the distance between the borders")
+            }
+            GridRow {
+                Text("Shape").foregroundStyle(.secondary)
+                Picker("Shape", selection: $session.sticker.shape) {
+                    Text("Contour").tag(StickerBorderShape.contour)
+                    Text("Rectangle").tag(StickerBorderShape.rectangle)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .help("Contour follows the sticker's outline; Rectangle goes around its box, with round corners")
+            }
+            GridRow {
+                Color.clear.frame(width: 1, height: 1)
+                HStack(spacing: 12) {
+                    legend(.kissCut, "Kiss cut")
+                    legend(.throughCut, "Through cut")
+                }
+                .font(.caption)
+                .help("Magenta cuts only the sticker, to peel it; cyan cuts through the sheet. The kiss cut goes first")
+            }
+        }
+    }
+
+    private func legend(_ color: CMYK, _ title: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(doc.colors.color(color)).frame(width: 8, height: 8)
+            Text(title).foregroundStyle(.secondary)
         }
     }
 

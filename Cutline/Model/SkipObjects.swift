@@ -25,12 +25,14 @@ nonisolated struct JobObjects: Codable, Sendable {
 
 extension CutLine {
     /// The polylines (`polylines`), with the object each one comes from: the object's outermost group, or the object.
+    /// Lines on top of each other in this color are cut once (Model/OverlapCut.swift), when Settings says so.
     var polylinesByObject: [(key: UUID, name: String, lines: [[CGPoint]])] {
-        objects.map { object in
-            let lines = object.shapePath.cgPath.cutPolylines()
-            let cut = object.style.line.defaultValue.map { dash in lines.flatMap { $0.dashed(dash.map { CGFloat($0) }) } } ?? lines
-            return (object.groups.first ?? object.id, object.name, cut)
+        let lines = objects.map { object in
+            let lines = object.cutPath.cutPolylines()
+            return object.style.line.defaultValue.map { dash in lines.flatMap { $0.dashed(dash.map { CGFloat($0) }) } } ?? lines
         }
+        let cut = CanvasObject.cutsOverlapsOnce ? OverlapCut.removeRepeats(lines) : lines
+        return zip(objects, cut).map { object, lines in (object.groups.first ?? object.id, object.name, lines) }
     }
 }
 

@@ -52,9 +52,14 @@ struct MainWindow: View {
                     if let notice = doc.notice { importNotice(notice) } else if doc.objects.isEmpty { emptyTip }
                 }
                 .padding(.trailing, panelWidth)
-                SidePanel(doc: doc)
-                    .padding(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 12))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                if Feature.panelDock.isOn {
+                    // Panels as in Illustrator (Editor/PanelDock.swift): the whole window, for the floating groups.
+                    PanelDock(doc: doc)
+                } else {
+                    SidePanel(doc: doc)
+                        .padding(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 12))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                }
             }
         }
         // Files dragged from the Finder onto the window (the point is in canvas space, which sits behind); an image over a
@@ -412,7 +417,10 @@ struct MainWindow: View {
     }
 
     /// Space the side menu takes on the right (fixed column, icon strip and margins).
-    private var panelWidth: Double { SidePanel.isBusy(collapsedSet: collapsedPanels, hiddenOnes: hiddenPanels) }
+    private var panelWidth: Double {
+        Feature.panelDock.isOn ? PanelDockStore.shared.layout.busyWidth
+            : SidePanel.isBusy(collapsedSet: collapsedPanels, hiddenOnes: hiddenPanels)
+    }
 
     /// How far the tools reach (or just the margin, when they are hidden).
     private var toolsWidth: Double { toolsVisible ? 62 : 10 }

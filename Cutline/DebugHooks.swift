@@ -34,6 +34,10 @@
 //   CUTLINE_TEST_WHATS_NEW_SHEET=1 opens the What's New sheet 1 s after, CUTLINE_TEST_RECENT_LAYOUT=list shows the
 //   recent files as a list (without saving it), CUTLINE_TEST_REMOVE_RECENT=1 removes the first one from the screen;
 //   CUTLINE_TEST_TIP_TIME also stops the spotlight's drawings;
+//   CUTLINE_TEST_RELEASE_NOTES=1.9.0 opens the Release Notes window as if updated from that version (=new: from an
+//   unknown one; ReleaseNotes.swift), CUTLINE_TEST_APP_VERSION=1.10.0 pretends the app's version,
+//   CUTLINE_TEST_RELEASE_NOTES_DIR=/folder reads the notes from there and CUTLINE_TEST_RELEASE_NOTES_PAGE=area:cut
+//   (or highlight:tiling) opens that page;
 //   CUTLINE_SNAPSHOT_DELAY=6 takes the snapshot later;
 //   CUTLINE_MARKS=1 turns on the Print & Cut marks; CUTLINE_TEST_BLEED=1.5 turns on the print bleed (that width, mm);
 //   CUTLINE_TEST_FOUR_MARKS=1 picks the 4 marks (the beta program needs CUTLINE_ALL_FEATURES=1 while `betaProgram` is
@@ -46,6 +50,10 @@
 //   do:artboardLandscape|artboardPortrait, do:artboardSize:w,h, do:artboardMoveTo:x,y, do:artboardRename:Name,
 //   do:artboardOrder:-1|1 and do:artboardDelete edit the artboards (on the active one), and fit / fitAll fit the active
 //   one or all of them in the canvas; CUTLINE_TEST_SEND_ARTBOARD=2 makes the Send window cut the 2nd artboard;
+//   renaming artboards (Editor/ArtboardsPanel.swift): in the keys, dclick:x,y (mm) double-clicks there, nameclick:2 clicks
+//   the 2nd artboard's name on the canvas (nameclick:2x2 double-clicks it: the Rename Artboard sheet), and
+//   CUTLINE_TEST_RENAME_ARTBOARD=name:Front;sleep:2;rename|cancel drives that sheet; with do:tool:artboard,
+//   CUTLINE_TEST_ARTBOARD_FIELD=type:Back;return|esc|blur types in the control bar's Name field;
 //   CUTLINE_TEST_SEND=1 (with CUTLINE_SIMULATE) sends by itself when the Send window opens;
 //   CUTLINE_TEST_REGISTER_MARKS=1 (with CUTLINE_SIMULATE) runs Register Marks when the Send window opens;
 //   CUTLINE_TEST_TEST_CUT=x,y[,side] (with CUTLINE_SIMULATE) sends the test cut at x,y mm when the Send window opens;
@@ -119,6 +127,10 @@
 //   go, sleep:2 waits, do:align:top aligns to what -alignTo says (an argument: nothing saved), do:key:Label sets the key object.
 //   Rich tips and the side panel's order (19/11/2026): CUTLINE_TEST_PANEL_TIP=nest shows an icon's tip, CUTLINE_TEST_TIP_TIME=1.5
 //   stops the animations at that second, CUTLINE_TEST_PANEL_DRAG=nest:-110 shows a drag stopped midway (and logs the order).
+//   Panels as in Illustrator (09/12/2026, Editor/PanelDock.swift; CUTLINE_ALL_FEATURES=1 until released): CUTLINE_TEST_DOCK runs
+//   layout steps at launch and logs the layout (see `dockSteps`); CUTLINE_TEST_DOCK_DRAG=tab:traco@-150,200 shows a drag
+//   stopped at that point and logs where it would drop, with a final ! it drops it. The layout itself: --args -panelLayout
+//   '<json>'; -panelLayout '' with -ordemPaineis/-paineisRecolhidos/-paineisOcultos builds it from those (the migration).
 //   Hand redesign (23/11/2026): CUTLINE_TEST_EXPORT_UI=/folder lists the open windows and their AppKit views for
 //   _dev/tools/ui-redesign/uidump (see `exportUI`), CUTLINE_TEST_EXPORT_NAME=main names the files, CUTLINE_TEST_EXPORT_DELAY=6.
 //   Knife and Eraser (Model/KnifeEraser.swift; with CUTLINE_ALL_FEATURES=1 until released): in the keys, do:tool:knife or
@@ -619,6 +631,40 @@ enum DebugHooks {
         return (panel, distance)
     }
 
+    /// CUTLINE_TEST_DOCK="tab:traco>join:cor;min:camadas" changes the panel dock's layout at launch, step by step, and logs
+    /// it ("CUTLINE_TEST dock layout"); nothing is saved. Steps (panels by their raw values; a group is the one with that
+    /// panel): tab:P>… or group:P>… drag the panel or its group to join:Q[:index], row:<column>:<index>,
+    /// column:<index> or float:x,y; min:P, icons:P, dock:P, front:P, hide:P, show:P, fold:P (the column with P),
+    /// height:P:180 and reset (the standard layout).
+    static var dockSteps: [String]? {
+        guard let text = ProcessInfo.processInfo.environment["CUTLINE_TEST_DOCK"], !text.isEmpty else { return nil }
+        return text.split(separator: ";").map(String.init)
+    }
+
+    struct DockDragTest {
+        let wholeGroup: Bool
+        let panel: Panel
+        /// Points from the dock's top-left; a negative x counts from its right edge.
+        let x: Double
+        let y: Double
+        /// Dropped (a final "!"), or shown stopped there.
+        let drop: Bool
+    }
+
+    /// CUTLINE_TEST_DOCK_DRAG=tab:traco@-150,200 (or group:cor@…) drags a tab (or the group with that panel) to that
+    /// point, shows it stopped there and logs where it would drop ("CUTLINE_TEST dock target"); ending in "!" it drops it.
+    static var dockDrag: DockDragTest? {
+        var text = ProcessInfo.processInfo.environment["CUTLINE_TEST_DOCK_DRAG"] ?? ""
+        let drop = text.hasSuffix("!")
+        if drop { text.removeLast() }
+        let halves = text.split(separator: "@")
+        guard halves.count == 2 else { return nil }
+        let what = halves[0].split(separator: ":"), xy = halves[1].split(separator: ",").compactMap { Double($0) }
+        guard what.count == 2, ["tab", "group"].contains(what[0]), let panel = Panel(rawValue: String(what[1])), xy.count == 2
+        else { return nil }
+        return DockDragTest(wholeGroup: what[0] == "group", panel: panel, x: xy[0], y: xy[1], drop: drop)
+    }
+
     /// CUTLINE_COLLAPSED=Color,Stroke opens the side panel with those sections collapsed.
     static var closedSections: Set<String> {
         Set((ProcessInfo.processInfo.environment["CUTLINE_COLLAPSED"] ?? "").split(separator: ",").map(String.init))
@@ -842,6 +888,7 @@ enum DebugHooks {
     /// disabled in a hidden copy): do:spaceH, do:spaceV, do:dontCut (Don't Cut on the selection).
     /// Object › Nest… (Editor/NestMode.swift) in the keys: do:nest starts it (on the selection, or the active artboard);
     /// do:nestQty:0:12 asks 12 of the 1st design; do:nestTurn:never|half|any; do:nestSpacing:3; do:nestHoles:0|1;
+    /// do:nestSticker:1|0, do:nestBorder:3, do:nestBorderShape:contour|rectangle (sticker borders);
     /// do:nestFill:1|0 (Fill the artboard); do:nestArtboards:1|0 (Add artboards for what doesn't fit); do:nestUsed:x,y,w,h (canvas mm); do:nestApply; do:nestCancel; do:nestLog writes the session
     /// (NSLog "CUTLINE_TEST nest").
     static func nest(_ name: String, _ doc: Document) {
@@ -858,14 +905,17 @@ enum DebugHooks {
         case "nestUsed" where parts.count == 2:
             let v = parts[1].split(separator: ",").compactMap { Double($0) }
             if v.count == 4 { session.markUsed(CGRect(x: v[0], y: v[1], width: v[2], height: v[3])) }
+        case "nestSticker" where parts.count == 2: session.sticker.isOn = parts[1] == "1"
+        case "nestBorder" where parts.count == 2: session.sticker.distance = Double(parts[1]) ?? 3
+        case "nestBorderShape" where parts.count == 2: if let s = StickerBorderShape(rawValue: parts[1]) { session.sticker.shape = s }
         case "nestApply": session.apply()
         case "nestCancel": session.cancel()
         case "nestLog":
             let designs = session.designs.map { "\($0.name)×\($0.total) (\($0.existing) there, +\($0.fillCopies) fill, \(session.onArtboard.indices.contains($0.id) ? session.onArtboard[$0.id] : 0) here)" }
-            NSLog("CUTLINE_TEST nest: %@ · fitting %d of %d · new artboards %d · used %d%% · leftover %.1f mm · too big %d · left out %d · removing %d · working %@ · %.2f s",
+            NSLog("CUTLINE_TEST nest: %@ · fitting %d of %d · new artboards %d · used %d%% · leftover %.1f mm · too big %d · left out %d · removing %d · borders %d · working %@ · %.2f s",
                   designs.joined(separator: ", "), session.fitting, session.asked, session.extraArtboards, session.usedPercent,
                   session.result?.leftover ?? -1, session.result?.tooBig.count ?? 0, session.leftOut, session.removing,
-                  session.working ? "yes" : "no", session.lastDuration)
+                  session.borderCount, session.working ? "yes" : "no", session.lastDuration)
         default: NSLog("CUTLINE_TEST nest: unknown %@", name)
         }
     }
@@ -1191,7 +1241,7 @@ enum DebugHooks {
                     + (item.submenu.map { lines($0, level + 1) } ?? [])
             }
         }
-        try? lines(ContextMenu.create(doc), 0).joined(separator: "\n").write(toFile: outputPath, atomically: true, encoding: .utf8)
+        try? lines(ContextMenu.create(doc, in: NSApp.windows.first { $0.windowController?.document != nil }), 0).joined(separator: "\n").write(toFile: outputPath, atomically: true, encoding: .utf8)
     }
 
     /// CUTLINE_MARKS=1 turns on the Print & Cut marks; CUTLINE_TEST_PRINT=/path.pdf writes the print
@@ -1222,15 +1272,62 @@ enum DebugHooks {
     /// CUTLINE_TEST_EXPORT_OPTIONS=cut=0,marks=1,ppi=150,transparent=1 (after CUTLINE_TEST_DELAY s, 1.5 by default).
     static func exportForTest(_ doc: Document) {
         let environment = ProcessInfo.processInfo.environment
-        // CUTLINE_TEST_EXPORT_PANEL=png shows the save panel's options (for that format) in a plain hidden window titled
-        // CutlineTestExportPanel, for `screencapture -l` (needs the screen recording permission; cacheDisplay draws it blank).
-        if let value = environment["CUTLINE_TEST_EXPORT_PANEL"] {
-            let choices = ExportChoices(doc: doc, format: ExportFormat(rawValue: value))
-            showPlain(ExportAccessory(choices: choices), title: "CutlineTestExportPanel", size: CGSize(width: 420, height: 230), output: nil)
-        }
+        // CUTLINE_TEST_EXPORT_PANEL=png,cut,transparent opens the real save panel on the (hidden) window, with the
+        // selection's scope when CUTLINE_TEST_EXPORT_SELECT is set, and clicks those controls one by one through mouse
+        // events on the accessory's window (Export.swift, `clickForTest`), logging the choices after each; then it cancels.
+        // The panel's choices are remembered in the app's defaults: the ones the test changes are put back.
+        if let value = environment["CUTLINE_TEST_EXPORT_PANEL"] { exportPanelForTest(doc, steps: value.split(separator: ",").map(String.init)) }
         guard let list = environment["CUTLINE_TEST_EXPORT"] else { return }
         // Several exports in one go: separated by "|".
         for value in list.split(separator: "|").map(String.init) { exportForTest(doc, value, environment) }
+    }
+
+    private static func exportPanelForTest(_ doc: Document, steps: [String]) {
+        let keys = ["exportFormat", "exportCutLines", "exportResolution", "exportTransparent"]
+        // As property list data (Sendable), to put back as they were.
+        let domain = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
+        let saved: [Data?] = keys.map { key in
+            domain[key].flatMap { try? PropertyListSerialization.data(fromPropertyList: $0, format: .binary, options: 0) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            guard let nsWindow = NSApp.windows.first(where: { $0.windowController?.document != nil }) else {
+                return NSLog("CUTLINE_TEST export panel: no document window")
+            }
+            if ProcessInfo.processInfo.environment["CUTLINE_TEST_EXPORT_SELECT"] != nil { doc.selection = Set(doc.objects.map(\.id)) }
+            Exporter.run(doc, in: nsWindow, scope: doc.selection.isEmpty ? nil : .selection)
+            func accessory() -> ExportAccessoryView? { (nsWindow.attachedSheet as? NSSavePanel)?.accessoryView as? ExportAccessoryView }
+            func step(_ i: Int) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    guard let view = accessory() else { return NSLog("CUTLINE_TEST export panel: no panel") }
+                    NSLog("CUTLINE_TEST export panel %@: %@", i == 0 ? "opened" : "after \(steps[i - 1])", view.stateForTest)
+                    // CUTLINE_TEST_EXPORT_PANEL_PNG=/folder: the accessory drawn after each step (the panel's own window
+                    // is drawn by the system: `screencapture -l` of the accessory's window comes out blank).
+                    if let folder = ProcessInfo.processInfo.environment["CUTLINE_TEST_EXPORT_PANEL_PNG"],
+                       let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                        view.cacheDisplay(in: view.bounds, to: image)
+                        try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("export-panel-\(i).png"))
+                    }
+                    if i < steps.count {
+                        view.clickForTest(steps[i])
+                        step(i + 1)
+                        return
+                    }
+                    // Time for a photo of the accessory's window (its number is in the log).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                        if let sheet = nsWindow.attachedSheet { nsWindow.endSheet(sheet, returnCode: .cancel) }
+                        for (key, value) in zip(keys, saved) {
+                            if let value = value.flatMap({ try? PropertyListSerialization.propertyList(from: $0, format: nil) }) {
+                                UserDefaults.standard.set(value, forKey: key)
+                            } else {
+                                UserDefaults.standard.removeObject(forKey: key)
+                            }
+                        }
+                        NSLog("CUTLINE_TEST export panel: closed, defaults put back")
+                    }
+                }
+            }
+            step(0)
+        }
     }
 
     private static func exportForTest(_ doc: Document, _ value: String, _ environment: [String: String]) {

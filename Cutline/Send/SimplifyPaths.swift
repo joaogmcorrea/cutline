@@ -95,7 +95,9 @@ struct LoupeLines {
             let color = colors.color(line.color)
             for (object, piece) in zip(line.objects, line.polylinesByObject) {
                 let sent = piece.lines.map { PathSimplifier.simplify($0, tolerance: tolerance) }
-                items.append(Item(color: color, drawn: object.shapePath, sent: sent, box: object.shapePath.boundingRect))
+                // The line the blade follows (outside a printed stroke: Model/PrintedStrokeCut.swift), before simplifying.
+                let cut = Path(object.cutPath)
+                items.append(Item(color: color, drawn: cut, sent: sent, box: cut.boundingRect))
             }
         }
     }

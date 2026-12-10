@@ -94,6 +94,8 @@ struct CanvasView: View {
     @State private var keyClick: CanvasObject.ID?
     /// Artboard tool: the + by the artboard edge the pointer is near (as Illustrator's); a click on it adds one beside.
     @State private var artboardPlus: ArtboardPlus?
+    /// A double click on an artboard's name: the sheet that renames it (Editor/ArtboardsPanel.swift).
+    @State private var renamingArtboard: ArtboardRenameRequest?
     /// The Eraser's diameter in mm (the control bar's field; `[` and `]`).
     @AppStorage(EraserSize.key) private var eraserSize = EraserSize.defaultValue
 
@@ -184,10 +186,11 @@ struct CanvasView: View {
                     updateArtboardPlus(nil)
                 }
             }
-            .pointerStyle(pointerStyle)
+            .modifier(PointerLook(pointer: pointer, offCanvas: pointerStyle(at: nil)) { pointerStyle(at: $0) })
+            .sheet(item: $renamingArtboard) { RenameArtboardWindow(doc: doc, id: $0.id) }
             .overlay { textEdit }
             .overlay { if doc.tool == .eyedropper { EyedropperLoupe(doc: doc, viewState: viewState, pointer: pointer) } }
-            .pointerVisibility(doc.tool == .eyedropper && pointer.canvas != nil ? .hidden : .automatic)
+            .modifier(HiddenPointer(pointer: pointer, hidden: doc.tool == .eyedropper))
             .overlay { if doc.tool == .eraser, Feature.knifeEraser.isOn { EraserRing(viewState: viewState, pointer: pointer, diameter: eraserSize) } }
             .overlay {
                 if let rulers {
@@ -343,6 +346,28 @@ struct CanvasView: View {
                 begin(in: p)
                 finish(in: p)
                 started = false
+            } else if text.hasPrefix("dclick:") || text.hasPrefix("nameclick:") {
+                // dclick:x,y (mm): a double click there, as the mouse's two clicks; nameclick:2 (or nameclick:2x2, a double
+                // click) clicks the middle of that artboard's name over it.
+                let double = text.hasPrefix("dclick:") || text.hasSuffix("x2")
+                let p: CGPoint
+                if text.hasPrefix("dclick:") {
+                    let mm = text.dropFirst(7).split(separator: ",").compactMap { Double($0) }
+                    guard mm.count == 2 else { continue }
+                    p = viewState.canvas(CGPoint(x: mm[0], y: mm[1]))
+                } else {
+                    let number = text.dropFirst(10).replacingOccurrences(of: "x2", with: "")
+                    guard let n = Int(number), doc.artboards.indices.contains(n - 1) else { continue }
+                    let r = artboardLabelRect(n - 1, doc.artboards[n - 1])
+                    p = CGPoint(x: r.midX, y: r.midY)
+                }
+                for count in double ? [1, 2] : [1] {
+                    Self.testClicks = count
+                    begin(in: p)
+                    finish(in: p)
+                    started = false
+                }
+                Self.testClicks = nil
             } else if let nsWindow, let event = DebugHooks.keyEvent(text, nsWindow: nsWindow) {
                 _ = keyboard(event)
             }
@@ -384,7 +409,8 @@ struct CanvasView: View {
         }
     }
 
-    private var pointerStyle: PointerStyle? {
+    /// The pointer's look with the pointer at `p` (canvas points; nil = off the canvas).
+    private func pointerStyle(at p: CGPoint?) -> PointerStyle? {
         if spaceZoom { return heldKeys.contains(.option) ? .zoomOut : .zoomIn }
         if space || doc.tool == .hand {
             if case .pan = gesture { return .grabActive }
@@ -396,8 +422,8 @@ struct CanvasView: View {
             let c = viewState.canvas(pivot)
             return RotatePointer.style(atan2(c.y - p.y, p.x - c.x) * 180 / .pi)
         }
-        if gesture == nil, let p = pointer.canvas, let direction = contentRotationAt(p) { return RotatePointer.style(direction) }
-        if gesture == nil, let p = pointer.canvas, let (_, direction) = rotationCornerAt(p) { return RotatePointer.style(direction) }
+        if gesture == nil, let p, let direction = contentRotationAt(p) { return RotatePointer.style(direction) }
+        if gesture == nil, let p, let (_, direction) = rotationCornerAt(p) { return RotatePointer.style(direction) }
         if doc.tool == .rotate { return RotatePointer.style(45) }
         // On the Artboard tool's + by an edge: the arrow, as on a button.
         if doc.tool == .artboard, gesture == nil, artboardPlus?.hot == true { return nil }
@@ -736,8 +762,9 @@ struct CanvasView: View {
         }
     }
 
-    /// The artboards' names over their top-left corners and the active one's edge (with more than one, or with the
-    /// Artboard tool); with the tool, the active one's handles, and the one being drawn.
+    /// The artboards' names over their top-left corners, always (with any tool and a single artboard too, as Illustrator's),
+    /// and the active one's edge (with more than one, or with the Artboard tool); with the tool, the active one's handles,
+    /// and the one being drawn.
     private func drawArtboards(_ ctx: inout GraphicsContext) {
         let tool = doc.tool == .artboard
         if case .artboardNew(let start, let current) = gesture {
@@ -745,16 +772,17 @@ struct CanvasView: View {
             ctx.fill(Path(r), with: .color(.white.opacity(0.5)))
             ctx.stroke(Path(r), with: .color(.accentColor), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
         }
-        guard doc.artboards.count > 1 || tool else { return }
+        let edge = doc.artboards.count > 1 || tool
         let active = doc.activeArtboardID
         let label = Color.primary.opacity(0.75)
         for (i, artboard) in doc.artboards.enumerated() {
             let r = viewState.canvas(artboard.rect)
-            let name = ctx.resolve(Text(verbatim: "\(i + 1) – \(artboard.title(i))").font(.system(size: 10, weight: artboard.id == active ? .semibold : .regular))
+            let name = ctx.resolve(Text(verbatim: Self.artboardLabel(i, artboard))
+                .font(.system(size: Self.artboardLabelSize, weight: artboard.id == active ? .semibold : .regular))
                 .foregroundStyle(label))
             // Right above the sheet, on the mat (Fit in Window leaves the mat in view), as Illustrator's.
-            ctx.draw(name, at: CGPoint(x: r.minX, y: r.minY - 3), anchor: .bottomLeading)
-            guard artboard.id == active else { continue }
+            ctx.draw(name, at: CGPoint(x: r.minX, y: r.minY - Self.artboardLabelGap), anchor: .bottomLeading)
+            guard edge, artboard.id == active else { continue }
             if tool {
                 ctx.stroke(Path(r), with: .color(.accentColor), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
                 for handle in Handle.allCases {
@@ -772,6 +800,37 @@ struct CanvasView: View {
            let artboard = doc.artboards.first(where: { $0.id == plus.id }) {
             drawArtboardPlus(&ctx, at: plusCenter(viewState.canvas(artboard.rect), plus.side), hot: plus.hot)
         }
+    }
+
+    // MARK: The artboards' names
+
+    /// The name over an artboard ("2 – Front"), its font size and how far above the sheet it sits (canvas points).
+    static func artboardLabel(_ index: Int, _ artboard: Artboard) -> String { "\(index + 1) – \(artboard.title(index))" }
+    private static let artboardLabelSize = 10.0, artboardLabelGap = 3.0
+
+    /// Where an artboard's name is on screen (canvas points), as `drawArtboards` draws it, a little larger to be easy to hit.
+    private func artboardLabelRect(_ index: Int, _ artboard: Artboard) -> CGRect {
+        let r = viewState.canvas(artboard.rect)
+        let font = NSFont.systemFont(ofSize: Self.artboardLabelSize, weight: artboard.id == doc.activeArtboardID ? .semibold : .regular)
+        let size = (Self.artboardLabel(index, artboard) as NSString).size(withAttributes: [.font: font])
+        return CGRect(x: r.minX, y: r.minY - Self.artboardLabelGap - size.height, width: size.width, height: size.height)
+            .insetBy(dx: -3, dy: -2)
+    }
+
+    /// The artboard whose name is under `p` (canvas points); the last one drawn first.
+    private func artboardLabelAt(_ p: CGPoint) -> Artboard? {
+        for (i, artboard) in doc.artboards.enumerated().reversed() where artboardLabelRect(i, artboard).contains(p) { return artboard }
+        return nil
+    }
+
+    /// A click on an artboard's name, with any tool (as Illustrator's): it becomes the active one, and a double click
+    /// renames it. Not over an object, the Artboard tool's +, or a path the Pen is drawing.
+    private func clickArtboardLabel(_ canvasPoint: CGPoint) -> Bool {
+        guard doc.tool != .zoom, pen == nil, let artboard = artboardLabelAt(canvasPoint), objectAt(canvasPoint) == nil,
+              !(doc.tool == .artboard && artboardPlusAt(canvasPoint)?.hot == true) else { return false }
+        doc.activate(artboard.id)
+        if clicks >= 2 { renamingArtboard = ArtboardRenameRequest(id: artboard.id) }
+        return true
     }
 
     // MARK: The Artboard tool's + by an edge
@@ -1073,9 +1132,16 @@ struct CanvasView: View {
     private var spaceZoom: Bool { Feature.spaceZoom.isOn && space && heldKeys.contains(.command) }
     /// Only a mouse event has a click count (asking another one crashes the app).
     private var clicks: Int {
+        #if DEBUG
+        if let test = Self.testClicks { return test }
+        #endif
         guard let event = NSApp.currentEvent, [.leftMouseDown, .leftMouseUp, .leftMouseDragged].contains(event.type) else { return 1 }
         return event.clickCount
     }
+    #if DEBUG
+    /// The test steps' double click (dclick:x,y), as the mouse's click count.
+    @MainActor private static var testClicks: Int?
+    #endif
 
     /// The shape tool's new object (Editor/ShapeSizeWindow.swift).
     private func newShapeObject(frame: CGRect) -> CanvasObject { doc.shapeObject(doc.tool, frame: frame) }
@@ -1151,6 +1217,7 @@ struct CanvasView: View {
             return
         }
         if let rulers, beginOnRuler(canvasPoint, rulers) { return }
+        if clickArtboardLabel(canvasPoint) { return }
         // A click on an artboard makes it the active one (the rulers and the snap follow it), as in Illustrator.
         if doc.tool != .artboard, doc.tool != .zoom, let artboard = doc.artboard(at: p) { doc.activate(artboard.id) }
         switch doc.tool {
@@ -2065,7 +2132,7 @@ struct CanvasView: View {
             selectedNode = nil
         }
         // AppKit adds Import from iPhone or iPad to the menu (asked from the content view: Editor/DeviceImport.swift).
-        NSMenu.popUpContextMenu(ContextMenu.create(doc), with: event, for: nsWindow.contentView ?? NSView())
+        NSMenu.popUpContextMenu(ContextMenu.create(doc, in: nsWindow), with: event, for: nsWindow.contentView ?? NSView())
         return nil
     }
 
@@ -2084,6 +2151,31 @@ struct CanvasView: View {
 }
 
 /// Canvas state that shouldn't redraw when it changes.
+/// The pointer's look, which changes with where the pointer is. Read in a modifier of its own, so the mouse moving
+/// updates only the pointer: read in the canvas's body, it redrew the whole document on every move, and with many
+/// objects the Eyedropper's loupe (drawn in the pointer's place) trailed behind the mouse.
+private struct PointerLook: ViewModifier {
+    let pointer: Pointer
+    /// The look off the canvas. Worked out in the canvas's body, so the keys, the tool and the gesture, which change the
+    /// look without the mouse moving, still update it at once.
+    let offCanvas: PointerStyle?
+    let style: (CGPoint?) -> PointerStyle?
+
+    func body(content: Content) -> some View {
+        content.pointerStyle(style(pointer.canvas))
+    }
+}
+
+/// The Eyedropper hides the pointer over the canvas (the loupe takes its place); a modifier of its own, as `PointerLook`.
+private struct HiddenPointer: ViewModifier {
+    let pointer: Pointer
+    let hidden: Bool
+
+    func body(content: Content) -> some View {
+        content.pointerVisibility(hidden && pointer.canvas != nil ? .hidden : .automatic)
+    }
+}
+
 private final class Tracing {
     var pointer: CGPoint?
     /// The canvas size (the Zoom tool's area fills it).

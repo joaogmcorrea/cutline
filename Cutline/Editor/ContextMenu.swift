@@ -1,11 +1,12 @@
 // Right-click menu on the canvas (or ⌃-click): cut, copy, paste, duplicate and delete; Don't Cut; group and
-// ungroup; transform (rotate); arrange in the stack; duplicate beside; show/hide and lock the guides. Clicking an object outside the selection selects it first (the
+// ungroup; export the selection; transform (rotate); arrange in the stack; duplicate beside; show/hide and lock the guides. Clicking an object outside the selection selects it first (the
 // whole group, with the Selection tool), as in Illustrator. Also `EditResponder`, which makes the Edit menu's
 // Cut, Copy and Paste work on the objects.
 import AppKit
 
 enum ContextMenu {
-    @MainActor static func create(_ doc: Document) -> NSMenu {
+    /// `nsWindow`: the window Export Selection… puts its save panel on (nil: the item is off).
+    @MainActor static func create(_ doc: Document, in nsWindow: NSWindow? = nil) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let algo = !doc.selection.isEmpty
@@ -55,6 +56,11 @@ enum ContextMenu {
         }
         // Pieces that fit the mat, each on its own artboard (Editor/TileWindow.swift).
         menu.addItem(item(String(localized: "Tiling…"), isActive: doc.canTile) { doc.startTile() })
+        menu.addItem(.separator())
+        // File › Export… on the selection (Export.swift), as Illustrator's Export Selection…
+        menu.addItem(item(String(localized: "Export Selection…"), isActive: algo && nsWindow != nil) {
+            if let nsWindow { Exporter.run(doc, in: nsWindow, scope: .selection) }
+        })
         menu.addItem(.separator())
         // Transform, as in Illustrator's right click: Rotate… (the window) and the quick turns, around the selection's center.
         menu.addItem(submenu(String(localized: "Transform"), isActive: algo, [

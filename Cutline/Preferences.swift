@@ -523,6 +523,8 @@ private struct MachineSettings: View {
     @AppStorage(PreferredConnection.key) private var connection = PreferredConnection.usb
     @AppStorage(TestCut.sizeKey) private var testSize = TestCut.defaultSide
     @AppStorage(Machine.detailedLogsKey) private var detailedLogs = false
+    @AppStorage(CanvasObject.cutOutsideStrokesKey) private var cutOutsideStrokes = true
+    @AppStorage(CanvasObject.cutOverlapsOnceKey) private var cutOverlapsOnce = true
 
     var body: some View {
         SettingsPane {
@@ -541,6 +543,22 @@ private struct MachineSettings: View {
                 VStack(alignment: .leading, spacing: 8) {
                     LengthField(mm: Binding(get: { testSize }, set: { testSize = min(max($0, TestCut.sides.lowerBound), TestCut.sides.upperBound) }))
                     SettingsNote("The size of the test square in the Send window of a new document. You can still change it there.")
+                }
+            }
+            if Feature.printedStrokeCut.isOn {
+                SettingsRow("Printed strokes:") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("Cut outside printed strokes", isOn: $cutOutsideStrokes)
+                        SettingsNote("A stroke wider than 0 pt is printed, so the cut goes along its outer edge, 0.05 mm inside it, and the stroke stays whole on the piece. Off, the cut goes down the middle of the path, as in Silhouette Studio.")
+                    }
+                }
+            }
+            if Feature.overlapCutOnce.isOn {
+                SettingsRow("Overlapping lines:") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("Cut overlapping lines once", isOn: $cutOverlapsOnce)
+                        SettingsNote("Where lines of the same color lie on top of each other, like the side two shapes share, the blade goes over it once. To cut twice on purpose, raise the color’s passes.")
+                    }
                 }
             }
             if Feature.betaProgram.isOn {

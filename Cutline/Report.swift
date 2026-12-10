@@ -406,6 +406,10 @@ struct HelpCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .help) {
+            // What changed since the last update (ReleaseNotes.swift).
+            Button("Release Notes") { ReleaseNotes.showFromMenu() }
+                .disabled(!ReleaseNotes.hasNotes)
+            Divider()
             Button("Report a Bug…") { openWindowAction(value: ReportRequest()) }
             Link("Request a Feature…", destination: Contact.suggestFeature)
             Divider()

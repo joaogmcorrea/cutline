@@ -541,68 +541,157 @@ final class ExportChoices {
     }
 }
 
-/// The save panel's accessory: format, what to export and the options.
-struct ExportAccessory: View {
-    @Bindable var choices: ExportChoices
+/// The save panel's accessory: format, what to export and the options. AppKit controls, not a SwiftUI view: the save
+/// panel runs in another process and forwards the clicks to the accessory's window, and SwiftUI controls hosted there
+/// didn't take them (1.9.0 and 1.9.1: nothing in the options could be changed).
+final class ExportAccessoryView: NSView {
+    private let choices: ExportChoices
+    private let format = NSSegmentedControl()
+    private let scope = NSPopUpButton()
+    private let cutLines = NSButton(checkboxWithTitle: String(localized: "Include cut lines"), target: nil, action: nil)
+    private let marks = NSButton(checkboxWithTitle: String(localized: "Registration marks"), target: nil, action: nil)
+    private let resolution = NSPopUpButton()
+    private let transparent = NSButton(checkboxWithTitle: String(localized: "Transparent background"), target: nil, action: nil)
+    private var grid = NSGridView()
+    /// Resolution and the background: only for a PNG.
+    private var pngRows: [NSGridRow] = []
 
-    var body: some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 8) {
-            GridRow {
-                Text("Format:").gridColumnAlignment(.trailing)
-                Picker("Format:", selection: $choices.format) {
-                    ForEach(ExportFormat.allCases) { Text(verbatim: $0.title).tag($0) }
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .fixedSize()
-            }
-            GridRow {
-                Text("Export:")
-                Picker("Export:", selection: $choices.scope) {
-                    Text(choices.artboardCount > 1 ? "All Artboards" : "Artboard").tag(ExportScope.allArtboards)
-                    if choices.artboardCount > 1 { Text("Active Artboard").tag(ExportScope.activeArtboard) }
-                    if choices.hasSelection { Text("Selection").tag(ExportScope.selection) }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-            GridRow {
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                VStack(alignment: .leading, spacing: 6) {
-                    Toggle("Include cut lines", isOn: $choices.cutLines)
-                    if choices.hasMarks {
-                        Toggle("Registration marks", isOn: $choices.marks)
-                            .disabled(choices.scope == .selection)
-                    }
-                }
-            }
-            if choices.format == .png {
-                GridRow {
-                    Text("Resolution:")
-                    Picker("Resolution:", selection: $choices.pixelsPerInch) {
-                        ForEach(ExportOptions.resolutions, id: \.self) { Text("\($0) ppi").tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                GridRow {
-                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                    Toggle("Transparent background", isOn: $choices.transparent)
-                }
-            }
+    init(choices: ExportChoices) {
+        self.choices = choices
+        super.init(frame: .zero)
+
+        format.segmentCount = ExportFormat.allCases.count
+        format.trackingMode = .selectOne
+        for (i, f) in ExportFormat.allCases.enumerated() { format.setLabel(f.title, forSegment: i) }
+        format.selectedSegment = ExportFormat.allCases.firstIndex(of: choices.format) ?? 0
+        format.target = self
+        format.action = #selector(formatChanged)
+
+        var scopes: [(ExportScope, String)] = [(.allArtboards, choices.artboardCount > 1
+            ? String(localized: "All Artboards") : String(localized: "Artboard"))]
+        if choices.artboardCount > 1 { scopes.append((.activeArtboard, String(localized: "Active Artboard"))) }
+        if choices.hasSelection { scopes.append((.selection, String(localized: "Selection"))) }
+        for (value, title) in scopes {
+            scope.addItem(withTitle: title)
+            scope.lastItem?.representedObject = value.rawValue
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 20)
-        .fixedSize()
+        if let i = scopes.firstIndex(where: { $0.0 == choices.scope }) { scope.selectItem(at: i) }
+        scope.target = self
+        scope.action = #selector(scopeChanged)
+
+        cutLines.state = choices.cutLines ? .on : .off
+        cutLines.target = self
+        cutLines.action = #selector(cutLinesChanged)
+        marks.state = choices.marks ? .on : .off
+        marks.target = self
+        marks.action = #selector(marksChanged)
+
+        for ppi in ExportOptions.resolutions {
+            resolution.addItem(withTitle: String(localized: "\(ppi) ppi"))
+            resolution.lastItem?.tag = ppi
+        }
+        resolution.selectItem(withTag: choices.pixelsPerInch)
+        resolution.target = self
+        resolution.action = #selector(resolutionChanged)
+        transparent.state = choices.transparent ? .on : .off
+        transparent.target = self
+        transparent.action = #selector(transparentChanged)
+
+        let checks = NSStackView(views: choices.hasMarks ? [cutLines, marks] : [cutLines])
+        checks.orientation = .vertical
+        checks.alignment = .leading
+        checks.spacing = 6
+        let label = { (text: String) in NSTextField(labelWithString: text) }
+        grid = NSGridView(views: [
+            [label(String(localized: "Format:")), format],
+            [label(String(localized: "Export:")), scope],
+            [NSGridCell.emptyContentView, checks],
+            [label(String(localized: "Resolution:")), resolution],
+            [NSGridCell.emptyContentView, transparent],
+        ])
+        grid.rowSpacing = 8
+        grid.columnSpacing = 8
+        grid.rowAlignment = .firstBaseline
+        grid.column(at: 0).xPlacement = .trailing
+        grid.column(at: 1).xPlacement = .leading
+        pngRows = [grid.row(at: 3), grid.row(at: 4)]
+        grid.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(grid)
+        NSLayoutConstraint.activate([
+            grid.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            grid.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            // The panel stretches the accessory to its own width: the options stay in the middle.
+            grid.centerXAnchor.constraint(equalTo: centerXAnchor),
+            grid.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 20),
+        ])
+        update()
     }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    /// The PNG rows and the marks' state; then the size, which the panel follows.
+    private func update() {
+        for row in pngRows { row.isHidden = choices.format != .png }
+        marks.isEnabled = choices.scope != .selection
+        layoutSubtreeIfNeeded()
+        setFrameSize(fittingSize)
+    }
+
+    @objc private func formatChanged() {
+        choices.format = ExportFormat.allCases[max(0, format.selectedSegment)]
+        update()
+    }
+
+    @objc private func scopeChanged() {
+        if let raw = scope.selectedItem?.representedObject as? String, let value = ExportScope(rawValue: raw) { choices.scope = value }
+        update()
+    }
+
+    @objc private func cutLinesChanged() { choices.cutLines = cutLines.state == .on }
+    @objc private func marksChanged() { choices.marks = marks.state == .on }
+    @objc private func resolutionChanged() { choices.pixelsPerInch = resolution.selectedTag() }
+    @objc private func transparentChanged() { choices.transparent = transparent.state == .on }
+
+    #if DEBUG
+    /// CUTLINE_TEST_EXPORT_PANEL (DebugHooks.swift): a mouse click, as events sent to the accessory's window, on a
+    /// format's segment (`png`…) or a checkbox (`cut`, `transparent`). Pop-up buttons are left out: their menu would show.
+    func clickForTest(_ what: String) {
+        guard let nsWindow = window else { return NSLog("CUTLINE_TEST export panel: the accessory has no window") }
+        let point: NSPoint
+        if let f = ExportFormat(rawValue: what), let i = ExportFormat.allCases.firstIndex(of: f) {
+            let box = format.convert(format.bounds, to: nil)
+            let width = box.width / Double(format.segmentCount)
+            point = NSPoint(x: box.minX + width * (Double(i) + 0.5), y: box.midY)
+        } else {
+            let button = what == "transparent" ? transparent : cutLines
+            let box = button.convert(button.bounds, to: nil)
+            point = NSPoint(x: box.minX + 8, y: box.midY)
+        }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: nsWindow.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+            else { continue }
+            // In the queue: the control tracks the mouse in a loop of its own after the press, and takes the release from there.
+            NSApp.postEvent(event, atStart: false)
+        }
+    }
+
+    var stateForTest: String {
+        "format=\(choices.format.rawValue) scope=\(choices.scope.rawValue) cut=\(choices.cutLines) ppi=\(choices.pixelsPerInch) "
+            + "transparent=\(choices.transparent) pngRows=\(!(pngRows.first?.isHidden ?? true)) size=\(Int(frame.width))x\(Int(frame.height)) "
+            + "window=\(window.map { "\(type(of: $0)) \($0.windowNumber) \(Int($0.frame.width))x\(Int($0.frame.height))" } ?? "-")"
+    }
+    #endif
 }
 
 extension Exporter {
-    /// File › Export…: the save panel as a sheet on the window, then the files.
-    static func run(_ doc: Document, in nsWindow: NSWindow) {
+    /// File › Export…: the save panel as a sheet on the window, then the files. `scope` starts the panel on it (the
+    /// canvas's right click, Export Selection…); without it, the selection when there is one, else all the artboards.
+    static func run(_ doc: Document, in nsWindow: NSWindow, scope: ExportScope? = nil) {
         guard nsWindow.attachedSheet == nil else { return }
         doc.finishText()
         let choices = ExportChoices(doc: doc)
+        if let scope, scope != .selection || choices.hasSelection { choices.scope = scope }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [choices.format.type]
         panel.canSelectHiddenExtension = true
@@ -610,9 +699,7 @@ extension Exporter {
         panel.nameFieldLabel = String(localized: "Export As:")
         panel.prompt = String(localized: "Export")
         panel.nameFieldStringValue = Printing.jobTitle(nsWindow)
-        let accessory = NSHostingView(rootView: ExportAccessory(choices: choices))
-        accessory.sizingOptions = [.intrinsicContentSize]
-        panel.accessoryView = accessory
+        panel.accessoryView = ExportAccessoryView(choices: choices)
         choices.onFormat = { [weak panel] format in
             guard let panel else { return }
             panel.allowedContentTypes = [format.type]
