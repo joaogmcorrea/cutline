@@ -10,12 +10,13 @@ import SwiftUI
 
 /// Features marked "Experimental" in the interface: not tried on a machine yet.
 enum ExperimentalFeature: String, Codable, Hashable {
-    case tools, printBleed
+    case tools, printBleed, manualBlade
 
     var title: String {
         switch self {
         case .tools: String(localized: "Tool holder 2 and tools")
         case .printBleed: String(localized: "Print bleed")
+        case .manualBlade: String(localized: "Manual blades (Kraft, Deep-Cut, Ratchet)")
         }
     }
 }

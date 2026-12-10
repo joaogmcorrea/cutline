@@ -329,6 +329,12 @@ struct SendWindow: View {
 
     // MARK: Chosen color detail
 
+    /// How deep the blade the machine says is in the color's holder goes (a Kraft Blade: 20 or 30); the AutoBlade's
+    /// when it doesn't say.
+    private func bladeSpan(_ config: CutConfig) -> ClosedRange<Int> {
+        CutterBlade.inHolder(config.holder, answer: machine.tools)?.depthRange ?? CutSettings.bladeRange
+    }
+
     private func detail(_ line: CutLine) -> some View {
         let color = line.color
         let config = doc.config(color)
@@ -382,7 +388,7 @@ struct SendWindow: View {
                        defaultValue: defaultValue.force) { Image(.force).resizable().scaledToFit() }
                 SettingsEditor(title: "Speed", unit: "cm/s", span: 1...machine.maxSpeed, value: settings.speed,
                        defaultValue: defaultValue.speed) { Image(.speed).resizable().scaledToFit() }
-                SettingsEditor(title: "Blade", unit: "depth", span: CutSettings.bladeRange, value: settings.blade,
+                SettingsEditor(title: "Blade", unit: "depth", span: bladeSpan(config), value: settings.blade,
                        defaultValue: defaultValue.blade) { Image(.blade).resizable().scaledToFit() }
                     // Pen, foil, emboss and Heat Pen have no blade depth (the driver doesn't send it).
                     .disabled(config.tool != .blade)

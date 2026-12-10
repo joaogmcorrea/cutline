@@ -479,6 +479,13 @@ struct MainWindow: View {
         }
         // Without the title in the middle, the spacer pushes the machine and Send to the right.
         ToolbarSpacer(.flexible)
+        // The workspace (Editor/Workspaces.swift), as in Illustrator's top right, left of the machine.
+        if Workspaces.enabled {
+            ToolbarItem {
+                WorkspaceSwitcher()
+            }
+            ToolbarSpacer(.fixed)
+        }
         ToolbarItem {
             MachinePill()
         }

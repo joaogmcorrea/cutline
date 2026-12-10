@@ -518,7 +518,7 @@ final class Machine {
                 throw MachineError.choose(list)
             }
         }
-        let newOne = simulate ? Cutter.simulated(Hardware.match(target) ?? simulatedModel, log: log)
+        let newOne = simulate ? Cutter.simulated(Hardware.match(target) ?? simulatedModel, tools: Self.simulatedTools, log: log)
             : target.link == .usb ? try await Cutter.connectUSB(identifier: target.id, log: log)
             : try await Cutter.connectBluetooth(identifier: target.id, log: log)
         cutter = newOne
@@ -707,9 +707,18 @@ final class Machine {
     /// The tools in the holders (nil where the machine can't tell). CUTLINE_SIMULATE_TOOLS=2,8 pretends an answer.
     private func readTools(_ cutter: Cutter) async -> String? {
         #if DEBUG
-        if simulate { return ProcessInfo.processInfo.environment["CUTLINE_SIMULATE_TOOLS"] }
+        if simulate { return Self.simulatedTools }
         #endif
         return try? await cutter.toolSetup()
+    }
+
+    /// What the simulated machine says is in its holders (CUTLINE_SIMULATE_TOOLS, debug build only).
+    private static var simulatedTools: String? {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["CUTLINE_SIMULATE_TOOLS"]
+        #else
+        nil
+        #endif
     }
 
     private func note(_ line: String) {

@@ -60,6 +60,20 @@
 				<string>io.github.joaogmcorrea.cutline.send</string>
 			</array>
 		</dict>
+		<!-- Settings › General › Back Up Settings… (SettingsBackup.swift): a .cutlinesettings opened in the Finder asks
+		     what to restore. -->
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Cutline Settings</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>io.github.joaogmcorrea.cutline.settings</string>
+			</array>
+		</dict>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -96,6 +110,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>cutlinesend</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.joaogmcorrea.cutline.settings</string>
+			<key>UTTypeDescription</key>
+			<string>Cutline Settings</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>cutlinesettings</string>
 				</array>
 			</dict>
 		</dict>

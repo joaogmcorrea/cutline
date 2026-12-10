@@ -824,7 +824,7 @@ private struct NestSettingsView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                .help("Contour follows the sticker's outline; Rectangle goes around its box, with round corners")
+                .help("Contour follows the sticker's outline; Rectangle goes around its box")
             }
             GridRow {
                 Color.clear.frame(width: 1, height: 1)

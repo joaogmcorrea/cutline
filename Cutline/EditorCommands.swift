@@ -294,6 +294,11 @@ struct EditorCommands: Commands {
     @CommandsBuilder
     private var nsWindow: some Commands {
         CommandGroup(before: .windowArrangement) {
+            // Workspaces as in Illustrator (Editor/Workspaces.swift): its Reset replaces Reset Panel Layout below.
+            if Workspaces.enabled {
+                Menu("Workspace") { WorkspaceMenuItems() }
+                Divider()
+            }
             Toggle("Tools", isOn: $toolsVisible)
             Toggle("Control Bar", isOn: $controlBarVisible)
             Divider()
@@ -316,7 +321,9 @@ struct EditorCommands: Commands {
             // The panels as Cutline first showed them (owner's request, 23/11/2026: dragging them around since 1.7.0
             // had no way back): their order, which are open in the column and which are hidden, plus the tools and the
             // control bar.
-            Button("Reset Panel Layout") { Self.resetPanelLayout() }
+            if !Workspaces.enabled {
+                Button("Reset Panel Layout") { Self.resetPanelLayout() }
+            }
             Divider()
         }
     }

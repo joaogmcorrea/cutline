@@ -58,17 +58,22 @@ public enum CutterError: Error, Equatable, LocalizedError {
 
 /// No machine: answers like the Python driver's simulation (dry run) mode — status "ready",
 /// firmware "None " and registration marks "found". Stores nothing; the transcript stays in the `Cutter`.
+/// With `tools` ("2,4"), it also says which tools are in the holders (`Cutter.toolSetup()`); without, it doesn't answer.
 public final class SimulatedTransport: CutterTransport, @unchecked Sendable {
     public let location = "simulation"
     private let lock = NSLock()
     private var pending: Data?
+    private let tools: String?
 
-    public init() {}
+    public init(tools: String? = nil) {
+        self.tools = tools
+    }
 
     public func write(_ data: Data, timeout: TimeInterval) async throws {
         let response: Data? = switch data {
         case Data([GPGL.esc, GPGL.enq]): Data("0".utf8) + [GPGL.etx]
         case GPGL.delimit(["FG"]): Data("None ".utf8) + [GPGL.etx]
+        case Data([GPGL.esc, GPGL.nak]): tools.map { Data($0.utf8) + [GPGL.etx] }
         case _ where data.starts(with: Array("TB123".utf8)) || data.starts(with: Array("TB124".utf8))
             || data.starts(with: Array("TB23,".utf8)):
             Data("    0".utf8) + [GPGL.etx]

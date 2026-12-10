@@ -10,7 +10,7 @@ import Foundation
 nonisolated enum StickerBorderShape: String, CaseIterable, Identifiable, Sendable {
     /// Follows the sticker's outline, with round corners (an offset of it).
     case contour
-    /// A rectangle with round corners around the sticker's box.
+    /// A rectangle with square corners around the sticker's box (10/12/2026, the owner: round corners were a cut for nothing).
     case rectangle
 
     var id: Self { self }
@@ -75,7 +75,7 @@ enum StickerBorder {
             let back = CanvasObject.rotation(-first.rotation, around: first.pivot)
             let box = core.reduce(CGRect.null) { $0.union($1.shapePath.cgPath.boundingBoxOfPath.applying(back)) }
             guard !box.isNull else { return nil }
-            border = CanvasObject(shape: .rectangle(radius: d), frame: box.insetBy(dx: -d, dy: -d), strokeColor: .throughCut)
+            border = CanvasObject(shape: .rectangle(radius: 0), frame: box.insetBy(dx: -d, dy: -d), strokeColor: .throughCut)
             border.rotate(by: first.rotation, around: first.pivot)
         }
         border.strokeWidth = 0

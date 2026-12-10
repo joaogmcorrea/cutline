@@ -47,6 +47,13 @@ enum Feature: String, CaseIterable {
     // Editor/PanelLayout.swift): panels in tabs, rows that minimize, columns open or in icons, groups floating over the
     // canvas, dragged between them. Hidden, the side panel is the one before (Editor/SidePanel.swift).
     case panelDock
+    // Done on 10/12/2026, in the queue: workspaces as in Illustrator (Editor/Workspaces.swift): Window › Workspace and a
+    // switcher in the toolbar, built-in ones and the user's, Reset, Save Changes, Manage Workspaces…. On only with
+    // panelDock (`Workspaces.enabled`). Hidden, the panels have one layout, as before.
+    case workspaces
+    // Done on 10/12/2026, in the queue: Settings › General › Back Up Settings… and Restore… (SettingsBackup.swift), a
+    // .cutlinesettings file with the workspaces, My materials, the cut settings and the preferences, for a new Mac.
+    case settingsBackup
 
     /// The released ones: each release adds its features here.
     static let released: Set<Feature> = [.colorProfiles, .colorPicker, .gradients, .layerBlending, .trackEnhancing,

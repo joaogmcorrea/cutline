@@ -108,6 +108,19 @@ struct PanelLayout: Codable, Equatable {
         homes = try c.decodeIfPresent([String: UUID].self, forKey: .homes) ?? [:]
     }
 
+    /// The arrangement without the ids that change on every drag (a workspace is "modified" when this differs,
+    /// Editor/Workspaces.swift): columns, their groups' tabs, front tab, minimized and height, floating groups and where
+    /// they are, the hidden panels.
+    var arrangement: String {
+        func group(_ g: PanelGroup) -> String {
+            g.tabs.map(\.rawValue).joined(separator: "|") + ">" + g.active.rawValue + (g.minimized ? "-" : "")
+                + (g.height.map { "@\(Int($0.rounded()))" } ?? "")
+        }
+        let open = columns.map { ($0.iconized ? "i[" : "o[") + $0.groups.map(group).joined(separator: ",") + "]" }
+        let floats = floating.map { "f[\(group($0.group))@\(Int($0.x.rounded())),\(Int($0.y.rounded()))]" }
+        return (open + floats + ["h[" + hidden.map(\.rawValue).sorted().joined(separator: ",") + "]"]).joined(separator: " ")
+    }
+
     // MARK: The two starting layouts
 
     /// New installs and Window › Reset Panel Layout: Pathfinder | Offset, Links and Nest in icons; in the open column Page,
@@ -452,6 +465,15 @@ final class PanelDockStore {
 
     /// Window › Reset Panel Layout (the key itself is removed there): the standard layout.
     func reset() { layout = .standard }
+
+    /// A workspace's layout (Editor/Workspaces.swift), saved as the one every window shows.
+    func apply(_ new: PanelLayout) {
+        var new = new
+        new.normalize()
+        guard new != layout else { return }
+        layout = new
+        save()
+    }
 
     #if DEBUG
     /// CUTLINE_TEST_DOCK steps (DebugHooks.swift), one after the other.

@@ -1,6 +1,8 @@
 // Send window: tool holder (1 or 2) and tool (blade, pen, foil, emboss, Heat Pen) for each line color. Experimental:
 // only the blade in holder 1 has been tried on a machine. The driver turns holder and tool into commands
 // (CutlineKit/CutJob.swift); everything but the blade goes without the blade offset or the AutoBlade.
+// A manual blade the machine detects (Kraft, Deep-Cut, Ratchet: CutlineKit/CutterBlade.swift) gets the note to set it by hand,
+// as Studio does; experimental too, no one has cut with one yet.
 import CutlineKit
 import SwiftUI
 
@@ -29,6 +31,18 @@ extension CutTool {
     }
 }
 
+extension CutterBlade {
+    var name: String {
+        switch self {
+        case .autoBlade: String(localized: "AutoBlade")
+        case .ratchet: String(localized: "Ratchet Blade")
+        case .deepCut: String(localized: "Deep-Cut Blade")
+        case .kraft2mm: String(localized: "Kraft Blade, 2 mm")
+        case .kraft3mm: String(localized: "Kraft Blade, 3 mm")
+        }
+    }
+}
+
 enum ToolDetection {
     /// The machine's answer to "which tools are in the holders" ("2,8"), one name per holder; nil if it doesn't parse.
     /// Codes from Studio's table (Cameo 4/5, Portrait 3/4).
@@ -36,12 +50,14 @@ enum ToolDetection {
         guard let answer else { return nil }
         let codes = answer.split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces)) }
         guard !codes.isEmpty, codes.allSatisfy({ $0 != nil }) else { return nil }
-        return codes.map { name(code: $0!, on: hardware) }
+        return codes.enumerated().map { name(code: $0.element!, holder: $0.offset + 1, on: hardware) }
     }
 
-    static func name(code: Int, on hardware: Hardware) -> String {
+    static func name(code: Int, holder: Int, on hardware: Hardware) -> String {
         // On the machines that take the Heat Pen, code 8 is it (Studio calls it its foil tool).
         if code == 8, hardware.hasHeatPen { return CutTool.heatPen.name }
+        // Code 4 is the 2 mm Kraft Blade in holder 1 and the 3 mm one in holder 2.
+        if code == 4, let blade = CutterBlade(code: code, holder: holder) { return blade.name }
         return switch code {
         case 0: String(localized: "empty")
         case 1: String(localized: "Ratchet Blade")
@@ -78,6 +94,7 @@ struct ToolChoice: View {
         let config = doc.config(color)
         let model = knownModel
         let tools = CutTool.available(on: model)
+        let manualBlade = config.tool == .blade ? CutterBlade.inHolder(config.holder, answer: machine.tools).flatMap { $0.isManual ? $0 : nil } : nil
         VStack(alignment: .leading, spacing: 5) {
             LabeledContent("Tool") {
                 HStack(spacing: 8) {
@@ -102,6 +119,10 @@ struct ToolChoice: View {
                     .fixedSize()
                     if config.experimentalTool {
                         ExperimentalBadge()
+                    } else if manualBlade != nil {
+                        Text("Manual blade")
+                            .foregroundStyle(.secondary)
+                        ExperimentalBadge()
                     } else {
                         Text(machine.info?.autoblade == false ? "Manual blade" : "AutoBlade (automatic)")
                             .foregroundStyle(.secondary)
@@ -111,6 +132,14 @@ struct ToolChoice: View {
             VStack(alignment: .leading, spacing: 3) {
                 if let detected = ToolDetection.summary(machine.tools, on: machine.hardware) {
                     Text("In the machine now: \(detected)")
+                }
+                if let manualBlade, !config.experimentalTool {
+                    HStack(spacing: 4) {
+                        Text("Turn the blade by hand to \(config.settings.blade) (\(Self.depthText(config.settings.blade))) before cutting: the machine only sets the AutoBlade.")
+                        ReportProblemLink(feature: .manualBlade) {
+                            Self.manualBladeContext(doc: doc, color: color, blade: manualBlade, machine: machine)
+                        }
+                    }
                 }
                 if config.experimentalTool {
                     HStack(spacing: 4) {
@@ -139,6 +168,24 @@ struct ToolChoice: View {
             updated[keyPath: key] = value
             doc.setConfig(updated, to: color)
         })
+    }
+
+    /// A blade depth in mm (each step is 0.1 mm): 15 → "1.5 mm".
+    static func depthText(_ depth: Int) -> String {
+        (Double(depth) / 10).formatted(.number.precision(.fractionLength(1))) + " mm"
+    }
+
+    /// What goes into a report from a manual blade's "Report a Problem…" link: the machine, the blade it detected, and
+    /// the depth and offset the color is cut with.
+    static func manualBladeContext(doc: Document, color: CMYK, blade: CutterBlade, machine: Machine) -> String {
+        let config = doc.config(color), s = config.settings
+        return [
+            "### " + String(localized: "Experimental: manual blades"),
+            "- Machine: \(machine.info != nil ? machine.modelName : machine.hardware.name)",
+            "- Detected in the holders: \(machine.tools ?? "no answer")",
+            "- Holder \(config.holder): \(blade.logName) · depth \(s.blade) (set by hand) · offset FC\(blade.offset)",
+            "- \(color.summaryText) · \(config.material) · force \(s.force), speed \(s.speed), \(s.passes) pass(es)",
+        ].joined(separator: "\n")
     }
 
     /// What goes into a report from the "Report a Problem…" link: the machine, what it says is in the holders, and the

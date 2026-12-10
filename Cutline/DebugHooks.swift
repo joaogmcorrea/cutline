@@ -636,6 +636,97 @@ enum DebugHooks {
     /// panel): tab:P>… or group:P>… drag the panel or its group to join:Q[:index], row:<column>:<index>,
     /// column:<index> or float:x,y; min:P, icons:P, dock:P, front:P, hide:P, show:P, fold:P (the column with P),
     /// height:P:180 and reset (the standard layout).
+    /// Workspaces (Editor/Workspaces.swift) and the settings backup (SettingsBackup.swift), 2 s after launch; nothing is
+    /// saved (a hidden copy keeps its changes in memory, and a restore only logs what it would change).
+    /// CUTLINE_TEST_WORKSPACES="switch:cutting;dock:tab:cor>float:300,80;tools:0;switch:essentials;switch:cutting;reset;
+    /// new:Shop;save;rename:Shop>Loja;duplicate:Loja;delete:Loja" runs those steps (a workspace by its id or name; dock:
+    /// takes a CUTLINE_TEST_DOCK step; tools: and controlBar: 0 or 1) and logs the state after each ("CUTLINE_TEST
+    /// workspaces"). CUTLINE_TEST_SETTINGS_EXPORT=/x.cutlinesettings writes the backup; CUTLINE_TEST_SETTINGS_IMPORT=
+    /// /x.cutlinesettings[:replace] logs what restoring every part would change. CUTLINE_TEST_MANAGE_WORKSPACES=1 opens
+    /// Manage Workspaces on the document window. CUTLINE_TEST_RESTORE_UI=/x.cutlinesettings:/folder draws the Restore
+    /// question's checkboxes to restore.png there and logs its text.
+    static func workspacesForTest() {
+        let environment = ProcessInfo.processInfo.environment
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            let store = WorkspaceStore.shared
+            if let steps = environment["CUTLINE_TEST_WORKSPACES"] {
+                NSLog("CUTLINE_TEST workspaces start: %@", store.summary)
+                for step in steps.split(separator: ";").map(String.init) {
+                    let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+                    let verb = parts[0], arg = parts.count > 1 ? parts[1] : ""
+                    @MainActor func id(_ name: String) -> String? { store.all.first { $0.id == name || $0.name == name }?.id }
+                    switch verb {
+                    case "switch": if let id = id(arg) { store.switchTo(id) }
+                    case "dock":
+                        var layout = PanelDockStore.shared.layout
+                        PanelDockStore.run([arg], on: &layout)
+                        PanelDockStore.shared.apply(layout)
+                    case "tools": store.setBarsForTest(tools: arg == "1")
+                    case "controlBar": store.setBarsForTest(controlBar: arg == "1")
+                    case "reset": store.reset()
+                    case "save": store.saveChanges()
+                    case "new": store.create(arg)
+                    case "rename":
+                        let names = arg.split(separator: ">").map(String.init)
+                        if names.count == 2, let id = id(names[0]) {
+                            NSLog("CUTLINE_TEST workspaces rename %@: %@", step, store.rename(id, to: names[1]) ? "ok" : "refused")
+                        }
+                    case "duplicate": if let id = id(arg) { store.duplicate(id) }
+                    case "delete": if let id = id(arg) { store.delete(id) }
+                    default: NSLog("CUTLINE_TEST workspaces: unknown step %@", step)
+                    }
+                    NSLog("CUTLINE_TEST workspaces %@: %@", step, store.summary)
+                }
+            }
+            if let path = environment["CUTLINE_TEST_SETTINGS_EXPORT"] {
+                do {
+                    try SettingsBackup.write(SettingsBackup.file(), to: URL(fileURLWithPath: path))
+                    NSLog("CUTLINE_TEST settings exported to %@", path)
+                } catch {
+                    NSLog("CUTLINE_TEST settings export failed: %@", error.localizedDescription)
+                }
+            }
+            if let value = environment["CUTLINE_TEST_SETTINGS_IMPORT"] {
+                let replace = value.hasSuffix(":replace")
+                let path = replace ? String(value.dropLast(8)) : value
+                do {
+                    let file = try SettingsBackup.read(URL(fileURLWithPath: path))
+                    let counts = SettingsBackup.Part.allCases.map { "\($0)=\(SettingsBackup.count($0, in: file))" }.joined(separator: " ")
+                    let log = SettingsBackup.apply(file, parts: Set(SettingsBackup.Part.allCases), replace: replace)
+                    NSLog("CUTLINE_TEST settings import (%@): %@ | %@", counts, replace ? "replace" : "keep both", log.joined(separator: "; "))
+                } catch {
+                    NSLog("CUTLINE_TEST settings import failed: %@", error.localizedDescription)
+                }
+            }
+            if environment["CUTLINE_TEST_MANAGE_WORKSPACES"] != nil {
+                if let window = NSApp.windows.first(where: { $0.windowController?.document != nil }) { window.makeMain() }
+                WorkspaceActions.manage()
+                NSLog("CUTLINE_TEST manage workspaces open")
+            }
+            if let value = environment["CUTLINE_TEST_RESTORE_UI"], let colon = value.lastIndex(of: ":") {
+                let path = String(value[..<colon]), folder = String(value[value.index(after: colon)...])
+                do {
+                    let file = try SettingsBackup.read(URL(fileURLWithPath: path))
+                    let question = SettingsBackup.restoreAlert(file, name: URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent)
+                    // The alert's own text is drawn in layers cacheDisplay doesn't take: the checkboxes only, and the text in
+                    // the log.
+                    question.alert.layout()
+                    NSLog("CUTLINE_TEST restore question: %@ | %@", question.alert.messageText, question.alert.informativeText)
+                    if let view = question.alert.accessoryView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                        view.cacheDisplay(in: view.bounds, to: rep)
+                        try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("restore.png"))
+                        NSLog("CUTLINE_TEST restore question drawn")
+                    }
+                } catch {
+                    NSLog("CUTLINE_TEST restore question failed: %@", error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    /// CUTLINE_TEST_DOCK_GRIP_HOVER=1 shows every group's grip as if the pointer were over it (for a photo).
+    static let dockGripHover = ProcessInfo.processInfo.environment["CUTLINE_TEST_DOCK_GRIP_HOVER"] == "1"
+
     static var dockSteps: [String]? {
         guard let text = ProcessInfo.processInfo.environment["CUTLINE_TEST_DOCK"], !text.isEmpty else { return nil }
         return text.split(separator: ";").map(String.init)

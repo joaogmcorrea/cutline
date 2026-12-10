@@ -4,7 +4,7 @@ import CoreGraphics
 import Foundation
 
 /// Settings of one cut. Portrait 3/4 ranges: speed 1–30 (1–10 on the older ones),
-/// force 1–33, blade (AutoBlade) 1–10, passes 1–5.
+/// force 1–33, blade 1–10 (AutoBlade; up to 30 with a Kraft Blade, `CutterBlade.maxDepth`), passes 1–5.
 public struct CutSettings: Sendable, Hashable, Codable {
     public var speed: Int
     public var force: Int
@@ -19,7 +19,10 @@ public struct CutSettings: Sendable, Hashable, Codable {
     }
 
     public static let forceRange = 1...33
+    /// The AutoBlade's, used when the machine doesn't say which blade it has.
     public static let bladeRange = 1...10
+    /// Any blade's (`CutterBlade.maxDepth`): what a cut accepts.
+    public static let anyBladeRange = 1...30
     public static let passesRange = 1...5
 }
 
@@ -135,8 +138,8 @@ extension Cutter {
         guard CutSettings.forceRange.contains(settings.force) else {
             throw CutterError.invalidSettings(localized("Force must be between 1 and 33."))
         }
-        guard CutSettings.bladeRange.contains(settings.blade) else {
-            throw CutterError.invalidSettings(localized("Blade must be between 1 and 10."))
+        guard CutSettings.anyBladeRange.contains(settings.blade) else {
+            throw CutterError.invalidSettings(localized("Blade must be between 1 and 30."))
         }
         guard CutSettings.passesRange.contains(settings.passes) else {
             throw CutterError.invalidSettings(localized("Passes must be between 1 and 5."))

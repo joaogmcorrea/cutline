@@ -186,9 +186,10 @@ public actor Cutter {
         self.log = log
     }
 
-    /// No machine: records the commands that would be sent.
-    public static func simulated(_ hardware: Hardware, log: @escaping @Sendable (String) -> Void = { _ in }) -> Cutter {
-        Cutter(transport: SimulatedTransport(), hardware: hardware, log: log)
+    /// No machine: records the commands that would be sent. `tools`: what it says is in the holders ("2,4").
+    public static func simulated(_ hardware: Hardware, tools: String? = nil,
+                                 log: @escaping @Sendable (String) -> Void = { _ in }) -> Cutter {
+        Cutter(transport: SimulatedTransport(tools: tools), hardware: hardware, log: log)
     }
 
     /// Looks for cutters in range, without connecting (for the user to choose when there's more than one).
@@ -666,6 +667,10 @@ public actor Cutter {
         }
         if hardware.hasTwoTools { try await send(tool.select) }
         log("tool holder: \(o.toolholder)")
+        // The blade the machine says it has: a Kraft Blade is cut with its own offset, as in Studio.
+        let blade = o.pen ? nil : currentTool.flatMap { CutterBlade(code: $0, holder: o.toolholder) }
+        let bladeDiameter = blade?.offsetMM ?? o.bladeDiameter
+        if let blade { log("blade in the holder: \(blade.logName)") }
 
         // Sharp corners: start and end go in tenths of a millimeter, not in SU.
         let sharpen = o.pen
@@ -694,7 +699,7 @@ public actor Cutter {
                 try await send(tool.pressure(value))
                 try await send(GPGL.acceleration(3))
             }
-            try await send(tool.cutterOffset(xmm: o.pen ? 0 : o.bladeDiameter, ymm: 0.05))
+            try await send(tool.cutterOffset(xmm: o.pen ? 0 : bladeDiameter, ymm: 0.05))
         } else {
             if let speed = o.speed {
                 let value = max(1, min(10, speed))
@@ -713,16 +718,19 @@ public actor Cutter {
                 try await send(sharpen)
                 if !o.pen {
                     try await send([tool.cutterOffset(xmm: 0, ymm: 0.05),
-                                    tool.cutterOffset(xmm: o.bladeDiameter, ymm: 0.05)])
+                                    tool.cutterOffset(xmm: bladeDiameter, ymm: 0.05)])
                 }
             } else {
                 // Diameter of the circle that reorients the blade at corners (0 for a pen).
-                try await send(o.pen ? "FC0" : "FC\(GPGL.su(mm: o.bladeDiameter))")
+                try await send(o.pen ? "FC0" : "FC\(GPGL.su(mm: bladeDiameter))")
             }
         }
 
         if hardware.isCameo3On, o.autoblade, let depth = o.depth {
-            if let current = currentTool, current != Self.toolAutoblade, current != Self.toolEmpty {
+            if let blade, blade.isManual {
+                // Studio sends the depth only to the AutoBlade; the others are turned by hand.
+                log("Manual blade (\(blade.logName)): set it by hand to \(depth). Blade not set.")
+            } else if let current = currentTool, current != Self.toolAutoblade, current != Self.toolEmpty {
                 log("Expected an AutoBlade, found tool \(current). Blade not set.")
             } else if o.toolholder != 1, !hardware.hasTwoTools {
                 // On the Cameo 3/4/5 Studio sends `TF<depth>,2` for an AutoBlade in holder 2 (seen with REA, 05/11/2026).

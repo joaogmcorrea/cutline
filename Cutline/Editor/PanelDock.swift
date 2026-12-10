@@ -1,7 +1,7 @@
 // The side panels as Illustrator's docks (owner's request, 09/12/2026; Feature.panelDock, until then SidePanel.swift):
 // columns on the right, open or in icons (» / « at the top); in each, groups of panels in tabs, one group per row, a row
 // minimized to its tabs (its arrow or a double click on a tab); groups floating over the canvas. A tab (or an icon) drags
-// one panel, the empty part of a tab bar (or a block's grip) the whole group: into another group's tabs, between two
+// one panel, the empty part of a tab bar (or a group's grip) the whole group: into another group's tabs, between two
 // rows, to the edge of a column (a new column) or over the canvas (floating). The layout is in PanelLayout.swift.
 import SwiftUI
 
@@ -23,6 +23,8 @@ struct PanelDock: View {
     @State private var frames = DockFrames()
     /// The icon under the pointer and the one whose rich tip shows beside the column (Nest, Offset, Artboards).
     @State private var hoveredIcon: Panel?
+    /// The group whose grip shows (the pointer over the gap above its icons, or over a floating group's tab bar).
+    @State private var hoveredGrip: UUID?
     @State private var tip: Panel?
     @State private var tipTimer: Task<Void, Never>?
     /// The row a click just opened from minimized (the double click's second click doesn't minimize it again).
@@ -212,8 +214,8 @@ struct PanelDock: View {
                 .help(group.minimized ? "Expand Group" as LocalizedStringKey : "Minimize Group")
             }
             if place == .floating {
-                Grip(vertical: true)
-                    .frame(width: 14, height: 20)
+                Grip(vertical: true, hovered: gripShown(group.id), line: false)
+                    .frame(width: 12, height: 20)
                     .contentShape(Rectangle())
                     .pointerStyle(.grabIdle)
                     .gesture(dragGesture(.group(group.id), group: group, place: place))
@@ -247,6 +249,18 @@ struct PanelDock: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
             frames.tabBars[DockKey(place: place, group: group.id)] = $0
         }
+        .onHover { inside in if place == .floating { hoverGrip(group.id, inside) } }
+    }
+
+    private func gripShown(_ id: UUID) -> Bool {
+        #if DEBUG
+        if DebugHooks.dockGripHover { return true }
+        #endif
+        return hoveredGrip == id || drag?.piece == .group(id)
+    }
+
+    private func hoverGrip(_ id: UUID, _ inside: Bool) {
+        if inside { hoveredGrip = id } else if hoveredGrip == id { hoveredGrip = nil }
     }
 
     private func tab(_ panel: Panel, group: PanelGroup, active: Panel, many: Bool, place: DockPlace) -> some View {
@@ -353,8 +367,8 @@ struct PanelDock: View {
             .help("Expand this column")
             // Many blocks scroll (the column stops at the bottom of the window).
             ScrollView {
-                VStack(spacing: 2) {
-                    ForEach(groups) { group in iconBlock(group) }
+                VStack(spacing: 0) {
+                    ForEach(groups) { group in iconBlock(group, first: group.id == groups.first?.id) }
                 }
             }
             .scrollIndicators(.never)
@@ -367,21 +381,30 @@ struct PanelDock: View {
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
     }
 
-    /// A group in an icon column: its grip (drags the group) and its icons (each opens the group beside the column, that
-    /// tab in front).
-    private func iconBlock(_ group: PanelGroup) -> some View {
+    /// A group in an icon column: the gap above it, with a faint line between groups and the grip while the pointer is
+    /// there (it drags the whole group), and its icons (each opens the group beside the column, that tab in front;
+    /// dragging one moves that panel).
+    private func iconBlock(_ group: PanelGroup, first: Bool) -> some View {
         VStack(spacing: 0) {
-            Grip(vertical: false)
-                .frame(width: 32, height: 9)
+            Grip(vertical: false, hovered: gripShown(group.id), line: !first)
+                .frame(width: SidePanel.stripWidth - 10, height: Self.iconGap)
                 .contentShape(Rectangle())
+                .onHover { hoverGrip(group.id, $0) }
                 .pointerStyle(.grabIdle)
                 .gesture(dragGesture(.group(group.id), group: group, place: .icons))
                 .help("Drag to move the group")
-            ForEach(group.shownTabs) { panel in icon(panel, group: group) }
+            // The same gap between the icons of one group as between groups (the owner, 10/12/2026): the column reads
+            // evenly, and the group shows in its card once an icon is clicked.
+            VStack(spacing: Self.iconGap) {
+                ForEach(group.shownTabs) { panel in icon(panel, group: group) }
+            }
         }
         .opacity(drag?.piece == .group(group.id) ? 0.45 : 1)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { blockFrames[group.id] = $0 }
     }
+
+    /// The space between two icons of the column (above a group's first icon, it drags the group).
+    private static let iconGap = 10.0
 
     private func icon(_ panel: Panel, group: PanelGroup) -> some View {
         let lit = flyout == group.id && group.shownActive == panel
@@ -807,21 +830,31 @@ private struct DockColumnLayout: Layout {
     }
 }
 
-/// The dotted grip of a group (on top of a block of icons, on the left of a floating group's tabs).
+/// A group's grip (the owner's choice, 10/12/2026: option A, faint). At rest, a faint line between two groups of icons
+/// (none above the first, nothing beside a floating group's tabs); with the pointer there, two short hairlines, across
+/// above the icons, upright on the left of the tabs.
 private struct Grip: View {
     let vertical: Bool
+    let hovered: Bool
+    let line: Bool
 
     var body: some View {
         Canvas { context, size in
-            let (columns, rows) = vertical ? (2, 4) : (5, 2)
-            let step = 4.0
-            let left = (size.width - Double(columns - 1) * step) / 2, top = (size.height - Double(rows - 1) * step) / 2
-            for i in 0..<columns {
-                for j in 0..<rows {
-                    let dot = CGRect(x: left + Double(i) * step - 1, y: top + Double(j) * step - 1, width: 2, height: 2)
-                    context.fill(Path(ellipseIn: dot), with: .style(.secondary))
+            if hovered {
+                let length = vertical ? 10.0 : 16.0, gap = 3.0
+                for i in 0..<2 {
+                    let offset = Double(i) * gap - gap / 2
+                    let mark = vertical
+                        ? CGRect(x: size.width / 2 + offset - 0.25, y: (size.height - length) / 2, width: 0.5, height: length)
+                        : CGRect(x: (size.width - length) / 2, y: size.height / 2 + offset - 0.25, width: length, height: 0.5)
+                    context.fill(Path(mark), with: .color(.primary.opacity(0.35)))
                 }
+            } else if line {
+                let length = 28.0
+                let mark = CGRect(x: (size.width - length) / 2, y: size.height / 2 - 0.25, width: length, height: 0.5)
+                context.fill(Path(mark), with: .color(.primary.opacity(0.14)))
             }
         }
+        .animation(.easeOut(duration: 0.12), value: hovered)
     }
 }

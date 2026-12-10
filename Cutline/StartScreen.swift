@@ -56,6 +56,9 @@ enum StartScreen {
                         NSApp.presentError(error)
                     }
                 }
+            } else if kind.conforms(to: .cutlineSettings) {
+                // A settings backup (SettingsBackup.swift): asks what to restore.
+                if Feature.settingsBackup.isOn { SettingsBackup.restore(from: url) }
             } else if kind.conforms(to: .illustratorSend) {
                 newDocument(.illustrator(url))
             } else {
@@ -90,6 +93,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         RecentFiles.start()
         ReleaseNotes.showIfUpdated()
+        #if DEBUG
+        DebugHooks.workspacesForTest()
+        #endif
     }
 
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool { !StartScreen.enabled }

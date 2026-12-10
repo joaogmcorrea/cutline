@@ -133,6 +133,71 @@
         }
       }
     },
+    "Blade must be between 1 and 30." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuchilla debe estar entre 1 y 30."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lâmina deve ficar entre 1 e 30."
+          }
+        }
+      }
+    },
+    "Experimental: manual blades" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental: cuchillas manuales"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental: lâminas manuais"
+          }
+        }
+      }
+    },
+    "Kraft Blade, 2 mm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchilla Kraft, 2 mm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lâmina Kraft, 2 mm"
+          }
+        }
+      }
+    },
+    "Kraft Blade, 3 mm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchilla Kraft, 3 mm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lâmina Kraft, 3 mm"
+          }
+        }
+      }
+    },
     "Leaves out points that move a line less than this. %@ changes nothing the machine can draw; more sends less data, which helps long jobs over Bluetooth." : {
       "localizations" : {
         "es" : {
@@ -145,6 +210,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deixa de fora os pontos que mexem na linha menos que isso. %@ não muda nada que a máquina consiga desenhar; mais que isso manda menos dados, o que ajuda os trabalhos longos pelo Bluetooth."
+          }
+        }
+      }
+    },
+    "Manual blades (Kraft, Deep-Cut, Ratchet)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchillas manuales (Kraft, Deep-Cut, Ratchet)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lâminas manuais (Kraft, Deep-Cut, Ratchet)"
           }
         }
       }
@@ -177,6 +258,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simplificar caminhos"
+          }
+        }
+      }
+    },
+    "Turn the blade by hand to %lld (%@) before cutting: the machine only sets the AutoBlade." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gira la cuchilla a mano hasta %lld (%@) antes de cortar: la máquina solo ajusta la AutoBlade."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gire a lâmina à mão até %lld (%@) antes de cortar: a máquina só ajusta a AutoBlade."
           }
         }
       }
@@ -22706,18 +22803,18 @@
         }
       }
     },
-    "Contour follows the sticker's outline; Rectangle goes around its box, with round corners" : {
+    "Contour follows the sticker's outline; Rectangle goes around its box" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contorno sigue la forma del sticker; Rectángulo va alrededor de su caja, con esquinas redondeadas"
+            "value" : "Contorno sigue la forma del sticker; Rectángulo va alrededor de su caja"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contorno segue a forma do adesivo; Retângulo vai em volta da caixa dele, com cantos arredondados"
+            "value" : "Contorno segue a forma do adesivo; Retângulo vai em volta da caixa dele"
           }
         }
       }
@@ -23182,6 +23279,652 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar seleção…"
+          }
+        }
+      }
+    },
+    "Workspace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço de trabalho"
+          }
+        }
+      }
+    },
+    "Essentials" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esenciales"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essenciais"
+          }
+        }
+      }
+    },
+    "Compact" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compacto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compacto"
+          }
+        }
+      }
+    },
+    "My Workspace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi espacio de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meu espaço de trabalho"
+          }
+        }
+      }
+    },
+    "%@ Copy" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ copia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cópia"
+          }
+        }
+      }
+    },
+    "%@ (Modified)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (modificado)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (modificado)"
+          }
+        }
+      }
+    },
+    "New Workspace…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo espacio de trabajo…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo espaço de trabalho…"
+          }
+        }
+      }
+    },
+    "Save Changes to “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar cambios en “%@”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar alterações em “%@”"
+          }
+        }
+      }
+    },
+    "Reset “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer “%@”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir “%@”"
+          }
+        }
+      }
+    },
+    "Manage Workspaces…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar espacios de trabajo…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciar espaços de trabalho…"
+          }
+        }
+      }
+    },
+    "Manage Workspaces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar espacios de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciar espaços de trabalho"
+          }
+        }
+      }
+    },
+    "Workspace: the arrangement of the panels, Tools and the Control Bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio de trabajo: la disposición de los paneles, las Herramientas y la Barra de control"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço de trabalho: a disposição dos painéis, das Ferramentas e da Barra de controle"
+          }
+        }
+      }
+    },
+    "New Workspace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo espacio de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo espaço de trabalho"
+          }
+        }
+      }
+    },
+    "Saves the panels as they are now, with Tools and the Control Bar, under this name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda los paneles como están ahora, con las Herramientas y la Barra de control, con este nombre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda os painéis como estão agora, com as Ferramentas e a Barra de controle, com este nome."
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar"
+          }
+        }
+      }
+    },
+    "“%@” is the name of a built-in workspace. Choose another name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” es el nombre de un espacio de trabajo de la app. Elige otro nombre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” é o nome de um espaço de trabalho do app. Escolha outro nome."
+          }
+        }
+      }
+    },
+    "A workspace named “%@” already exists. Replace it?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya existe un espacio de trabajo llamado “%@”. ¿Reemplazarlo?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já existe um espaço de trabalho chamado “%@”. Substituir?"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substituir"
+          }
+        }
+      }
+    },
+    "Keep Both" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar ambos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter os dois"
+          }
+        }
+      }
+    },
+    "This file has no workspaces." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no tiene espacios de trabajo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo não tem espaços de trabalho."
+          }
+        }
+      }
+    },
+    "Some workspaces have names already in use." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos espacios de trabajo tienen nombres que ya existen aquí."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns espaços de trabalho têm nomes que já existem aqui."
+          }
+        }
+      }
+    },
+    "Keep Both brings them in with a number after the name; Replace changes yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar ambos los trae con un número después del nombre; Reemplazar cambia los tuyos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter os dois traz os novos com um número depois do nome; Substituir troca os seus."
+          }
+        }
+      }
+    },
+    "Built-in workspaces can't be renamed or deleted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los espacios de trabajo de la app no se pueden renombrar ni eliminar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os espaços de trabalho do app não podem ser renomeados nem apagados."
+          }
+        }
+      }
+    },
+    "The active workspace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El espacio de trabajo activo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O espaço de trabalho ativo"
+          }
+        }
+      }
+    },
+    "This file isn’t a Cutline settings backup." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no es una copia de seguridad de los ajustes de Cutline."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo não é um backup dos ajustes do Cutline."
+          }
+        }
+      }
+    },
+    "This file was made by a newer version of Cutline (%@). Update Cutline and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo se hizo con una versión más nueva de Cutline (%@). Actualiza Cutline e inténtalo de nuevo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo foi feito por uma versão mais nova do Cutline (%@). Atualize o Cutline e tente de novo."
+          }
+        }
+      }
+    },
+    "Cutline Settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de Cutline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes do Cutline"
+          }
+        }
+      }
+    },
+    "Restore settings from “%@”?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restaurar los ajustes de “%@”?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar os ajustes de “%@”?"
+          }
+        }
+      }
+    },
+    "Made with Cutline %@ on %@. The preferences you check replace this Mac’s; workspaces and materials join the ones here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho con Cutline %@ el %@. Las preferencias marcadas reemplazan las de este Mac; los espacios de trabajo y los materiales se suman a los de aquí."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feito no Cutline %@ em %@. As preferências marcadas substituem as deste Mac; espaços de trabalho e materiais se somam aos daqui."
+          }
+        }
+      }
+    },
+    "Workspaces (%lld)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacios de trabajo (%lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaços de trabalho (%lld)"
+          }
+        }
+      }
+    },
+    "My Materials (%lld)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis materiales (%lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meus materiais (%lld)"
+          }
+        }
+      }
+    },
+    "Cut Settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes de corte"
+          }
+        }
+      }
+    },
+    "Preferences (%lld)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferencias (%lld)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferências (%lld)"
+          }
+        }
+      }
+    },
+    "When a name is already in use:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el nombre ya existe:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o nome já existe:"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        }
+      }
+    },
+    "Backup:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de seguridad:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup:"
+          }
+        }
+      }
+    },
+    "Back Up Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer copia de los ajustes…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer backup dos ajustes…"
+          }
+        }
+      }
+    },
+    "Restore…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar…"
+          }
+        }
+      }
+    },
+    "A file with your workspaces, materials, cut settings and preferences. Keep it in iCloud Drive or on a drive to bring them to another Mac." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo con tus espacios de trabajo, materiales, ajustes de corte y preferencias. Guárdalo en iCloud Drive o en un disco para llevarlo todo a otro Mac."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um arquivo com seus espaços de trabalho, materiais, ajustes de corte e preferências. Guarde no iCloud Drive ou num disco para levar tudo a outro Mac."
+          }
+        }
+      }
+    },
+    "Cutting (workspace)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corte"
           }
         }
       }

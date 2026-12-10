@@ -29,8 +29,15 @@ final class GlobalSettings {
         var config: CutConfig
     }
 
-    private init() {
+    private init() { load() }
+
+    /// From the preferences again (Settings › General › Restore…, SettingsBackup.swift).
+    func reload() { load() }
+
+    private func load() {
         let defaults = UserDefaults.standard
+        byColor = [:]
+        materials = []
         if let payload = defaults.data(forKey: Self.colorsKey),
            let list = try? JSONDecoder().decode([SavedColor].self, from: payload) {
             byColor = Dictionary(list.map { ($0.color, $0.config) }, uniquingKeysWith: { _, last in last })

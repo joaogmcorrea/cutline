@@ -426,6 +426,17 @@ private struct GeneralSettings: View {
                     .fixedSize()
                     .help("Rulers, position and size, margins and the other lengths. Documents always store millimeters.")
                 }
+                if Feature.settingsBackup.isOn {
+                    SettingsRow("Backup:") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                Button("Back Up Settings…") { SettingsBackup.backUp() }
+                                Button("Restore…") { SettingsBackup.chooseAndRestore() }
+                            }
+                            SettingsNote("A file with your workspaces, materials, cut settings and preferences. Keep it in iCloud Drive or on a drive to bring them to another Mac.")
+                        }
+                    }
+                }
                 if Feature.googleFonts.isOn {
                     SettingsRow("Fonts:") {
                         VStack(alignment: .leading, spacing: 8) {
