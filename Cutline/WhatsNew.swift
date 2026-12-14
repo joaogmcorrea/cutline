@@ -59,6 +59,29 @@ struct WhatsNew {
     /// Newest first.
     static let all: [WhatsNew] = [
         WhatsNew(
+            version: "1.11",
+            summary: "Cutline 1.11 brings the Knife and Eraser, panels and workspaces like Illustrator, and Don’t Cut.",
+            slides: [],
+            items: [
+                Item(id: 0, icon: .toolKnife, title: "Knife and Eraser",
+                     text: "Hold the Eraser in the tools to find the Knife. Drag the Knife across a shape to split it, or drag the Eraser to rub part of it away.",
+                     needs: .knifeEraser),
+                Item(id: 1, icon: .panelMenu, title: "Panels and workspaces",
+                     text: "Drag the side panels into tabs, rows and columns, or let a group float over the canvas. Window › Workspace saves each arrangement.",
+                     needs: .panelDock),
+                Item(id: 2, icon: .noCut, title: "Don’t Cut",
+                     text: "Right-click a shape and choose Don’t Cut. It stays in the drawing and the print, and the machine leaves it out.",
+                     needs: .dontCut),
+                Item(id: 3, icon: .settingsTabMachine, title: "Cleaner cuts",
+                     text: "Lines on top of each other in one color are cut once, and a shape with a wide printed stroke is cut along the stroke’s outer edge.",
+                     needs: .overlapCutOnce),
+                Item(id: 4, icon: .settingsTabGeneral, title: "Back up your settings",
+                     text: "Settings › General › Back Up Settings… saves your workspaces, materials and preferences in one file to restore on another Mac.",
+                     needs: .settingsBackup),
+            ],
+            notes: URL(string: "https://github.com/joaogmcorrea/cutline/releases/tag/v1.11.0")!
+        ),
+        WhatsNew(
             version: "1.9",
             summary: "Cutline 1.9 brings Tiling and Export to PDF, SVG and PNG.",
             slides: [

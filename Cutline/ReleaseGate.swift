@@ -59,7 +59,10 @@ enum Feature: String, CaseIterable {
     static let released: Set<Feature> = [.colorProfiles, .colorPicker, .gradients, .layerBlending, .trackEnhancing,
                                           .typeOnPath, .linkedImages, .googleFonts, .grid, .nesting, .betaProgram,
                                           // 1.10.0 (10/12/2026)
-                                          .cutQueue, .skipObjects, .simplifyPaths, .stickerBorders]
+                                          .cutQueue, .skipObjects, .simplifyPaths, .stickerBorders,
+                                          // 1.11.0
+                                          .knifeEraser, .spaceZoom, .dontCut, .printedStrokeCut, .strokeColorBar,
+                                          .overlapCutOnce, .panelDock, .workspaces, .settingsBackup]
 
     /// Shown in the app: released, or every feature on a Mac that asked to preview them.
     var isOn: Bool { Self.released.contains(self) || Self.previewAll }

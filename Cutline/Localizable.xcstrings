@@ -23928,6 +23928,182 @@
           }
         }
       }
+    },
+    "Cutline 1.11 brings the Knife and Eraser, panels and workspaces like Illustrator, and Don’t Cut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutline 1.11 trae el Cuchillo y el Borrador, paneles y espacios de trabajo como en Illustrator y No cortar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Cutline 1.11 traz a Faca e a Borracha, painéis e espaços de trabalho como no Illustrator e o Não cortar."
+          }
+        }
+      }
+    },
+    "Knife and Eraser" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuchillo y Borrador"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faca e Borracha"
+          }
+        }
+      }
+    },
+    "Hold the Eraser in the tools to find the Knife. Drag the Knife across a shape to split it, or drag the Eraser to rub part of it away." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado el Borrador en las herramientas para encontrar el Cuchillo. Arrastra el Cuchillo sobre una forma para dividirla, o arrastra el Borrador para borrar una parte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure a Borracha nas ferramentas para achar a Faca. Arraste a Faca sobre uma forma para dividi-la, ou arraste a Borracha para apagar uma parte dela."
+          }
+        }
+      }
+    },
+    "Panels and workspaces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paneles y espacios de trabajo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painéis e espaços de trabalho"
+          }
+        }
+      }
+    },
+    "Drag the side panels into tabs, rows and columns, or let a group float over the canvas. Window › Workspace saves each arrangement." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra los paneles laterales a pestañas, filas y columnas, o deja un grupo flotando sobre el lienzo. Ventana › Espacio de trabajo guarda cada disposición."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste os painéis laterais para abas, linhas e colunas, ou deixe um grupo solto sobre a tela. Janela › Espaço de trabalho guarda cada arranjo."
+          }
+        }
+      }
+    },
+    "Don’t Cut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cortar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não cortar"
+          }
+        }
+      }
+    },
+    "Right-click a shape and choose Don’t Cut. It stays in the drawing and the print, and the machine leaves it out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic derecho en una forma y elige No cortar. Se queda en el dibujo y en la impresión, y la máquina la deja fuera."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique com o botão direito numa forma e escolha Não cortar. Ela fica no desenho e na impressão, e a máquina a deixa de fora."
+          }
+        }
+      }
+    },
+    "Cleaner cuts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortes más limpios"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cortes mais limpos"
+          }
+        }
+      }
+    },
+    "Lines on top of each other in one color are cut once, and a shape with a wide printed stroke is cut along the stroke’s outer edge." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas superpuestas del mismo color se cortan una sola vez, y una forma con un trazo impreso ancho se corta por el borde exterior del trazo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linhas sobrepostas da mesma cor são cortadas uma vez, e uma forma com traço impresso largo é cortada pela borda de fora do traço."
+          }
+        }
+      }
+    },
+    "Back up your settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz una copia de tus ajustes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça backup dos ajustes"
+          }
+        }
+      }
+    },
+    "Settings › General › Back Up Settings… saves your workspaces, materials and preferences in one file to restore on another Mac." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes › General › Hacer copia de los ajustes… guarda tus espacios de trabajo, materiales y preferencias en un archivo para restaurarlo en otro Mac."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes › Geral › Fazer backup dos ajustes… guarda seus espaços de trabalho, materiais e preferências num arquivo para restaurar em outro Mac."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
