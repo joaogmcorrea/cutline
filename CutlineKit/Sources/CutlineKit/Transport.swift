@@ -33,7 +33,7 @@ public enum CutterError: Error, Equatable, LocalizedError {
     /// The person stopped the job (Stop).
     case stopped
     /// The planned Bluetooth break (`Cutter.bluetoothBreakBytes`): the machine finished the paths up to this point and
-    /// waits; the app connects again and goes on from here.
+    /// waits with the tool at the origin; the app connects again and goes on from here.
     case plannedBreak(CutCheckpoint)
 
     public var errorDescription: String? {

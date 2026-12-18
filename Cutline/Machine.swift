@@ -453,8 +453,9 @@ final class Machine {
         return true
     }
 
-    /// The planned Bluetooth break: the machine finished the paths up to the break and waits, the mat where it is.
-    /// Drops the connection, connects to the same machine again and reads it, for the cut to go on.
+    /// The planned Bluetooth break: the machine finished the paths up to the break and waits, the tool back at the
+    /// origin and the mat where it is. Drops the connection, connects to the same machine again and reads it, for the
+    /// cut to go on.
     private func renewBluetooth(_ id: Job.ID) async throws -> (Cutter, MachineInfo) {
         display(String(localized: "Renewing the Bluetooth connection…"), id)
         note("planned Bluetooth break: connecting again")

@@ -140,6 +140,18 @@ final class NestSession {
     private(set) var onArtboard: [Int] = []
     /// How long the last nest took (s), for the tests.
     @ObservationIgnored private(set) var lastDuration = 0.0
+    /// What the search did after the last nest (`Feature.nestSearch`), for the tests.
+    @ObservationIgnored private(set) var lastSearch = "off"
+    /// The nest's result while the search keeps it off the preview (`search(after:)`); a newer change drops it.
+    @ObservationIgnored private var heldBack: (result: NestResult, refs: [(design: Int, index: Int)], added: [Int])?
+    /// Apply was asked for while the preview of the settings in the panel was still held back: it runs when that
+    /// preview shows, so what is kept is never the preview of the settings before. A newer change drops it.
+    @ObservationIgnored private var applyWhenShown = false
+    /// How long the nest's result waits for the search before it shows, ms. Measured on an M4 Pro (15/12/2026): the
+    /// search ends in 0.30 s with one design, 0.35 s with twelve pieces already placed at several turns, and up to
+    /// 0.6 s with six designs, so there the preview changes once. A slower Mac, or more designs, shows the nest's
+    /// result first.
+    private static let searchGrace = 1000
 
     @ObservationIgnored private let before: Snapshot
     @ObservationIgnored private var shapes: [NestShape] = []
@@ -359,6 +371,8 @@ final class NestSession {
 
     func schedule(immediately: Bool = false) {
         task?.cancel()
+        heldBack = nil
+        applyWhenShown = false
         working = true
         let base = designs.map(\.quantity)
         let shapes = shapes, settings = settings, first = firstSheet, pieceItems = pieceItems, templates = templateShape, fill = fill
@@ -377,11 +391,103 @@ final class NestSession {
             }.value
             guard let self, !Task.isCancelled, var (result, refs, added) = outcome else { return }
             self.lastDuration = Date().timeIntervalSince(start)
+            self.lastSearch = "off"
+            if Feature.nestSearch.isOn,
+               await self.search(after: result, refs, added, base: base, fill: fill, shapes: shapes, pieceItems: pieceItems,
+                                 templates: templates, first: first, extra: extra, settings: settings) { return }
             for d in self.designs.indices { self.designs[d].fillCopies = added[d] }
             self.fitQuantities(&result, refs)
             self.show(result, refs: refs)
             self.working = false
         }
+    }
+
+    /// The search (`Feature.nestSearch`, Model/NestSearch.swift), after the nest's own result: whole sheets laid out and
+    /// compared. The nest's result shows only if the search is still going after `searchGrace` (the usual search ends
+    /// before that, so the preview changes once, to the search's result); a longer search changes it again when it ends
+    /// with something better. `working` stays on until then. Until it shows, the nest's result is `heldBack`, and an
+    /// Apply waits for the preview (`applyWhenShown`). False when there was nothing to search (the caller shows the
+    /// nest's result, as always); true when it showed a result, or was cancelled by a newer change.
+    private func search(after result: NestResult, _ refs: [(design: Int, index: Int)], _ added: [Int], base: [Int], fill: Bool,
+                        shapes: [NestShape], pieceItems: [[NestItem]], templates: [Int], first: NestSheet, extra: NestSheet?,
+                        settings: NestSettings) async -> Bool {
+        guard NestSearch.hasChoices(Self.items(base, pieceItems, templates).items, fill: fill, settings: settings) else {
+            lastSearch = "nothing to choose"
+            return false
+        }
+        lastSearch = "running"
+        heldBack = (result, refs, added)
+        let start = Date()
+        let searching = Task.detached(priority: .userInitiated) { () -> NestSearch.Outcome? in
+            guard fill else {
+                let (items, _) = Self.items(base, pieceItems, templates)
+                return NestSearch.nest(shapes: shapes, items: items, first: first, extra: extra, settings: settings)
+            }
+            // Of each design, the pieces asked for, and the ones already there beyond them (the first copies are those).
+            let pieces = Self.items(base, pieceItems, templates).items
+            var asked: [[NestItem]] = [], next = 0
+            for quantity in base {
+                asked.append(Array(pieces[next..<(next + quantity)]))
+                next += quantity
+            }
+            let spare = base.indices.map { Array(pieceItems[$0].dropFirst(base[$0])) }
+            return NestSearch.fill(shapes: shapes, pieces: asked, spare: spare, designs: templates, first: first, extra: extra,
+                                   settings: settings)
+        }
+        let reveal = Task { [weak self] () -> Bool in
+            try? await Task.sleep(for: .milliseconds(Self.searchGrace))
+            guard !Task.isCancelled, let self else { return false }
+            let shown = self.showHeldBack()
+            self.applyIfAsked()
+            return shown
+        }
+        // A detached task doesn't hear this one's cancellation by itself.
+        let found = await withTaskCancellationHandler {
+            await searching.value
+        } onCancel: {
+            searching.cancel()
+            reveal.cancel()
+        }
+        reveal.cancel()
+        let shown = await reveal.value
+        guard !Task.isCancelled else { return true }
+        if let found, found.better {
+            heldBack = nil
+            let (_, newRefs) = Self.items(zip(base, found.added).map(+), pieceItems, templates)
+            present(found.result, fill ? newRefs : refs, fill ? found.added : added)
+        } else {
+            showHeldBack()
+        }
+        let stats = found.map { " · \($0.stats.sheets) sheets · \($0.stats.work / 1_000_000)M words · \($0.stats.end.rawValue)" } ?? ""
+        let verdict = found.map { $0.better ? "better" : "nothing better" } ?? "gave up"
+        lastSearch = verdict + String(format: " · %.2f s", Date().timeIntervalSince(start)) + stats
+            + (shown ? " · the nest's result showed first" : "")
+        working = false
+        applyIfAsked()
+        return true
+    }
+
+    /// The Apply that was waiting for the preview (`applyWhenShown`), now that it shows.
+    private func applyIfAsked() {
+        guard applyWhenShown else { return }
+        applyWhenShown = false
+        apply()
+    }
+
+    /// The nest's result the search was keeping off the preview, onto the document. False when there was none.
+    @discardableResult private func showHeldBack() -> Bool {
+        guard let held = heldBack else { return false }
+        heldBack = nil
+        present(held.result, held.refs, held.added)
+        return true
+    }
+
+    /// A result onto the document: the copies that fill, the quantities that fit, the preview.
+    private func present(_ result: NestResult, _ refs: [(design: Int, index: Int)], _ added: [Int]) {
+        var result = result
+        for d in designs.indices { designs[d].fillCopies = added[d] }
+        fitQuantities(&result, refs)
+        show(result, refs: refs)
     }
 
     /// How many copies of each design fill the artboard after the pieces asked for (none when those already overflow it).
@@ -525,6 +631,12 @@ final class NestSession {
     /// Keeps the result: one undo step back to before.
     func apply() {
         guard let doc else { return end() }
+        // With the search on, the preview of the settings in the panel may still be on its way (`search(after:)`), at
+        // most `searchGrace` away: Apply keeps that one, as soon as it shows.
+        if heldBack != nil {
+            applyWhenShown = true
+            return
+        }
         task?.cancel()
         let objects = doc.objects, artboards = doc.artboards
         restore(doc, selection: false)
@@ -558,6 +670,8 @@ final class NestSession {
 
     func cancel() {
         task?.cancel()
+        heldBack = nil
+        applyWhenShown = false
         if let doc { restore(doc, selection: true) }
         end()
     }

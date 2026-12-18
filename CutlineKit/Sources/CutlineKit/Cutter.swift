@@ -152,8 +152,8 @@ public actor Cutter {
     /// 266,878, 266,820 and 219,896 bytes of commands on the connection (status requests left out, jobs of 10 to 25
     /// minutes), and then stopped advertising until its power supply was unplugged long enough to drain. The limit
     /// isn't fixed, so over Bluetooth the job takes a planned break well before the lowest one: between two paths,
-    /// with the machine idle, `cut` throws `CutterError.plannedBreak` and the app connects again and goes on from that
-    /// point (Machine.swift).
+    /// with the machine idle and the tool back at the origin (`returnToOrigin`), `cut` throws
+    /// `CutterError.plannedBreak` and the app connects again and goes on from that point (Machine.swift).
     public static let bluetoothBreakBytes = 100_000
     /// Bytes sent on this connection, status requests left out (a new connection is a new `Cutter`).
     public private(set) var bytesSent = 0
@@ -815,14 +815,49 @@ public actor Cutter {
 
         let home: [String] = switch o.endPosition {
         case .start:
-            hardware.isCameo3On
-                ? ["L0", GPGL.upperLeft(y: 0, x: 0), GPGL.move(y: 0, x: 0), "J0", "FN0", "TB50,0"]
-                : ["H"]
+            originCommands
         case .below:
             [GPGL.move(y: (bbox.maxY ?? 0) + o.endPaperOffset, x: 0), "SO0"]
         }
         if !o.skipReset { try await send((o.studioRegistration && o.registration != nil ? ["TB0"] : []) + home) }
         return bbox
+    }
+
+    /// What takes the tool back to the origin at the end of a layer.
+    var originCommands: [String] {
+        hardware.isCameo3On
+            ? ["L0", GPGL.upperLeft(y: 0, x: 0), GPGL.move(y: 0, x: 0), "J0", "FN0", "TB50,0"]
+            : ["H"]
+    }
+
+    // The machine's origin and a job that goes on in another connection (15/12/2026). The connection that goes on sends
+    // the job's start again, `FN0` included, and to a Portrait 4 (firmware 1.05) an `FN` that finds the tool away from
+    // the origin makes that point the new origin: after a planned break the rest of the job came out displaced by
+    // where the tool had stopped, and what fell past the mat's end wasn't cut at all. So the tool is at the origin
+    // before a job's start is sent again: `returnToOrigin` before a planned break, `moveToOrigin` when a cut resumes.
+
+    /// Ends this connection's part of the job as a layer ends, with the tool back at the origin, and waits for the
+    /// machine to get there. `endRegistration`: a Print & Cut in Studio's order ends the marks' area first, as at the
+    /// end of the job (the marks are read again when the job goes on).
+    func returnToOrigin(endRegistration: Bool) async throws {
+        try await send((endRegistration ? ["TB0"] : []) + originCommands)
+        try await waitForOrigin()
+    }
+
+    /// The tool back at the origin before a resumed job's start is sent: a cut that stopped by itself may have left it
+    /// anywhere, with the mat still loaded.
+    func moveToOrigin() async throws {
+        try await send(GPGL.move(y: 0, x: 0))
+        try await waitForOrigin()
+    }
+
+    /// Waits for the machine to finish the move to the origin that was just sent. It gets a moment to take the commands
+    /// in first: going by the firmware, a status asked right after a write can still say ready, and what the machine
+    /// hasn't run when a connection drops is lost.
+    private func waitForOrigin() async throws {
+        if !isSimulated { try await nap(blockPollInterval) }
+        let state = try await waitForReady(timeout: 60, pollInterval: blockPollInterval)
+        if state != .ready { log("! The machine wasn't ready after the move to the origin (\(state))") }
     }
 
     func plotCommands(_ paths: [[CGPoint]], clip: Clip, offsetX: Double, offsetY: Double) -> ([String], BoundingBox) {

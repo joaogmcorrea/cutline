@@ -153,12 +153,13 @@ extension Cutter {
     /// before cutting (`FY0`); it goes once per job, in the first layer's setup. `studioOrder` (Print & Cut): the order
     /// Silhouette Studio sends — the marks are read right after the init and the mat, then the work area is set to the
     /// area between them, and only then the tool (`PlotOptions.studioRegistration`).
-    /// `resume`: starts where a cut that stopped got to (the setup and the marks go again, the paths already cut don't;
-    /// the path the machine was on when it stopped is cut again from its start). `onCheckpoint` gets the cut's point
-    /// after each block the machine finishes; `onSent`, the point the machine has received up to (the paths in between
-    /// are the ones it is cutting). The paths in `skippedPaths` (Skip) are left out, even ones skipped during the cut.
+    /// `resume`: starts where a cut that stopped got to (without marks the tool goes back to the origin first; the
+    /// setup and the marks go again, the paths already cut don't; the path the machine was on when it stopped is cut
+    /// again from its start). `onCheckpoint` gets the cut's point after each block the machine finishes; `onSent`, the
+    /// point the machine has received up to (the paths in between are the ones it is cutting). The paths in
+    /// `skippedPaths` (Skip) are left out, even ones skipped during the cut.
     /// Over Bluetooth it throws `CutterError.plannedBreak` with the point to go on from, between two paths, once
-    /// `breakAfterBytes` went on the connection.
+    /// `breakAfterBytes` went on the connection; the tool is back at the origin by then.
     @discardableResult
     public func cut(_ layers: [CutLayer], info: MachineInfo, media: CGSize = Cutter.a4,
                     registration: Registration? = nil, cuttingMat: Bool = true, mat: CuttingMat? = nil,
@@ -194,6 +195,10 @@ extension Cutter {
         // marks); off at the end, or when the job stops.
         var heatPenOn = false
         do {
+            // A cut that stopped by itself (a dropped connection) may have left the tool where it was: it goes back to
+            // the origin before the job's start is sent again (`Cutter.moveToOrigin`). Not with registration marks:
+            // there the machine works in the marks' frame, and what the job's start does from there wasn't studied.
+            if resume != nil, registration == nil, hardware.isCameo3On { try await moveToOrigin() }
             if let first = layers.indices.first(where: { $0 >= start.layer && layers[$0].tool == .heatPen }) {
                 heatPenOn = true
                 let layer = layers[first]
@@ -271,7 +276,14 @@ extension Cutter {
                 }
             }
         } catch is PlannedBreak {
-            // The Heat Pen stays on: the job goes on in a moment.
+            // The tool waits at the origin, where the next connection expects it (`Cutter.returnToOrigin`). The Heat
+            // Pen stays on: the job goes on in a moment.
+            do {
+                try await returnToOrigin(endRegistration: studioOrder && registration != nil)
+            } catch {
+                if heatPenOn { try? await turnOffHeatPen() }
+                throw error
+            }
             throw CutterError.plannedBreak(reachedNow)
         } catch {
             if heatPenOn { try? await turnOffHeatPen() }

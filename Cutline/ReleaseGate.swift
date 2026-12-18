@@ -54,6 +54,10 @@ enum Feature: String, CaseIterable {
     // Done on 10/12/2026, in the queue: Settings › General › Back Up Settings… and Restore… (SettingsBackup.swift), a
     // .cutlinesettings file with the workspaces, My materials, the cut settings and the preferences, for a new Mac.
     case settingsBackup
+    // Done on 15/12/2026, in the queue: the Nest's search (Model/NestSearch.swift). After the first preview, whole
+    // sheets are laid out and compared, and the preview changes once when that fits more or ends higher. Hidden, the
+    // Nest works as before: one piece at a time, the turn whose bottom edge ends highest.
+    case nestSearch
 
     /// The released ones: each release adds its features here.
     static let released: Set<Feature> = [.colorProfiles, .colorPicker, .gradients, .layerBlending, .trackEnhancing,
@@ -62,7 +66,9 @@ enum Feature: String, CaseIterable {
                                           .cutQueue, .skipObjects, .simplifyPaths, .stickerBorders,
                                           // 1.11.0
                                           .knifeEraser, .spaceZoom, .dontCut, .printedStrokeCut, .strokeColorBar,
-                                          .overlapCutOnce, .panelDock, .workspaces, .settingsBackup]
+                                          .overlapCutOnce, .panelDock, .workspaces, .settingsBackup,
+                                          // 1.11.1
+                                          .nestSearch]
 
     /// Shown in the app: released, or every feature on a Mac that asked to preview them.
     var isOn: Bool { Self.released.contains(self) || Self.previewAll }

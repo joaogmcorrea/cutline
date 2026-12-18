@@ -981,7 +981,9 @@ enum DebugHooks {
     /// do:nestQty:0:12 asks 12 of the 1st design; do:nestTurn:never|half|any; do:nestSpacing:3; do:nestHoles:0|1;
     /// do:nestSticker:1|0, do:nestBorder:3, do:nestBorderShape:contour|rectangle (sticker borders);
     /// do:nestFill:1|0 (Fill the artboard); do:nestArtboards:1|0 (Add artboards for what doesn't fit); do:nestUsed:x,y,w,h (canvas mm); do:nestApply; do:nestCancel; do:nestLog writes the session
-    /// (NSLog "CUTLINE_TEST nest").
+    /// (NSLog "CUTLINE_TEST nest"; "search" is what `Feature.nestSearch` did after the nest: off, nothing to choose, running,
+    /// better, nothing better or gave up, with its time, the sheets it laid out, its work, why it ended and whether the
+    /// nest's result showed before the search's).
     static func nest(_ name: String, _ doc: Document) {
         let parts = name.split(separator: ":").map(String.init)
         if parts[0] == "nest" { doc.startNest(); return }
@@ -1003,10 +1005,10 @@ enum DebugHooks {
         case "nestCancel": session.cancel()
         case "nestLog":
             let designs = session.designs.map { "\($0.name)×\($0.total) (\($0.existing) there, +\($0.fillCopies) fill, \(session.onArtboard.indices.contains($0.id) ? session.onArtboard[$0.id] : 0) here)" }
-            NSLog("CUTLINE_TEST nest: %@ · fitting %d of %d · new artboards %d · used %d%% · leftover %.1f mm · too big %d · left out %d · removing %d · borders %d · working %@ · %.2f s",
+            NSLog("CUTLINE_TEST nest: %@ · fitting %d of %d · new artboards %d · used %d%% · leftover %.1f mm · too big %d · left out %d · removing %d · borders %d · working %@ · %.2f s · search %@",
                   designs.joined(separator: ", "), session.fitting, session.asked, session.extraArtboards, session.usedPercent,
                   session.result?.leftover ?? -1, session.result?.tooBig.count ?? 0, session.leftOut, session.removing,
-                  session.borderCount, session.working ? "yes" : "no", session.lastDuration)
+                  session.borderCount, session.working ? "yes" : "no", session.lastDuration, session.lastSearch)
         default: NSLog("CUTLINE_TEST nest: unknown %@", name)
         }
     }

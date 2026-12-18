@@ -615,3 +615,61 @@ nonisolated enum Compaction {
         return best
     }
 }
+
+// MARK: - For the search
+
+/// What the search (Model/NestSearch.swift) and its lab (the nest-lab tool, outside the repository) take from this
+/// engine, so both draw the pieces and the sheet in the same way: nothing here changes how the nest above works.
+nonisolated extension Nester {
+    /// A piece at a turn, as the nest draws it: grown by half the spacing, holes open or not by the setting.
+    static func picture(_ shape: NestShape, angle: Double, settings: NestSettings) -> NestMask {
+        Raster.mask(shape, angle: angle, grow: settings.spacing / 2, holes: settings.holes)
+    }
+
+    /// The cells the piece itself takes (no spacing, holes open): times a cell's area, what the material count adds.
+    static func ownCells(_ shape: NestShape) -> Int {
+        Raster.mask(shape, angle: 0, grow: 0, holes: true).cells
+    }
+
+    /// Where an item goes when the corner of its picture lands on the cell (x, y) of a sheet.
+    static func placement(_ index: Int, _ item: NestItem, picture: NestMask, x: Int, y: Int, on sheet: NestSheet, number: Int,
+                          shapes: [NestShape]) -> NestPlacement {
+        placement(index, item, Spot(mask: picture, x: x, y: y, sheetOrigin: sheet.rect.origin), sheet: number, shapes: shapes)
+    }
+}
+
+/// A sheet's picture: its cells, taken or free, as the nest draws them (edges, obstacles and half the spacing).
+nonisolated struct NestBoard {
+    private var grid: Grid
+
+    init(_ sheet: NestSheet, settings: NestSettings) { grid = Grid(sheet: sheet, settings: settings) }
+
+    var width: Int { grid.width }
+    var height: Int { grid.height }
+    /// One byte per cell, row by row from the top: zero is free.
+    var cells: [UInt8] { grid.cells }
+    var freeCells: Int { grid.freeCells }
+
+    /// The picture fits with its corner on the cell (x, y): inside the sheet and on free cells only.
+    func fits(_ picture: NestMask, _ x: Int, _ y: Int) -> Bool { grid.fits(picture, x, y) }
+
+    mutating func stamp(_ picture: NestMask, _ x: Int, _ y: Int) { grid.stamp(picture, x, y) }
+
+    /// The clear band below `row` (the lowest row a piece reaches; −1 = none) on this sheet before the pieces, mm.
+    func leftover(below row: Int) -> Double { grid.clearBand(below: row, base: grid) * Nester.cell }
+}
+
+nonisolated extension Grid {
+    fileprivate var cells: [UInt8] { taken }
+
+    fileprivate func fits(_ m: NestMask, _ x: Int, _ y: Int) -> Bool {
+        guard x >= 0, y >= 0, x + m.width <= width, y + m.height <= height else { return false }
+        var k = 0
+        while k < m.runs.count {
+            let base = (y + Int(m.runs[k])) * (width + 1)
+            if sums[base + x + Int(m.runs[k + 2])] != sums[base + x + Int(m.runs[k + 1])] { return false }
+            k += 3
+        }
+        return true
+    }
+}
