@@ -1,10 +1,10 @@
 # Cutline
 
-Cutting for Silhouette machines on the Mac — a lean, free, native app for people who just want to draw or import something and send it to cut.
+Cutline is a free, open-source macOS app for drawing, importing and cutting designs on compatible Silhouette machines. It connects over USB or Bluetooth and opens Silhouette Studio `.studio3` files — a lean, native app for people who just want to draw or import something and send it to cut.
 
 *English, Portuguese and Spanish UI.*
 
-**[⬇ Download Cutline for Mac (.dmg)](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg)** — macOS 26 (Tahoe) or newer. See [Install](#install) for the first launch.
+**[⬇ Download Cutline for Mac (.dmg)](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg)** — a Mac with Apple Silicon (M1 or later) and macOS 26 (Tahoe) or newer. Cutline isn't notarized: see [Install](#install) for the first launch.
 
 ## What it does
 
@@ -13,18 +13,26 @@ Cutting for Silhouette machines on the Mac — a lean, free, native app for peop
 - Pastes what you copy in Illustrator. The stroke sets the cut, like when you import a file.
 - Sends from Illustrator in one click with the **Send to Cutline** script (see [below](#send-to-cutline-from-illustrator)).
 - **Cut by line color:** each stroke color gets its own material, force, speed, blade and passes.
-- **Experimental:** tool holder 2 with a pen, foil, the emboss tool or the Heat Pen for each color, and a print bleed for Print & Cut. They haven't been tried on a machine yet: if something goes wrong, **Report a Problem…** next to each one fills in the details.
+- **Experimental — not yet machine-tested:** tool holder 2 with a pen, foil, the emboss tool or the Heat Pen for each color, and a print bleed for Print & Cut. They haven't been tried on a machine yet: if something goes wrong, **Report a Problem…** next to each one fills in the details.
 - Sends to the machine over USB or Bluetooth, and remembers the settings in the file and in the app.
 - macOS 26 interface (Liquid Glass), with Illustrator-style panels: Color (CMYK), Stroke, Pathfinder, Layers, Character and Paragraph.
 - Quick Look in the Finder: `.cutline` and `.studio3` icons show their page, and Space opens the whole file.
 
 ## Machines
 
-| Status | Models |
-|---|---|
-| Tested | Portrait 4 (Bluetooth) |
-| Recognized, not tested yet | Portrait 4 over USB; Portrait 2 and 3, Cameo 3, 4 (and Plus/Pro), 5 (and Plus/Alpha) and Cameo Pro MK II, over Bluetooth or USB; Portrait, Cameo and Cameo 2 (USB only) |
-| Not yet | CURIO 2 |
+| Model | Connection | Status |
+|---|---|---|
+| Portrait 4 | Bluetooth | Tested |
+| Portrait 4 | USB | Recognized — not tested |
+| Portrait 2, Portrait 3 | USB or Bluetooth | Recognized — not tested |
+| Cameo 3 | USB or Bluetooth | Recognized — not tested |
+| Cameo 4, 4 Plus, 4 Pro | USB or Bluetooth | Recognized — not tested |
+| Cameo 5, 5 Plus, 5 Alpha | USB or Bluetooth | Recognized — not tested |
+| Cameo Pro MK II | USB or Bluetooth | Recognized — not tested |
+| Portrait, Cameo, Cameo 2 | USB only | Recognized — not tested |
+| CURIO 2 | — | Not supported yet |
+
+*Recognized — not tested* means Cutline knows the machine and should talk to it, but nobody has cut with it yet. List as of Cutline 1.11.1 (December 18, 2026).
 
 When a machine is plugged in over USB, Cutline uses the cable and skips Bluetooth.
 
@@ -32,7 +40,8 @@ Have one of these machines and want to help test? Open an *issue* — in the app
 
 ## Requirements
 
-macOS 26 (Tahoe) or newer.
+- A Mac with Apple Silicon (M1 or later). Intel Macs aren't supported.
+- macOS 26 (Tahoe) or newer.
 
 ## Install
 
@@ -41,6 +50,17 @@ macOS 26 (Tahoe) or newer.
 3. The first time you open it, macOS says it can't verify the app: Cutline isn't notarized by Apple (that requires a paid developer account). Go to System Settings › Privacy & Security and click **Open Anyway**. You only need to do this once.
 
 From then on, Cutline updates itself: when a new version comes out, it lets you know and installs it (Cutline › Check for Updates… checks right away). Every update is verified with an EdDSA signature before it's installed.
+
+## Privacy and network
+
+Cutline has no ads, accounts or analytics. It goes online only for these:
+
+- **Updates:** it checks GitHub Releases for a new version (Sparkle).
+- **Google Fonts:** only when you open the Google Fonts tab of the font list, it asks Google's font service for the fonts it shows and the ones you add.
+- **Beta features:** only if you turn on *Try beta features* in Settings › Updates, Cutline logs each use of a beta feature and sends the log to the developer's server — never the artwork or file names. You can turn the sending off there.
+- **Reporting a problem:** Help › Report a Bug… opens a GitHub issue or an email with the details filled in; nothing is sent until you send it.
+
+Your designs and files stay on your Mac.
 
 ## Send to Cutline from Illustrator
 
