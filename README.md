@@ -1,22 +1,41 @@
 # Cutline
 
-Cutting for Silhouette machines on the Mac — a lean, free, native app for people who just want to draw or import something and send it to cut.
+Free, open source Silhouette software for Mac. Cutline is a native alternative to Silhouette Studio for the Silhouette Cameo and Portrait: draw or import a design and send it to cut over USB or Bluetooth.
 
-*English, Portuguese and Spanish UI.*
+*In English, Portuguese and Spanish.*
 
-**[⬇ Download Cutline for Mac (.dmg)](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg)** — macOS 26 (Tahoe) or newer. See [Install](#install) for the first launch.
+**[⬇ Download Cutline for Mac (.dmg)](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg)**: a Mac with Apple Silicon (M1 or newer) and macOS 26 (Tahoe) or newer. See [Install](#install) for the first launch, and [cutline.joaocorrea.design](https://cutline.joaocorrea.design) for screenshots.
 
 ## What it does
 
-- Draws (Bézier pen, rectangle, ellipse, star, text) and imports PDF, AI, SVG and EPS, images (it traces the outline) and Silhouette Studio `.studio3` files.
+### Files
+
+- Opens Silhouette Studio `.studio3` files on a Mac.
+- Imports SVG, PDF, AI and EPS cut files. The stroke sets the cut, and a fill without a stroke only prints.
 - Imports Photoshop files layer by layer: each layer comes in as its own image, in its place, and can get its own cut outline.
-- Pastes what you copy in Illustrator. The stroke sets the cut, like when you import a file.
-- Sends from Illustrator in one click with the **Send to Cutline** script (see [below](#send-to-cutline-from-illustrator)).
-- **Cut by line color:** each stroke color gets its own material, force, speed, blade and passes.
-- **Experimental:** tool holder 2 with a pen, foil, the emboss tool or the Heat Pen for each color, and a print bleed for Print & Cut. They haven't been tried on a machine yet: if something goes wrong, **Report a Problem…** next to each one fills in the details.
-- Sends to the machine over USB or Bluetooth, and remembers the settings in the file and in the app.
-- macOS 26 interface (Liquid Glass), with Illustrator-style panels: Color (CMYK), Stroke, Pathfinder, Layers, Character and Paragraph.
+- Imports PNG and JPG images for Print & Cut, or traces them into a cut line.
+- Pastes what you copy in Illustrator, and the **Send to Cutline** script sends from Illustrator in one click (see [below](#send-to-cutline-from-illustrator)).
+- Exports PDF, SVG or PNG.
+- Several artboards of any size in one file.
 - Quick Look in the Finder: `.cutline` and `.studio3` icons show their page, and Space opens the whole file.
+
+### Drawing
+
+- Bézier pen, rectangle, ellipse, polygon, star and line.
+- Text with any font on your Mac (Adobe Fonts included) and Google Fonts added from the font list. Text can follow a path.
+- Pathfinder (weld, subtract, intersect and crop), Offset for contour cut lines around stickers, Knife and Eraser.
+- An image inside a shape, and gradient fills for Print & Cut.
+- Layers with opacity and blending mode.
+- A macOS 26 interface (Liquid Glass) with Illustrator-style panels that you can dock and save as workspaces.
+
+### Cutting
+
+- **Cut by line color:** each stroke color gets its own material, force, speed, blade and passes. Drag the colors to choose what the machine cuts first.
+- **Nest** packs the pieces close together to save vinyl and paper, and **Tiling** splits a design bigger than the mat into pieces that fit.
+- Print & Cut with registration marks, on every Silhouette cutting mat.
+- A test cut to check the blade before the real one, and pause and stop while the machine cuts.
+- Sends over USB or Bluetooth, and remembers the settings in the file and in the app.
+- **Experimental:** tool holder 2 with a pen, foil, the emboss tool or the Heat Pen for each color, and a print bleed for Print & Cut. They haven't been tried on a machine yet: if something goes wrong, **Report a Problem…** next to each one fills in the details.
 
 ## Machines
 
@@ -26,17 +45,17 @@ Cutting for Silhouette machines on the Mac — a lean, free, native app for peop
 | Recognized, not tested yet | Portrait 4 over USB; Portrait 2 and 3, Cameo 3, 4 (and Plus/Pro), 5 (and Plus/Alpha) and Cameo Pro MK II, over Bluetooth or USB; Portrait, Cameo and Cameo 2 (USB only) |
 | Not yet | CURIO 2 |
 
-When a machine is plugged in over USB, Cutline uses the cable and skips Bluetooth.
+When a machine is plugged in over USB, Cutline uses the cable and skips Bluetooth. With more than one machine nearby, you pick one and Cutline remembers the last.
 
-Have one of these machines and want to help test? Open an *issue* — in the app, **Help › Report a Bug…** fills in the version, the Mac and the machine for you (and sends it by email if you don't have a GitHub account).
+Have one of these machines and want to help test? Open an *issue*. In the app, **Help › Report a Bug…** fills in the version, the Mac and the machine for you, and sends it by email if you don't have a GitHub account.
 
 ## Requirements
 
-macOS 26 (Tahoe) or newer.
+A Mac with Apple Silicon (M1 or newer) and macOS 26 (Tahoe) or newer. Cutline doesn't run on Intel Macs.
 
 ## Install
 
-1. Download [Cutline.dmg](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg) — always the latest version. (On a [release page](https://github.com/joaogmcorrea/cutline/releases/latest), the `.dmg` is under **Assets**; the "Source code" files are only the code.)
+1. Download [Cutline.dmg](https://github.com/joaogmcorrea/cutline/releases/latest/download/Cutline.dmg). The link always points to the latest version. (On a [release page](https://github.com/joaogmcorrea/cutline/releases/latest), the `.dmg` is under **Assets**; the "Source code" files are only the code.)
 2. Open the DMG and drag Cutline to the Applications folder.
 3. The first time you open it, macOS says it can't verify the app: Cutline isn't notarized by Apple (that requires a paid developer account). Go to System Settings › Privacy & Security and click **Open Anyway**. You only need to do this once.
 
@@ -63,17 +82,17 @@ The machine driver is the local Swift package in `CutlineKit/`, which the Xcode 
 
 ## Credits
 
-The machine driver (`CutlineKit`) is a Swift port of the `silhouette/` module of [inkscape-silhouette](https://github.com/fablabnbg/inkscape-silhouette) (commit `f166edc`, October 2026) — © 2013–2017 Jürgen Weigert, Alexander Wenger, Johann Gail and contributors — which is itself based on [Robocut](https://github.com/nosliwneb/robocut).
+The machine driver (`CutlineKit`) is a Swift port of the `silhouette/` module of [inkscape-silhouette](https://github.com/fablabnbg/inkscape-silhouette) (commit `f166edc`, October 2026; © 2013–2017 Jürgen Weigert, Alexander Wenger, Johann Gail and contributors), which is itself based on [Robocut](https://github.com/nosliwneb/robocut).
 
-The interface icons are from [Tabler Icons](https://tabler.io/icons) — © 2020–2026 Paweł Kuna, MIT license ([LICENSE-tabler-icons.txt](LICENSE-tabler-icons.txt)) — with the stroke adjusted to 1.5.
+The interface icons are from [Tabler Icons](https://tabler.io/icons) (© 2020–2026 Paweł Kuna, MIT license, [LICENSE-tabler-icons.txt](LICENSE-tabler-icons.txt)), with the stroke adjusted to 1.5.
 
-Updates use [Sparkle](https://sparkle-project.org) — © 2006–2013 Andy Matuschak and contributors, MIT license ([LICENSE-sparkle.txt](LICENSE-sparkle.txt)).
+Updates use [Sparkle](https://sparkle-project.org) (© 2006–2013 Andy Matuschak and contributors, MIT license, [LICENSE-sparkle.txt](LICENSE-sparkle.txt)).
 
 ## License
 
 Copyright © 2026 João Corrêa.
 
-[GPL-2.0](LICENSE) — the same as inkscape-silhouette, which the driver derives from.
+[GPL-2.0](LICENSE), the same as inkscape-silhouette, which the driver derives from.
 
 ## Disclaimer
 

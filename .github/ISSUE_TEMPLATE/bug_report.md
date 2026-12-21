@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something didn't work. Tip — in the app, Help › Report a Bug… fills in the technical details for you.
+about: "Something didn't work. Tip: in the app, Help › Report a Bug… fills in the technical details for you."
 labels: bug
 ---
 

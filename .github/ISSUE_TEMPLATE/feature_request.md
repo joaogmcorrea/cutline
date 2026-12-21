@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Something Cutline should do. Tip — in the app, Help › Request a Feature… opens this for you.
+about: "Something Cutline should do. Tip: in the app, Help › Request a Feature… opens this for you."
 labels: enhancement
 ---
 
