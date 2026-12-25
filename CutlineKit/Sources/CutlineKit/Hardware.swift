@@ -43,6 +43,7 @@ public struct Hardware: Sendable, Hashable {
     public static let idSD2: UInt16 = 0x111D
     public static let idCameo: UInt16 = 0x1121
     public static let idCameo2: UInt16 = 0x112B
+    public static let idCurio: UInt16 = 0x112C
     public static let idCameo3: UInt16 = 0x112F
     public static let idCameo4: UInt16 = 0x1137
     public static let idCameo4Plus: UInt16 = 0x1138
@@ -96,6 +97,11 @@ public struct Hardware: Sendable, Hashable {
         Hardware("Silhouette_Cameo", product: idCameo, width: 304, length: 3000, marginLeft: 9, marginTop: 1,
                  regmark: true),
         Hardware("Silhouette_Cameo2", product: idCameo2, width: 304, length: 3000, marginLeft: 0, marginTop: 0,
+                 regmark: true),
+        // Note: The "Silhouette Curio™ Specifications" document linked below says the maximum cutting area is:
+        //       21.6cm x 30.5cm. Here, we represent that as a width of 216mm and a length of 305mm. Source:
+        //       https://www.silhouette101.com/wp-content/uploads/2018/07/Curio-Specifications.pdf
+        Hardware("Silhouette_Curio", product: idCurio, width: 216, length: 305, marginLeft: 0, marginTop: 0,
                  regmark: true),
         Hardware("Silhouette_Cameo3", product: idCameo3, width: 304.8, length: 3000, marginLeft: 0, marginTop: 0,
                  regmark: true),
@@ -260,6 +266,7 @@ extension Hardware {
         switch productID {
         case Self.idPortrait, Self.idPortrait2, Self.idPortrait3: return [.none, .portrait8x12, .mini6x8, .pixscanPortrait]
         case Self.idPortrait4: return [.none, .electrostatic8_5x12, .portrait8_5x12, .mini6x8, .pixscanPortrait]
+        case Self.idCurio: return [.none, .portrait8_5x12, .mini6x8]
         case Self.idCameo, Self.idCameo2, Self.idCameo3, Self.idCameo4: return cameo
         case Self.idCameo4Plus: return [.none, .cameoPlus15x15] + cameo.dropFirst()
         case Self.idCameo4Pro: return [.none, .cameoPro24x24, .cameoPlus15x15] + cameo.dropFirst()
@@ -277,6 +284,7 @@ extension Hardware {
         switch productID {
         case Self.idPortrait, Self.idPortrait2, Self.idPortrait3: .portrait8x12
         case Self.idPortrait4: .portrait8_5x12
+        case Self.idCurio: .portrait8_5x12
         case Self.idCameo4Plus, Self.idCameo5Plus, Self.idCameo5AlphaPlus: .cameoPlus15x15
         case Self.idCameo4Pro, Self.idCameoProMkII: .cameoPro24x24
         case Self.idCameo, Self.idCameo2, Self.idCameo3, Self.idCameo4, Self.idCameo5, Self.idCameo5Alpha: .cameo12x12
