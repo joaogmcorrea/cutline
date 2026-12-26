@@ -2696,6 +2696,22 @@
         }
       }
     },
+    "Curio 8.5 × 6 in mat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Curio de 8.5 × 6 pulg."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Curio 8,5 × 6 pol."
+          }
+        }
+      }
+    },
     "12 × 12 in mat" : {
       "localizations" : {
         "es" : {
