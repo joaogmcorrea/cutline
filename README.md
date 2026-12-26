@@ -42,8 +42,8 @@ Free, open source Silhouette software for Mac. Cutline is a native alternative t
 | Status | Models |
 |---|---|
 | Tested | Portrait 4 (Bluetooth) |
-| Recognized, not tested yet | Portrait 4 over USB; Portrait 2 and 3, Cameo 3, 4 (and Plus/Pro), 5 (and Plus/Alpha) and Cameo Pro MK II, over Bluetooth or USB; Portrait, Cameo and Cameo 2 (USB only) |
-| Not yet | CURIO 2 |
+| Recognized, not tested yet | Portrait 4 over USB; Portrait 2 and 3, Cameo 3, 4 (and Plus/Pro), 5 (and Plus/Alpha) and Cameo Pro MK II, over Bluetooth or USB; Portrait, Curio, Cameo and Cameo 2 (USB only) |
+| Not yet | Curio 2 |
 
 When a machine is plugged in over USB, Cutline uses the cable and skips Bluetooth. With more than one machine nearby, you pick one and Cutline remembers the last.
 

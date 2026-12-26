@@ -43,6 +43,7 @@ public struct Hardware: Sendable, Hashable {
     public static let idSD2: UInt16 = 0x111D
     public static let idCameo: UInt16 = 0x1121
     public static let idCameo2: UInt16 = 0x112B
+    public static let idCurio: UInt16 = 0x112C
     public static let idCameo3: UInt16 = 0x112F
     public static let idCameo4: UInt16 = 0x1137
     public static let idCameo4Plus: UInt16 = 0x1138
@@ -96,6 +97,11 @@ public struct Hardware: Sendable, Hashable {
         Hardware("Silhouette_Cameo", product: idCameo, width: 304, length: 3000, marginLeft: 9, marginTop: 1,
                  regmark: true),
         Hardware("Silhouette_Cameo2", product: idCameo2, width: 304, length: 3000, marginLeft: 0, marginTop: 0,
+                 regmark: true),
+        // Note: The "Silhouette Curio™ Specifications" document linked below says the maximum cutting area is:
+        //       21.6cm x 30.5cm. Here, we represent that as a width of 216mm and a length of 305mm. Source:
+        //       https://www.silhouette101.com/wp-content/uploads/2018/07/Curio-Specifications.pdf
+        Hardware("Silhouette_Curio", product: idCurio, width: 216, length: 305, marginLeft: 0, marginTop: 0,
                  regmark: true),
         Hardware("Silhouette_Cameo3", product: idCameo3, width: 304.8, length: 3000, marginLeft: 0, marginTop: 0,
                  regmark: true),
@@ -193,6 +199,7 @@ public enum CuttingMat: String, Sendable, CaseIterable, Codable {
     case cameoPlus15x15 = "cameo_plus_15x15"
     case cameoPro24x24 = "cameo_pro_24x24"
     case portrait8_5x12 = "portrait_8_5x12"
+    case curio8_5x6 = "curio_8_5x6"
     case mini6x8 = "mini_6x8"
     case electrostatic12x12 = "electrostatic_12x12"
     case electrostatic8_5x12 = "electrostatic_8_5x12"
@@ -205,7 +212,7 @@ public enum CuttingMat: String, Sendable, CaseIterable, Codable {
         case .none: "0"
         case .cameo12x12: "1"
         case .cameo12x24: "2"
-        case .portrait8x12, .mini6x8: "3"
+        case .portrait8x12, .mini6x8, .curio8_5x6: "3"
         case .pixscanCameo: "4"
         case .pixscanPortrait: "5"
         case .cameoPlus15x15: "8"
@@ -229,12 +236,13 @@ public enum CuttingMat: String, Sendable, CaseIterable, Codable {
         case .cameoPro24x24: (24, 24)
         case .portrait8_5x12, .electrostatic8_5x12: (12, 8.5)
         case .mini6x8: (8, 6)
+        case .curio8_5x6: (6, 8.5)
         }
     }
 
     /// The mat the machine receives in the TG (like Studio's `make_carrier_id_compatible_with_cutter`): the Portrait
     /// 2/3 only knows the 8 × 12; the Portrait 4, the 8.5 × 12 (besides the electrostatic and PixScan ones); on the Cameos, the
-    /// paper ones (6 × 8, 8 × 12) become the 8 × 12, and the large ones only apply to the Plus/Pro models (otherwise, 12 × 12).
+    /// paper ones (6 × 8, 8.5 × 6, 8 × 12) become the 8 × 12, and the large ones only apply to the Plus/Pro models (otherwise, 12 × 12).
     public func resolved(for hardware: Hardware) -> CuttingMat {
         guard self != .none else { return .none }
         switch hardware.productID {
@@ -244,7 +252,7 @@ public enum CuttingMat: String, Sendable, CaseIterable, Codable {
             return [.pixscanPortrait, .electrostatic8_5x12].contains(self) ? self : .portrait8_5x12
         default:
             let models = hardware.supportedCuttingMats
-            if self == .mini6x8 { return .portrait8x12 }
+            if self == .mini6x8 || self == .curio8_5x6 { return .portrait8x12 }
             if [.cameoPlus15x15, .cameoPro24x24].contains(self) { return models.contains(self) ? self : .cameo12x12 }
             return [.cameo12x12, .cameo12x24, .portrait8x12, .pixscanCameo, .pixscanPortrait, .portrait8_5x12,
                     .electrostatic12x12].contains(self) ? self : .cameo12x12
@@ -260,6 +268,7 @@ extension Hardware {
         switch productID {
         case Self.idPortrait, Self.idPortrait2, Self.idPortrait3: return [.none, .portrait8x12, .mini6x8, .pixscanPortrait]
         case Self.idPortrait4: return [.none, .electrostatic8_5x12, .portrait8_5x12, .mini6x8, .pixscanPortrait]
+        case Self.idCurio: return [.none, .portrait8_5x12, .curio8_5x6]
         case Self.idCameo, Self.idCameo2, Self.idCameo3, Self.idCameo4: return cameo
         case Self.idCameo4Plus: return [.none, .cameoPlus15x15] + cameo.dropFirst()
         case Self.idCameo4Pro: return [.none, .cameoPro24x24, .cameoPlus15x15] + cameo.dropFirst()
@@ -277,6 +286,7 @@ extension Hardware {
         switch productID {
         case Self.idPortrait, Self.idPortrait2, Self.idPortrait3: .portrait8x12
         case Self.idPortrait4: .portrait8_5x12
+        case Self.idCurio: .portrait8_5x12
         case Self.idCameo4Plus, Self.idCameo5Plus, Self.idCameo5AlphaPlus: .cameoPlus15x15
         case Self.idCameo4Pro, Self.idCameoProMkII: .cameoPro24x24
         case Self.idCameo, Self.idCameo2, Self.idCameo3, Self.idCameo4, Self.idCameo5, Self.idCameo5Alpha: .cameo12x12

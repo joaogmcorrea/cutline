@@ -231,6 +231,7 @@ extension CuttingMat {
         case .cameoPlus15x15: String(localized: "15 × 15 in mat")
         case .cameoPro24x24: String(localized: "24 × 24 in mat")
         case .portrait8_5x12: String(localized: "8.5 × 12 in mat")
+        case .curio8_5x6: String(localized: "8.5 × 6 in mat")
         case .mini6x8: String(localized: "6 × 8 in mat")
         case .electrostatic12x12: String(localized: "Electrostatic 12 × 12 in mat")
         case .electrostatic8_5x12: String(localized: "Electrostatic 8.5 × 12 in mat")
